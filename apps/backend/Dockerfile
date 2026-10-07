@@ -1,8 +1,8 @@
 FROM node:24-alpine
 WORKDIR /app
+RUN npm install -g pnpm@12.9.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN npm install -g pnpm
-RUN pnpm install
+RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build
 EXPOSE 3000

@@ -1,8 +1,8 @@
 FROM node:24-alpine AS build
 WORKDIR /app
+RUN npm install -g pnpm@12.9.1
 COPY package.json pnpm-lock.yaml ./
-RUN npm install -g pnpm
-RUN pnpm install
+RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build
 FROM nginx:alpine

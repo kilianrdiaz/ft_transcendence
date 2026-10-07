@@ -1,6 +1,10 @@
 # Build and start all services (backend, frontend, postgres)
-up:
+up: .env
 	docker compose up --build
+
+# Create .env from the example file if it doesn't exist yet
+.env:
+	cp .env.example .env
 
 # Stop and remove containers (images and volumes are kept)
 down:
