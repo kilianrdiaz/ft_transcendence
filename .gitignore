@@ -16,3 +16,4 @@ build/
 
 # Prisma generated client
 apps/backend/src/generated/
+pgdata/
