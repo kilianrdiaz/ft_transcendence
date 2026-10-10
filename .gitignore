@@ -13,3 +13,6 @@ build/
 
 # OS files
 .DS_Store
+
+# Prisma generated client
+apps/backend/src/generated/
