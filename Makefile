@@ -25,4 +25,13 @@ logs:
 # Full rebuild from a clean state
 re: fclean up
 
-.PHONY: up down clean fclean logs re
+# Save a copy of the database to backups/db.sql
+db-dump:
+	mkdir -p backups
+	docker compose exec -T postgres sh -c 'pg_dump --clean --if-exists -U "$$POSTGRES_USER" "$$POSTGRES_DB"' > backups/db.sql	
+
+
+db-restore:
+	docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backups/db.sql
+
+.PHONY: up down clean fclean logs re db-dump db-restore
