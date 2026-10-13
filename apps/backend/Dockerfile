@@ -7,4 +7,4 @@ COPY . .
 RUN pnpm prisma generate
 RUN pnpm run build
 EXPOSE 3000
-CMD ["sh", "-c", "pnpm prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "pnpm prisma migrate deploy && exec node dist/main.js"]
