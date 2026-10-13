@@ -17,3 +17,6 @@ build/
 # Prisma generated client
 apps/backend/src/generated/
 pgdata/
+
+# Database backups (contain user data)
+backups/

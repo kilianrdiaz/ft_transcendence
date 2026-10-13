@@ -7,12 +7,16 @@ import { PrismaService } from '../prisma/prisma.service';
 export class UsersService 
 {
   constructor(private readonly prisma: PrismaService) {}	
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  
+  create(createUserDto: CreateUserDto) 
+  {
+    return this.prisma.user.create
+    ({ data: createUserDto, });
   }
 
-  findAll() {
-    return `This action returns all users`;
+  findAll() 
+  {
+    return this.prisma.user.findMany();
   }
 
   findOne(id: number) {
