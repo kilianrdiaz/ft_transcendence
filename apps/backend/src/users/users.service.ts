@@ -2,15 +2,22 @@ import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService 
 {
   constructor(private readonly prisma: PrismaService) {}	
   
-  create(createUserDto: CreateUserDto) {
-    return this.prisma.user.create
-    ({ data: createUserDto, });
+  async create(createUserDto: CreateUserDto) {
+	  const hashedPassword = await bcrypt.hash(createUserDto.passwordHash, 10);
+
+    return this.prisma.user.create({ 
+	    data: {
+		    ...createUserDto,
+	   passwordHash: hashedPassword,
+	    }, 
+    });
   }
 
   findAll() {
