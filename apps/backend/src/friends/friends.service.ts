@@ -1,4 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
-export class FriendsService {}
+export class FriendsService {
+    constructor(private readonly friendsService: FriendsService) {}
+}

@@ -4,6 +4,7 @@ import { FriendsService } from './friends.service';
 
 @Module({
   controllers: [FriendsController],
-  providers: [FriendsService]
+  providers: [FriendsService],
+  exports: [FriendsService]
 })
 export class FriendsModule {}
