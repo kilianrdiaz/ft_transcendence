@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { SendFriendRequestDto } from './dto/send-friend-request.dto';
 import { FriendsService } from './friends.service';
@@ -16,4 +16,23 @@ export class FriendsController {
     getRequests(@CurrentUser() userId: string){
         return this.friendsService.getRequests(userId);
     }
+
+    @Post('requests/:id/accept')
+    acceptRequest(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) requestId: string) {
+        return this.friendsService.acceptRequest(userId, requestId);
+    }
+
+    @Post('requests/:id/reject')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    rejectRequest(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) requestId: string) {
+        return this.friendsService.rejectRequest(userId, requestId);
+    }
+
+    @Delete('requests/:id')
+    @Post('request/:id/reject')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    cancelRequest(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) requestId: string) {
+        return this.friendsService.cancelRequest(userId, requestId);
+    }
 }
+
