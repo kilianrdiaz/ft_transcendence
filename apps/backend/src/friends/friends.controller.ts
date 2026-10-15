@@ -29,10 +29,13 @@ export class FriendsController {
     }
 
     @Delete('requests/:id')
-    @Post('request/:id/reject')
     @HttpCode(HttpStatus.NO_CONTENT)
     cancelRequest(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) requestId: string) {
         return this.friendsService.cancelRequest(userId, requestId);
     }
-}
 
+    @Get()
+    getFriends(@CurrentUser() userId: string) {
+        return this.friendsService.getFriends(userId);
+    }
+}

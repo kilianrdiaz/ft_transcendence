@@ -109,9 +109,29 @@ export class FriendsService {
         await this.prisma.friendship.delete({ where: { id: requestId } });
     }
 
+    // DELETE /friends/requests/:id
     async cancelRequest(userId: string, requestId: string) {
         await this.findPendingRequestFor(requestId, userId, 'requester');
         await this.prisma.friendship.delete({ where: { id: requestId } });
     }
 
+    // GET /friends
+    async getFriends(userId: string) {
+        const friendships = await this.prisma.friendship.findMany({
+            where: {
+                status: 'ACCEPTED',
+                OR: [{ requesterId: userId }, { addresseeId: userId}]
+            },
+            select: {
+                requester: { select: publicUserSelect },
+                addressee: { select: publicUserSelect}
+            }
+        });
+        
+        return friendships.map((friendship) =>
+            friendship.requester.id === userId ? friendship.addressee : friendship.requester
+        );
+    }
+
+        
 }
