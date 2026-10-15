@@ -133,5 +133,30 @@ export class FriendsService {
         );
     }
 
-        
+    private findFriendship(userId1: string, userId2: string)
+    {
+        return this.prisma.friendship.findFirst({
+            where: {
+                status: 'ACCEPTED',
+                OR: [
+                    { requesterId: userId1, addresseeId: userId2 },
+                    { requesterId: userId2, addresseeId: userId1 }
+                ]
+            }
+        });
+    }
+
+    async areFriends(userId1: string, userId2: string)
+    {
+        const friendship = await this.findFriendship(userId1, userId2);
+        return friendship !== null;
+    }
+
+    // DELETE /friends/:friendId
+    async removeFriend(userId: string, friendId: string) {
+        const friendship = await this.findFriendship(userId, friendId);
+        if (!friendship)
+            throw new NotFoundException('You are not friends  with this user')
+        await this.prisma.friendship.delete({ where: {id: friendship.id } });
+    }
 }

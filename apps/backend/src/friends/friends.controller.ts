@@ -38,4 +38,10 @@ export class FriendsController {
     getFriends(@CurrentUser() userId: string) {
         return this.friendsService.getFriends(userId);
     }
+
+    @Delete(':friendId')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    removeFriend(@CurrentUser() userId: string, @Param('friendId', ParseUUIDPipe) friendId: string) {
+        return this.friendsService.removeFriend(userId, friendId);
+    }
 }
