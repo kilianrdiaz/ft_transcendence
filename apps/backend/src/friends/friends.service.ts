@@ -1,6 +1,13 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+const publicUserSelect = {
+    id: true,
+    username: true,
+    displayName: true,
+    avatarUrl: true,
+};
+
 @Injectable()
 export class FriendsService {
     constructor(private readonly prisma: PrismaService) {}
@@ -38,5 +45,29 @@ export class FriendsService {
         return this.prisma.friendship.create({
             data: { requesterId, addresseeId }
         });
+    }
+
+    async getRequests(userId: string) {
+        const received = await this.prisma.friendship.findMany({
+            where: { addresseeId: userId, status: 'PENDING' },
+            select: {
+                id: true,
+                createdAt: true,
+                requester: { select: publicUserSelect },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+    
+        const sent = await this.prisma.friendship.findMany({
+            where: { requesterId: userId, status: 'PENDING' },
+            select: {
+                id: true,
+                createdAt: true,
+                addressee: { select: publicUserSelect },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+
+        return { received, sent };
     }
 }
