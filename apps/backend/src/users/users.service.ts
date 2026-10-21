@@ -28,6 +28,17 @@ export class UsersService
     return this.prisma.user.findUnique({ where: { id } });
   }
 
+  findByEmailOrUsername(emailOrUsername: string) {
+    return this.prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: emailOrUsername },
+          { username: emailOrUsername }
+        ]
+      }
+    })
+  }
+
   update(id: string, updateUserDto: UpdateUserDto) {
     return this.prisma.user.update({ where: { id }, data: updateUserDto });
   }
