@@ -32,7 +32,7 @@ export class UsersService
     return this.prisma.user.findFirst({
       where: {
         OR: [
-          { email: emailOrUsername },
+          { email: emailOrUsername.toLowerCase() },
           { username: emailOrUsername }
         ]
       }
