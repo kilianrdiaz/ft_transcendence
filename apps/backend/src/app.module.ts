@@ -5,9 +5,10 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { FriendsModule } from './friends/friends.module';
 import { EventsModule } from './events/events.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, EventsModule, FriendsModule],
+  imports: [PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })
