@@ -1,15 +1,16 @@
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
 import type { CookieOptions, Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { Public } from '../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { COOKIE_NAME } from './auth.constants';
 
-const COOKIE_NAME = 'access_token';
 const cookieOptions: CookieOptions = {
     httpOnly: true,
     sameSite: 'lax',
-    secure: proccess.env.NODE_ENV === 'production',
+    secure: process.env.NODE_ENV === 'production',
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días, igual que el JWT
     path: '/',
 }
@@ -18,6 +19,7 @@ const cookieOptions: CookieOptions = {
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
 
+    @Public()
     @Post('register')
     async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response) {
         const { token, user } = await this.authService.register(dto);
@@ -25,6 +27,7 @@ export class AuthController {
         return user;
     }
 
+    @Public()
     @Post('login')
     @HttpCode(200)
     async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
@@ -33,6 +36,7 @@ export class AuthController {
         return user;
     }
 
+    @Public()
     @Post('logout')
     @HttpCode(204)
     logout(@Res({ passthrough: true }) res: Response) {

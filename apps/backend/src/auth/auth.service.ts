@@ -19,7 +19,7 @@ export class AuthService {
 
     async register(dto: RegisterDto) {
         try {
-            const user = await this.userService.create({
+            const user = await this.usersService.create({
                 email: dto.email.toLowerCase(),
                 username: dto.username,
                 displayName: dto.displayName,
