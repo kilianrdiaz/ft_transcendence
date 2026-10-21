@@ -42,9 +42,20 @@ export class AuthService {
         return this.buildSession(user);
     }
 
-private async buildSession(user: User) {
-  const token = await this.jwtService.signAsync({ sub: user.id });
-  const { id, username, displayName, avatarUrl } = user;
-  return { token, user: { id, username, displayName, avatarUrl } };
-}
+    async me(userId: string) {
+        const user = await this.usersService.findOne(userId);
+        if (!user) {
+        throw new UnauthorizedException();
+        }
+        return this.toPublicUser(user);
+    }
+
+    private async buildSession(user: User) {
+        const token = await this.jwtService.signAsync({ sub: user.id });
+        return { token, user: this.toPublicUser(user) };
+    }
+
+    private toPublicUser({ id, username, displayName, avatarUrl }: User) {
+        return { id, username, displayName, avatarUrl };
+    }
 }
