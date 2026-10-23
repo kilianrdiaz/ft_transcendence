@@ -39,8 +39,9 @@ model User {
   username     String   @unique
   displayName  String
   avatarUrl    String?
-  passwordHash String
+  passwordHash String?
   createdAt    DateTime @default(now()) @db.Timestamptz
+  fortyTwoId   Int?     @unique
 
   ownedEvents               Event[]                    @relation("EventOwner")
   eventParticipants         EventParticipant[]

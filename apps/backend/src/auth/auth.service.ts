@@ -36,7 +36,7 @@ export class AuthService {
 
     async login(dto: LoginDto) {
         const user = await this.usersService.findByEmailOrUsername(dto.emailOrUsername);
-        if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+        if (!user?.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
             throw new UnauthorizedException('Invalid credentials');
         }
         return this.buildSession(user);
