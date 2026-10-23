@@ -6,9 +6,10 @@ import { UsersModule } from './users/users.module';
 import { FriendsModule } from './friends/friends.module';
 import { EventsModule } from './events/events.module';
 import { AuthModule } from './auth/auth.module';
+import { ConversationsModule } from './conversations/conversations.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule],
+  imports: [PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule, ConversationsModule],
   controllers: [AppController],
   providers: [AppService],
 })
