@@ -17,11 +17,12 @@ export interface FortyTwoProfile {
 }
 
 interface FortyTwoMeResponse {
-    id: number;
-    login: string;
-    email: string;
-    displayName: string;
-    image?: {link: string | null};
+  id: number;
+  login: string;
+  email: string;
+  displayname?: string;
+  usual_full_name?: string;
+  image?: { link: string | null };
 }
 
 @Injectable()
@@ -50,7 +51,7 @@ export class FortyTwoStrategy extends PassportStrategy(Strategy, '42') {
       fortyTwoId: me.id,
       login: me.login,
       email: me.email.toLowerCase(),
-      displayName: me.displayName,
+      displayName: me.usual_full_name ?? me.displayname ?? me.login,
       avatarUrl: me.image?.link ?? null,
     };
   }
