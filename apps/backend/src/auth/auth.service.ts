@@ -9,6 +9,9 @@ import { Prisma, User } from '../generated/prisma/client';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { randomInt } from 'node:crypto';
+import type { FortyTwoProfile } from './strategies/forty-two.strategy';
+
 
 @Injectable()
 export class AuthService {
@@ -36,7 +39,7 @@ export class AuthService {
 
     async login(dto: LoginDto) {
         const user = await this.usersService.findByEmailOrUsername(dto.emailOrUsername);
-        if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+        if (!user?.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
             throw new UnauthorizedException('Invalid credentials');
         }
         return this.buildSession(user);
@@ -48,6 +51,43 @@ export class AuthService {
         throw new UnauthorizedException();
         }
         return this.toPublicUser(user);
+    }
+
+    async loginWithFortyTwo(profile: FortyTwoProfile) {
+        let user = await this.usersService.findByFortyTwoId(profile.fortyTwoId);
+        let isNew = false;
+
+        if (!user) {
+        const existing = await this.usersService.findByEmail(profile.email);
+        if (existing) {
+            user = await this.usersService.linkFortyTwo(existing.id, profile.fortyTwoId);
+        } else {
+            user = await this.usersService.createFromFortyTwo({
+            fortyTwoId: profile.fortyTwoId,
+            email: profile.email,
+            username: await this.generateUsername(profile.login),
+            displayName: profile.displayName,
+            avatarUrl: profile.avatarUrl,
+            });
+            isNew = true;
+        }
+        }
+
+        const session = await this.buildSession(user);
+        return { ...session, isNew };
+    }
+
+    private async generateUsername(login: string) {
+        if (!(await this.usersService.isUsernameTaken(login))) {
+        return login;
+        }
+        for (let i = 0; i < 10; i++) {
+        const candidate = `${login}_${randomInt(1000, 10000)}`;
+        if (!(await this.usersService.isUsernameTaken(candidate))) {
+            return candidate;
+        }
+        }
+        throw new ConflictException('Could not generate a unique username');
     }
 
     private async buildSession(user: User) {

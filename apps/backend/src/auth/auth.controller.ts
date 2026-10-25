@@ -1,11 +1,13 @@
-import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
-import type { CookieOptions, Response } from 'express';
+import { Body, Controller, Get, HttpCode, Post, Res, Req, UseGuards } from '@nestjs/common';
+import type { CookieOptions, Response, Request } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Public } from '../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { COOKIE_NAME } from './auth.constants';
+import { FortyTwoAuthGuard } from './guards/forty-two-auth.guard';
+import type { FortyTwoProfile } from './strategies/forty-two.strategy';
 
 const cookieOptions: CookieOptions = {
     httpOnly: true,
@@ -46,5 +48,24 @@ export class AuthController {
     @Get('me')
     me(@CurrentUser() userId: string) {
         return this.authService.me(userId);
+    }
+
+    @Public()
+    @UseGuards(FortyTwoAuthGuard)
+    @Get('42')
+    fortyTwoLogin() {
+        // El guard redirige a la intra; este metodo nunca llega a ejecutarse.
+    }
+
+    @Public()
+    @UseGuards(FortyTwoAuthGuard)
+    @Get('42/callback')
+    async fortyTwoCallback(
+        @Req() req: Request & { user: FortyTwoProfile },
+        @Res() res: Response,
+    ) {
+        const { token, isNew } = await this.authService.loginWithFortyTwo(req.user);
+        res.cookie(COOKIE_NAME, token, cookieOptions);
+        res.redirect(`${process.env.FRONTEND_URL}${isNew ? '/welcome' : '/'}`);
     }
 }

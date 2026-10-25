@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsString, MinLength, MaxLength, Matches } from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -7,6 +7,9 @@ export class RegisterDto {
   @IsString()
   @MinLength(3)
   @MaxLength(20)
+  @Matches(/^[a-zA-Z0-9_-]+$/, {
+    message: 'username can only contain letters, numbers, "_" and "-"',
+  })
   username: string;
 
   @IsString()
