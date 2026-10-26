@@ -53,9 +53,12 @@ export class AuthController {
     @UseGuards(FortyTwoAuthGuard)
     @Get('42/callback')
     async fortyTwoCallback(
-        @Req() req: Request & { user: FortyTwoProfile },
+        @Req() req: Request & { user: FortyTwoProfile | null },
         @Res() res: Response,
     ) {
+        if (!req.user) {
+        return res.redirect(`${process.env.FRONTEND_URL}/login?error=42`);
+        }
         const { token, isNew } = await this.authService.loginWithFortyTwo(req.user);
         res.cookie(COOKIE_NAME, token, cookieOptions);
         res.redirect(`${process.env.FRONTEND_URL}${isNew ? '/welcome' : '/'}`);
