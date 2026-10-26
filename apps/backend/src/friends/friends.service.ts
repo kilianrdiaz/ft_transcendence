@@ -1,12 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-
-const publicUserSelect = {
-    id: true,
-    username: true,
-    displayName: true,
-    avatarUrl: true,
-};
+import { publicUserSelect } from '../users/public-user.select';
 
 @Injectable()
 export class FriendsService {
