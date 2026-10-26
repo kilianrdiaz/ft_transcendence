@@ -26,7 +26,7 @@ export class AuthService {
                 email: dto.email.toLowerCase(),
                 username: dto.username,
                 displayName: dto.displayName,
-                passwordHash: dto.password // create() lo hashea con bcrypt
+                password: dto.password // create() lo hashea con bcrypt
             });
             return this.buildSession(user);
         } catch (e) {
