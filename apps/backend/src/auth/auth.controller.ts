@@ -61,6 +61,6 @@ export class AuthController {
         }
         const { token, isNew } = await this.authService.loginWithFortyTwo(req.user);
         res.cookie(COOKIE_NAME, token, cookieOptions);
-        res.redirect(`${process.env.FRONTEND_URL}${isNew ? '/welcome' : '/'}`);
+        res.redirect(`${process.env.FRONTEND_URL}${isNew ? '/profile' : '/home'}`);
     }
 }

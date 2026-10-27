@@ -48,9 +48,9 @@ export class AuthService {
     async me(userId: string) {
         const user = await this.usersService.findOne(userId);
         if (!user) {
-        throw new UnauthorizedException();
+            throw new UnauthorizedException();
         }
-        return this.toPublicUser(user);
+        return { ...this.toPublicUser(user), email: user.email };
     }
 
     async loginWithFortyTwo(profile: FortyTwoProfile) {
