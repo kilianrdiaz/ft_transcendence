@@ -1,8 +1,9 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Patch } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Patch, Query } from '@nestjs/common';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { SendFriendRequestDto } from './dto/send-friend-request.dto';
 import { FriendsService } from './friends.service';
 import { RespondFriendRequestDto } from './dto/respond-friend-request.dto';
+import { SearchUsersDto } from './dto/search-users.dto';
 
 @Controller('friends')
 export class FriendsController {
@@ -36,6 +37,11 @@ export class FriendsController {
     @Get()
     getFriends(@CurrentUser() userId: string) {
         return this.friendsService.getFriends(userId);
+    }
+
+    @Get('search')
+    searchUsers(@CurrentUser() userId: string, @Query() query: SearchUsersDto) {
+        return this.friendsService.searchUsers(userId, query.q);
     }
 
     @Delete(':friendId')

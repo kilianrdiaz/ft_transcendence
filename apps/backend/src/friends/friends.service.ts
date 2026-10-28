@@ -151,6 +151,39 @@ export class FriendsService {
         return friendship !== null;
     }
 
+    // GET /friends/search?q=
+    async searchUsers(userId: string, query: string) {
+        const users = await this.prisma.user.findMany({
+            where: {
+                id: { not: userId },
+                OR: [
+                    { username: { contains: query, mode: 'insensitive' } },
+                    { displayName: { contains: query, mode: 'insensitive' } },
+                ],
+            },
+            select: {
+                ...publicUserSelect,
+                // Request sent by this user to me
+                sentFriendRequests: { where: { addresseeId: userId }, select: { status: true } },
+                // Request sent by me to this user
+                receivedFriendRequests: { where: { requesterId: userId }, select: { status: true } },
+            },
+            orderBy: { username: 'asc' },
+            take: 20,
+        });
+
+        return users.map(({ sentFriendRequests, receivedFriendRequests, ...user }) => {
+            const incoming = sentFriendRequests[0];
+            const outgoing = receivedFriendRequests[0];
+            const friendship = outgoing ?? incoming;
+            return {
+                ...user,
+                friendshipStatus: friendship?.status ?? null,
+                requestDirection: friendship ? (outgoing ? 'OUTGOING' : 'INCOMING') : null,
+            };
+        });
+    }
+
     // DELETE /friends/:friendId
     async removeFriend(userId: string, friendId: string) {
         const friendship = await this.findFriendship(userId, friendId);
