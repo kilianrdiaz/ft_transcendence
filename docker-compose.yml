@@ -17,6 +17,8 @@ services:
       FT_CLIENT_SECRET: ${FT_CLIENT_SECRET}
       FT_CALLBACK_URL: ${FT_CALLBACK_URL}
       FRONTEND_URL: ${FRONTEND_URL}
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,3 +44,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:

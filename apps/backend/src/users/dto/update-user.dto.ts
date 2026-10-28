@@ -17,6 +17,10 @@ export class UpdateUserDto {
   displayName?: string;
 
   @IsOptional()
-  @IsUrl()
-  avatarUrl?: string;
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^(https:\/\/|\/api\/uploads\/)\S+$/, {
+    message: 'avatarUrl must be an https URL or an uploaded image',
+  })
+  avatarUrl?: string | null;
 }
