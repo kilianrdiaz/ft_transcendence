@@ -43,28 +43,33 @@ export class FriendsService {
     }
     
     // GET /friends/requests
-    async getRequests(userId: string) {
-        const received = await this.prisma.friendship.findMany({
-            where: { addresseeId: userId, status: 'PENDING' },
+    getRequests(userId: string) {
+        return this.prisma.friendship.findMany({
+            where: {
+                status: 'PENDING',
+                OR: [{ requesterId: userId }, { addresseeId: userId }],
+            },
             select: {
                 id: true,
+                requesterId: true,
+                addresseeId: true,
+                status: true,
                 createdAt: true,
                 requester: { select: publicUserSelect },
-            },
-            orderBy: { createdAt: 'desc' },
-        });
-        
-        const sent = await this.prisma.friendship.findMany({
-            where: { requesterId: userId, status: 'PENDING' },
-            select: {
-                id: true,
-                createdAt: true,
                 addressee: { select: publicUserSelect },
             },
             orderBy: { createdAt: 'desc' },
         });
-        
-        return { received, sent };
+    }
+
+    // PATCH /friends/requests/:id
+    async respondToRequest(userId: string, requestId: string, status: 'ACCEPTED' | 'DECLINED') {
+        if (status === 'ACCEPTED') {
+            return this.acceptRequest(userId, requestId);
+        }
+        const request = await this.findPendingRequestFor(requestId, userId, 'addressee');
+        await this.prisma.friendship.delete({ where: { id: requestId } });
+        return { ...request, status };
     }
     
     private async findPendingRequestFor( requestId: string, userId: string,
