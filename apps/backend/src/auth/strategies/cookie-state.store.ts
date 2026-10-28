@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import type { Request } from 'express';
 
 const STATE_COOKIE = 'oauth_state';
-const STATE_PATH = '/auth/42';
+const STATE_PATH = '/api/auth/42';
 
 type StoreCallback = (err: Error | null, state?: string) => void;
 type VerifyCallback = (err: Error | null, ok: boolean, info?: { message: string }) => void;

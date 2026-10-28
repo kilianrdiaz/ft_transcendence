@@ -7,9 +7,10 @@ import { FriendsModule } from './friends/friends.module';
 import { EventsModule } from './events/events.module';
 import { AuthModule } from './auth/auth.module';
 import { ConversationsModule } from './conversations/conversations.module';
+import { UploadsModule } from './uploads/uploads.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule, ConversationsModule],
+  imports: [PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule, ConversationsModule, UploadsModule],
   controllers: [AppController],
   providers: [AppService],
 })
