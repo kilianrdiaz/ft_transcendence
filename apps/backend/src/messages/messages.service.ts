@@ -1,26 +1,44 @@
 import { Injectable } from '@nestjs/common';
 import { CreateMessageDto } from './dto/create-message.dto';
-import { UpdateMessageDto } from './dto/update-message.dto';
+import { PrismaService } from  '../prisma/prisma.service';
+import { WsException } from '@nestjs/websockets';
 
 @Injectable()
 export class MessagesService {
-  create(createMessageDto: CreateMessageDto) {
-    return 'This action adds a new message';
+
+  constructor(private readonly prisma: PrismaService){}
+
+  async create(senderId: string, createMessageDto: CreateMessageDto) {
+	
+	  await this.assertParticipant(createMessageDto.conversationId, senderId);
+
+    	  return this.prisma.message.create({ data: {...createMessageDto, senderId}, });
   }
 
-  findAll() {
-    return `This action returns all messages`;
+  async findAll(userId: string, conversationId: string) {
+
+	  await this.assertParticipant(conversationId, userId);
+
+    	  return this.prisma.message.findMany({ 
+		  where: { conversationId }, orderBy: {createdAt: 'asc' } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} message`;
+  findOne(id: string) {
+    return this.prisma.message.findUnique({ where: {id} });
   }
 
-  update(id: number, updateMessageDto: UpdateMessageDto) {
-    return `This action updates a #${id} message`;
+  remove(id: string) {
+    return this.prisma.message.delete({ where: {id} });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} message`;
-  }
+  private async assertParticipant(conversationId: string, userId: string) {
+  
+	  const participant = await this.prisma.conversationParticipant.findUnique({
+          where: { conversationId_userId: { conversationId, userId } },});
+
+	  if (!participant) 
+	  {
+    		throw new WsException('Invalid participant');
+  	  }
+	}
 }

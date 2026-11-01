@@ -1,14 +1,21 @@
-import { WebSocketGateway, SubscribeMessage, MessageBody, OnGatewayConnection } from '@nestjs/websockets';
+import { ConnectedSocket, WebSocketGateway, SubscribeMessage, MessageBody, OnGatewayConnection } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
 import { MessagesService } from './messages.service';
 import { CreateMessageDto } from './dto/create-message.dto';
-import { UpdateMessageDto } from './dto/update-message.dto';
+import { JwtService } from '@nestjs/jwt';
+import { COOKIE_NAME } from '../auth/auth.constants';
+import { UsePipes, ValidationPipe } from '@nestjs/common';
+import { Public } from '../common/decorators/public.decorator';
 
+@Public()
+@UsePipes(new ValidationPipe())
 @WebSocketGateway()
 export class MessagesGateway implements OnGatewayConnection {
-  constructor(private readonly messagesService: MessagesService) {}
 
-  handleConnection(client: Socket) {
+  constructor(private readonly messagesService: MessagesService, 
+	      private readonly jwtService: JwtService) {}
+
+  async handleConnection(client: Socket) {
     const rawCookies = client.handshake.headers.cookie;
 
     if (!rawCookies)
@@ -18,7 +25,7 @@ export class MessagesGateway implements OnGatewayConnection {
     }
 
     const cookiesArray = rawCookies.split('; ');
-    const tokenCookie = cookiesArray.find((c) => c.startsWith(`${COOKIE_NAME}=`));
+    const tokenCookie = cookiesArray.find((cookie) => cookie.startsWith(`${COOKIE_NAME}=`));
 
     if (!tokenCookie)
     {
@@ -39,28 +46,15 @@ export class MessagesGateway implements OnGatewayConnection {
 	    client.disconnect();
     }
   }
+
   @SubscribeMessage('createMessage')
-  create(@MessageBody() createMessageDto: CreateMessageDto) {
-    return this.messagesService.create(createMessageDto);
+  create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
+    return this.messagesService.create(client.data.userId, createMessageDto);
   }
 
   @SubscribeMessage('findAllMessages')
-  findAll() {
-    return this.messagesService.findAll();
+  findAll(@ConnectedSocket() client: Socket, @MessageBody() conversationId: string) {
+    return this.messagesService.findAll(client.data.userId, conversationId);
   }
 
-  @SubscribeMessage('findOneMessage')
-  findOne(@MessageBody() id: number) {
-    return this.messagesService.findOne(id);
-  }
-
-  @SubscribeMessage('updateMessage')
-  update(@MessageBody() updateMessageDto: UpdateMessageDto) {
-    return this.messagesService.update(updateMessageDto.id, updateMessageDto);
-  }
-
-  @SubscribeMessage('removeMessage')
-  remove(@MessageBody() id: number) {
-    return this.messagesService.remove(id);
-  }
 }
