@@ -1,19 +1,27 @@
 services:
+
+  frontend:
+    build: ./apps/frontend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
   backend:
     build: ./apps/backend
     ports:
       - "3000:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      FT_CLIENT_ID: ${FT_CLIENT_ID}
+      FT_CLIENT_SECRET: ${FT_CLIENT_SECRET}
+      FT_CALLBACK_URL: ${FT_CALLBACK_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
-    restart: unless-stopped
-
-  frontend:
-    build: ./apps/frontend
-    ports:
-      - "8080:80"
     restart: unless-stopped
 
   postgres:
@@ -36,3 +44,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:
