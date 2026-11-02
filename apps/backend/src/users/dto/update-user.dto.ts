@@ -1,26 +1,4 @@
-import { IsOptional, IsString, IsUrl, Matches, MaxLength, MinLength } from 'class-validator';
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateUserDto } from './create-user.dto';
 
-export class UpdateUserDto {
-  @IsOptional()
-  @IsString()
-  @MinLength(3)
-  @MaxLength(20)
-  @Matches(/^[a-zA-Z0-9_-]+$/, {
-    message: 'username can only contain letters, numbers, "_" and "-"',
-  })
-  username?: string;
-
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(50)
-  displayName?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  @Matches(/^(https:\/\/|\/api\/uploads\/)\S+$/, {
-    message: 'avatarUrl must be an https URL or an uploaded image',
-  })
-  avatarUrl?: string | null;
-}
+export class UpdateUserDto extends PartialType(CreateUserDto) {}
