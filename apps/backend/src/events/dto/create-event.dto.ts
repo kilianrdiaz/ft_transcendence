@@ -1,14 +1,12 @@
-import { IsUUID, IsString, IsOptional, IsDateString, IsBoolean, IsEnum } from 'class-validator' ;
+import { IsUUID, IsString, IsOptional, IsDateString, IsBoolean, IsEnum, IsIn, Matches, MaxLength, IsArray } from 'class-validator' ;
 import { Visibility } from '../../generated/prisma/client';
+
+export const EVENT_CATEGORIES = [
+	'Comida', 'Deporte', 'Música', 'Bienestar', 'Cultura', 'Viajes', 'Otros',
+] as const;
 
 export class CreateEventDto
 {
-	// TODO(auth): once the Auth module exists, remove ownerId from here
-	// and get it from @CurrentUser() instead. For now, the client sends
-	// it manually.
-	@IsUUID()
-	ownerId: string;
-
 	@IsString()
 	title: string;
 
@@ -32,4 +30,22 @@ export class CreateEventDto
 
 	@IsEnum(Visibility)
 	visibility: Visibility;
+
+	@IsOptional()
+	@IsIn(EVENT_CATEGORIES)
+	category?: string;
+
+	@IsOptional()
+	@Matches(/^#[0-9a-fA-F]{6}$/)
+	color?: string;
+
+	@IsOptional()
+	@IsString()
+	@MaxLength(300)
+	imageUrl?: string;
+
+	@IsOptional()
+	@IsArray()
+	@IsUUID('all', { each: true })
+	inviteeIds?: string[];
 }
