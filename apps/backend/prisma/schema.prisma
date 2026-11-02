@@ -39,9 +39,8 @@ model User {
   username     String   @unique
   displayName  String
   avatarUrl    String?
-  passwordHash String?
+  passwordHash String
   createdAt    DateTime @default(now()) @db.Timestamptz
-  fortyTwoId   Int?     @unique
 
   ownedEvents               Event[]                    @relation("EventOwner")
   eventParticipants         EventParticipant[]
@@ -86,9 +85,6 @@ model Event {
   endsAt      DateTime   @db.Timestamptz
   allDay      Boolean    @default(false)
   visibility  Visibility
-  category    String     @default("Otros")
-  color       String     @default("#7c3aed")
-  imageUrl    String?
   createdAt   DateTime   @default(now()) @db.Timestamptz
 
   participants EventParticipant[]
