@@ -20,3 +20,5 @@ pgdata/
 
 # Database backups (contain user data)
 backups/
+
+apps/backend/uploads/
