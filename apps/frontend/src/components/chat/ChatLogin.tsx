@@ -1,0 +1,8 @@
+import {useState,type FormEvent} from 'react'
+import {useAuth} from '../../app/AuthProvider'
+import {field,primary,surface} from '../ui/styles'
+export function ChatLogin(){
+ const {login}=useAuth();const [email,setEmail]=useState('laura@demo.test');const [password,setPassword]=useState('Demo1234!');const [error,setError]=useState('');const [submitting,setSubmitting]=useState(false)
+ async function submit(e:FormEvent){e.preventDefault();setError('');setSubmitting(true);try{await login(email,password)}catch(err){setError(err instanceof Error?err.message:'No se pudo iniciar sesión')}finally{setSubmitting(false)}}
+ return <section className={`${surface} mx-auto mt-8 max-w-lg p-6 sm:p-8`}><h2 className="text-2xl font-bold">Entrar para chatear</h2><p className="mt-2 text-sm text-slate-500 dark:text-slate-400">El chat se guarda en PostgreSQL y funciona entre ordenadores. Las demás pantallas continúan en modo demostración local.</p><form className="mt-6 grid gap-4" onSubmit={submit}><label className="grid gap-1 text-sm font-medium">Email<input className={field} type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label className="grid gap-1 text-sm font-medium">Contraseña<input className={field} type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<p role="alert" className="text-sm text-red-600">{error}</p>}<button className={primary} disabled={submitting}>{submitting?'Entrando…':'Iniciar sesión'}</button></form><p className="mt-4 text-xs text-slate-500">Demo: laura@demo.test o maria@demo.test · Demo1234! · Solo con <code>make demo</code>.</p></section>
+}

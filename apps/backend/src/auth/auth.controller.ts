@@ -5,17 +5,9 @@ import { Public } from '../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { COOKIE_NAME } from './auth.constants';
+import { COOKIE_NAME, cookieOptions } from './auth.constants';
 import { FortyTwoAuthGuard } from './guards/forty-two-auth.guard';
 import type { FortyTwoProfile } from './strategies/forty-two.strategy';
-
-const cookieOptions: CookieOptions = {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días, igual que el JWT
-    path: '/',
-}
 
 @Controller('auth')
 export class AuthController {
@@ -61,11 +53,14 @@ export class AuthController {
     @UseGuards(FortyTwoAuthGuard)
     @Get('42/callback')
     async fortyTwoCallback(
-        @Req() req: Request & { user: FortyTwoProfile },
+        @Req() req: Request & { user: FortyTwoProfile | null },
         @Res() res: Response,
     ) {
+        if (!req.user) {
+        return res.redirect(`${process.env.FRONTEND_URL}/login?error=42`);
+        }
         const { token, isNew } = await this.authService.loginWithFortyTwo(req.user);
         res.cookie(COOKIE_NAME, token, cookieOptions);
-        res.redirect(`${process.env.FRONTEND_URL}${isNew ? '/welcome' : '/'}`);
+        res.redirect(`${process.env.FRONTEND_URL}${isNew ? '/profile' : '/home'}`);
     }
 }

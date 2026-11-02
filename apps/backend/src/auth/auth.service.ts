@@ -10,6 +10,7 @@ import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { randomInt } from 'node:crypto';
+import { UploadsService } from '../uploads/uploads.service';
 import type { FortyTwoProfile } from './strategies/forty-two.strategy';
 
 
@@ -18,6 +19,7 @@ export class AuthService {
     constructor(
         private readonly usersService: UsersService,
         private readonly jwtService: JwtService,
+        private readonly uploadsService: UploadsService,
     ) {}
 
     async register(dto: RegisterDto) {
@@ -26,7 +28,7 @@ export class AuthService {
                 email: dto.email.toLowerCase(),
                 username: dto.username,
                 displayName: dto.displayName,
-                passwordHash: dto.password // create() lo hashea con bcrypt
+                password: dto.password // create() lo hashea con bcrypt
             });
             return this.buildSession(user);
         } catch (e) {
@@ -48,9 +50,9 @@ export class AuthService {
     async me(userId: string) {
         const user = await this.usersService.findOne(userId);
         if (!user) {
-        throw new UnauthorizedException();
+            throw new UnauthorizedException();
         }
-        return this.toPublicUser(user);
+        return { ...this.toPublicUser(user), email: user.email };
     }
 
     async loginWithFortyTwo(profile: FortyTwoProfile) {
@@ -67,7 +69,7 @@ export class AuthService {
             email: profile.email,
             username: await this.generateUsername(profile.login),
             displayName: profile.displayName,
-            avatarUrl: profile.avatarUrl,
+            avatarUrl: null,
             });
             isNew = true;
         }
