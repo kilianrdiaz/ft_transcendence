@@ -86,6 +86,9 @@ model Event {
   endsAt      DateTime   @db.Timestamptz
   allDay      Boolean    @default(false)
   visibility  Visibility
+  category    String     @default("Otros")
+  color       String     @default("#7c3aed")
+  imageUrl    String?
   createdAt   DateTime   @default(now()) @db.Timestamptz
 
   participants EventParticipant[]
