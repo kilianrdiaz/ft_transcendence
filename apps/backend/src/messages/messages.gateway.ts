@@ -6,6 +6,7 @@ import { JwtService } from '@nestjs/jwt';
 import { COOKIE_NAME } from '../auth/auth.constants';
 import { UsePipes, ValidationPipe } from '@nestjs/common';
 import { Public } from '../common/decorators/public.decorator';
+import { ChatEvents } from './chat.events';
 
 @Public()
 @UsePipes(new ValidationPipe())
@@ -47,9 +48,10 @@ export class MessagesGateway implements OnGatewayConnection {
     }
   }
 
-  @SubscribeMessage('createMessage')
-  create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
-    return this.messagesService.create(client.data.userId, createMessageDto);
+  @SubscribeMessage(ChatEvents.MESSAGE_SEND)
+  async create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
+	  const message = await this.messagesService.create(client.data.userId, createMessageDto);
+	  return { ok: true, message };
   }
 
   @SubscribeMessage('findAllMessages')
