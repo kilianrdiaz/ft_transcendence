@@ -9,7 +9,7 @@ import { Public } from '../common/decorators/public.decorator';
 
 @Public()
 @UsePipes(new ValidationPipe())
-@WebSocketGateway()
+@WebSocketGateway({namespace: 'chat'})
 export class MessagesGateway implements OnGatewayConnection {
 
   constructor(private readonly messagesService: MessagesService, 
