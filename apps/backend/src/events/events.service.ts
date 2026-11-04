@@ -76,6 +76,15 @@ export class EventsService {
     return event;
   }
 
+  async findByOwner(viewerId: string, ownerId: string) {
+    const events = await this.prisma.event.findMany({
+      where: { AND: [{ ownerId }, await this.visibleWhere(viewerId)] },
+      include: eventInclude,
+      orderBy: { startsAt: 'asc' },
+    });
+    return events.map((e) => this.format(e, viewerId));
+  }
+
   // ---------- CRUD ----------
 
   async create(userId: string, dto: CreateEventDto) {
