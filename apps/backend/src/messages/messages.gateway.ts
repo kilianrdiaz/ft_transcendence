@@ -46,6 +46,8 @@ export class MessagesGateway implements OnGatewayConnection {
     {
 	    const payload = await this.jwtService.verifyAsync<{ sub: string }>(token);
 	    client.data.userId = payload.sub;
+	    await client.join(`user:${payload.sub}`);
+
     }
 
     catch
@@ -58,6 +60,9 @@ export class MessagesGateway implements OnGatewayConnection {
   async create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
 	  const message = await this.messagesService.create(client.data.userId, createMessageDto);
 	  this.server.to(`conversation:${message.conversationId}`).emit(ChatEvents.MESSAGE_NEW, message);
+	  const participantIds = await this.messagesService.getParticipantsIds(message.conversationId);
+	  this.server.to( participantIds.map( (id) => `user:${id}`)).emit(ChatEvents.CONVERSATION_UPDATED,
+								{conversationId: message.conversationId});
 	  return { ok: true, message };
   }
 

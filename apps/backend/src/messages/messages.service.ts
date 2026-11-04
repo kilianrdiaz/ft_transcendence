@@ -40,5 +40,12 @@ export class MessagesService {
 	  {
     		throw new WsException('Invalid participant');
   	  }
-	}
+  }
+
+  async getParticipantsIds(conversationId: string){
+  
+  const participants = await this.prisma.conversationParticipant.findMany({
+  where: { conversationId }, select: { userId: true }, });
+  return participants.map((p) => p.userId)
+  }
 }
