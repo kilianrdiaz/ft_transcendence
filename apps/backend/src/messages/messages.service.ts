@@ -31,7 +31,7 @@ export class MessagesService {
     return this.prisma.message.delete({ where: {id} });
   }
 
-  private async assertParticipant(conversationId: string, userId: string) {
+  async assertParticipant(conversationId: string, userId: string) {
   
 	  const participant = await this.prisma.conversationParticipant.findUnique({
           where: { conversationId_userId: { conversationId, userId } },});

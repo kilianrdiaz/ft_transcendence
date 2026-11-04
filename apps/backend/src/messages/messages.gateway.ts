@@ -2,11 +2,13 @@ import { ConnectedSocket, WebSocketGateway, SubscribeMessage, MessageBody, OnGat
 import { Socket } from 'socket.io';
 import { MessagesService } from './messages.service';
 import { CreateMessageDto } from './dto/create-message.dto';
+import { ConversationRoomDto } from './dto/conversation-room.dto';
 import { JwtService } from '@nestjs/jwt';
 import { COOKIE_NAME } from '../auth/auth.constants';
 import { UsePipes, ValidationPipe } from '@nestjs/common';
 import { Public } from '../common/decorators/public.decorator';
 import { ChatEvents } from './chat.events';
+
 
 @Public()
 @UsePipes(new ValidationPipe())
@@ -54,6 +56,26 @@ export class MessagesGateway implements OnGatewayConnection {
 	  return { ok: true, message };
   }
 
+  @SubscribeMessage(ChatEvents.CONVERSATION_JOIN)
+  async join(@ConnectedSocket() client: Socket, @MessageBody() dto: ConversationRoomDto){
+    try {
+	    await this.messagesService.assertParticipant(dto.conversationId, client.data.userId);
+	    await client.join(`conversation:${dto.conversationId}`);
+	    return { ok: true };
+    }
+
+    catch {
+    
+	    return { ok: false, error : 'No tienes acceso a esta conversación' };
+    }
+  }  
+
+  @SubscribeMessage(ChatEvents.CONVERSATION_LEAVE)
+  async leave(@ConnectedSocket() client: Socket, @MessageBody() dto: ConversationRoomDto)
+  {
+	await client.leave(`conversation:${dto.conversationId}`);
+  }
+  
   @SubscribeMessage('findAllMessages')
   findAll(@ConnectedSocket() client: Socket, @MessageBody() conversationId: string) {
     return this.messagesService.findAll(client.data.userId, conversationId);
