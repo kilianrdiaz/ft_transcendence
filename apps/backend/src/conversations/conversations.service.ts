@@ -18,10 +18,12 @@ export class ConversationsService {
   async findAll(userId: string) {
     	    const conversations = await this.prisma.conversation.findMany( { where: {
             participants: { some: { userId } } },
-            include: { participants: { include: { user: { select: { displayName: true } } }, }, }, } );
+            include: { 
+		    participants: { include: { user: { select: { displayName: true } } }, }, messages: { orderBy: {createdAt: 'desc'}, take: 1}, }, } );
 
             return conversations.map((c) => ({ id: c.id, type: c.type,
-		participants: c.participants.map((p) => ({ userId: p.userId, displayName: p.user.displayName }))}));
+		participants: c.participants.map((p) => ({ userId: p.userId, displayName: p.user.displayName })),
+	    	lastMessage: c.messages[0] ?? null, }));
   }
 
   findOne(id: string) {
