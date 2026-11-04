@@ -23,4 +23,9 @@ export class UpdateUserDto {
     message: 'avatarUrl must be an https URL or an uploaded image',
   })
   avatarUrl?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(250)
+  bio?: string | null;
 }
