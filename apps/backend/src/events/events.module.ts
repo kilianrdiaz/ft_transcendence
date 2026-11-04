@@ -9,5 +9,6 @@ import { PrismaModule } from '../prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [EventsController, InvitationsController],
   providers: [EventsService, EventParticipantsService],
+  exports: [EventsService],
 })
 export class EventsModule {}
