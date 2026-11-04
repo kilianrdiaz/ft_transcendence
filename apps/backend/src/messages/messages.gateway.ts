@@ -58,12 +58,19 @@ export class MessagesGateway implements OnGatewayConnection {
 
   @SubscribeMessage(ChatEvents.MESSAGE_SEND)
   async create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
+	  try {
 	  const message = await this.messagesService.create(client.data.userId, createMessageDto);
 	  this.server.to(`conversation:${message.conversationId}`).emit(ChatEvents.MESSAGE_NEW, message);
 	  const participantIds = await this.messagesService.getParticipantsIds(message.conversationId);
 	  this.server.to( participantIds.map( (id) => `user:${id}`)).emit(ChatEvents.CONVERSATION_UPDATED,
 								{conversationId: message.conversationId});
 	  return { ok: true, message };
+	  }
+
+	  catch {
+		  return { ok: false, error: 'No se pudo enviar el mensaje' };
+	  }
+
   }
 
   @SubscribeMessage(ChatEvents.CONVERSATION_JOIN)
