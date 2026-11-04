@@ -1,5 +1,6 @@
 import { ConnectedSocket, WebSocketGateway, SubscribeMessage, MessageBody,
 	WebSocketServer, OnGatewayConnection } from '@nestjs/websockets';
+import { Message } from '../generated/prisma/client';
 import { Socket, Namespace } from 'socket.io';
 import { MessagesService } from './messages.service';
 import { CreateMessageDto } from './dto/create-message.dto';
@@ -58,16 +59,15 @@ export class MessagesGateway implements OnGatewayConnection {
 
   @SubscribeMessage(ChatEvents.MESSAGE_SEND)
   async create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
-	  try {
-	  const message = await this.messagesService.create(client.data.userId, createMessageDto);
-	  this.server.to(`conversation:${message.conversationId}`).emit(ChatEvents.MESSAGE_NEW, message);
-	  const participantIds = await this.messagesService.getParticipantsIds(message.conversationId);
-	  this.server.to( participantIds.map( (id) => `user:${id}`)).emit(ChatEvents.CONVERSATION_UPDATED,
-								{conversationId: message.conversationId});
-	  return { ok: true, message };
+	  try 
+	  {
+	  	const message = await this.messagesService.create(client.data.userId, createMessageDto);
+		await this.broadcastNewMessage(message);
+	  	return { ok: true, message };
 	  }
 
-	  catch {
+	  catch 
+	  {
 		  return { ok: false, error: 'No se pudo enviar el mensaje' };
 	  }
 
@@ -75,14 +75,15 @@ export class MessagesGateway implements OnGatewayConnection {
 
   @SubscribeMessage(ChatEvents.CONVERSATION_JOIN)
   async join(@ConnectedSocket() client: Socket, @MessageBody() dto: ConversationRoomDto){
-    try {
+    try 
+    {
 	    await this.messagesService.assertParticipant(dto.conversationId, client.data.userId);
 	    await client.join(`conversation:${dto.conversationId}`);
 	    return { ok: true };
     }
 
-    catch {
-    
+    catch 
+    {
 	    return { ok: false, error : 'No tienes acceso a esta conversación' };
     }
   }  
@@ -97,5 +98,14 @@ export class MessagesGateway implements OnGatewayConnection {
   findAll(@ConnectedSocket() client: Socket, @MessageBody() conversationId: string) {
     return this.messagesService.findAll(client.data.userId, conversationId);
   }
+  
+  async broadcastNewMessage(message: Message) {
+	  
+	  this.server.to(`conversation:${message.conversationId}`).emit(ChatEvents.MESSAGE_NEW, message);
 
+          const participantIds = await this.messagesService.getParticipantsIds(message.conversationId);
+
+          this.server.to( participantIds.map( (id) => `user:${id}`)).emit(ChatEvents.CONVERSATION_UPDATED,
+                                                                {conversationId: message.conversationId});
+  }
 }
