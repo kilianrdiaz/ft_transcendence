@@ -1,5 +1,6 @@
-import { ConnectedSocket, WebSocketGateway, SubscribeMessage, MessageBody, OnGatewayConnection } from '@nestjs/websockets';
-import { Socket } from 'socket.io';
+import { ConnectedSocket, WebSocketGateway, SubscribeMessage, MessageBody,
+	WebSocketServer, OnGatewayConnection } from '@nestjs/websockets';
+import { Socket, Namespace } from 'socket.io';
 import { MessagesService } from './messages.service';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { ConversationRoomDto } from './dto/conversation-room.dto';
@@ -14,6 +15,9 @@ import { ChatEvents } from './chat.events';
 @UsePipes(new ValidationPipe())
 @WebSocketGateway({namespace: 'chat'})
 export class MessagesGateway implements OnGatewayConnection {
+
+  @WebSocketServer()
+  server: Namespace;
 
   constructor(private readonly messagesService: MessagesService, 
 	      private readonly jwtService: JwtService) {}
@@ -53,6 +57,7 @@ export class MessagesGateway implements OnGatewayConnection {
   @SubscribeMessage(ChatEvents.MESSAGE_SEND)
   async create(@ConnectedSocket() client: Socket, @MessageBody() createMessageDto: CreateMessageDto) {
 	  const message = await this.messagesService.create(client.data.userId, createMessageDto);
+	  this.server.to(`conversation:${message.conversationId}`).emit(ChatEvents.MESSAGE_NEW, message);
 	  return { ok: true, message };
   }
 
