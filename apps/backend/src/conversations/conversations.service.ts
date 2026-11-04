@@ -15,8 +15,13 @@ export class ConversationsService {
     data: { ...rest, participants: { create: participantIds.map((userId) => ({ userId })), }, }, });
   }
 
-  findAll() {
-    return this.prisma.conversation.findMany();
+  async findAll(userId: string) {
+    	    const conversations = await this.prisma.conversation.findMany( { where: {
+            participants: { some: { userId } } },
+            include: { participants: { include: { user: { select: { displayName: true } } }, }, }, } );
+
+            return conversations.map((c) => ({ id: c.id, type: c.type,
+		participants: c.participants.map((p) => ({ userId: p.userId, displayName: p.user.displayName }))}));
   }
 
   findOne(id: string) {
