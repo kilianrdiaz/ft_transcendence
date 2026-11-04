@@ -1,10 +1,12 @@
-import { Controller, Get, Param, ForbiddenException } from '@nestjs/common';
+import { Post, Body, Controller, Get, Param, ForbiddenException } from '@nestjs/common';
 import { MessagesService } from './messages.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { MessagesGateway } from './messages.gateway';
+import { SendMessageDto } from './dto/send-message.dto';
 
 @Controller('conversations')
 export class MessagesController {
-  constructor(private readonly messagesService: MessagesService){}
+  constructor(private readonly messagesService: MessagesService, private readonly messagesGateway: MessagesGateway){}
   
   @Get(':id/messages')
   async findAll(@Param('id') conversationId: string, @CurrentUser() userId: string){
@@ -18,4 +20,21 @@ export class MessagesController {
   }
 
   }
+
+  @Post(':id/messages')
+  async send(@Param('id') conversationId: string, @CurrentUser() userId: string, @Body() dto: SendMessageDto,){
+    
+	    let message;
+	    try
+	    {
+		    message = await this.messagesService.create(userId, { conversationId, content: dto.content});
+	    }
+	    catch
+	    {
+		    throw new ForbiddenException('No tienes acceso a esta conversación');
+	    }
+	    await this.messagesGateway.broadcastNewMessage(message);
+	    return (message);
+    }
 }
+
