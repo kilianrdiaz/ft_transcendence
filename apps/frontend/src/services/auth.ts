@@ -18,10 +18,12 @@ export const authApi = {
     http<ChatUser>('/auth/register', { method: 'POST', body: JSON.stringify(input) }),
   logout: () => http<void>('/auth/logout', { method: 'POST' }),
   me: () => http<ChatUser>('/auth/me'),
-  // The backend has no "bio" yet: send only the fields it accepts.
   updateProfile: (input: UpdateProfileInput) =>
     http<ChatUser>('/users/me', {
       method: 'PATCH',
-      body: JSON.stringify({ displayName: input.displayName, avatarUrl: input.avatarUrl }),
+      body: JSON.stringify({
+        displayName: input.displayName,
+        avatarUrl: input.avatarUrl,
+        bio: input.bio, }),
     }),
 }
