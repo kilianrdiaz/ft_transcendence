@@ -166,6 +166,15 @@ export class EventsService {
     return this.findOne(userId, id);
   }
 
+  async removeParticipant(userId: string, id: string, targetUserId: string) {
+    await this.getOwned(userId, id);
+    if (targetUserId === userId) {
+      throw new BadRequestException('The owner cannot be removed');
+    }
+    await this.participants.remove(id, targetUserId); // P2025 -> 404 si no participaba
+    return this.findOne(userId, id);
+  }
+
   myInvitations(userId: string) {
     return this.participants.findPendingFor(userId);
   }
