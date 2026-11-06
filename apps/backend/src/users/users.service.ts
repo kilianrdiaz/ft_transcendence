@@ -34,7 +34,7 @@ export class UsersService {
     return this.prisma.user.findMany({ select: publicUserSelect });
   }
 
-  async findPublicById(id: string) {
+  async findPublicById(id: string, viewerId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
       select: publicUserSelect,
@@ -42,7 +42,26 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    return user;
+  
+    const friendship =
+      id === viewerId
+        ? null
+        : await this.prisma.friendship.findFirst({
+            where: {
+              OR: [
+                { requesterId: viewerId, addresseeId: id },
+                { requesterId: id, addresseeId: viewerId },
+              ],
+            },
+          });
+  
+    return {
+      ...user,
+      friendshipStatus: friendship?.status ?? null,
+      requestDirection: friendship
+        ? friendship.requesterId === viewerId ? 'OUTGOING' : 'INCOMING'
+        : null,
+    };
   }
 
   // --- Internal queries (return the full user, including passwordHash) ---

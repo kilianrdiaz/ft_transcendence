@@ -7,4 +7,5 @@ export const publicUserSelect = {
   username: true,
   displayName: true,
   avatarUrl: true,
+  bio: true,
 } satisfies Prisma.UserSelect;

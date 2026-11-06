@@ -41,7 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (avatarDataUrl) {
       try {
         const url = await uploadsApi.image(avatarDataUrl)
-        setUser(await authApi.updateProfile({ displayName: account.displayName, bio: '', avatarUrl: url }))
+        setUser(await authApi.updateProfile({
+          displayName: account.displayName,
+          bio: account.bio ?? '',
+          avatarUrl: url }))
       } catch {
         // The account exists; the avatar can be uploaded again from Profile.
       }

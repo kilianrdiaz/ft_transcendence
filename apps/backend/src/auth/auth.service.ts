@@ -97,7 +97,7 @@ export class AuthService {
         return { token, user: this.toPublicUser(user) };
     }
 
-    private toPublicUser({ id, username, displayName, avatarUrl }: User) {
-        return { id, username, displayName, avatarUrl };
+    private toPublicUser({ id, username, displayName, avatarUrl, bio }: User) {
+        return { id, username, displayName, avatarUrl, bio };
     }
 }
