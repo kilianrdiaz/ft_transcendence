@@ -56,6 +56,15 @@ export class EventsController {
     return this.eventsService.cancelAttendance(userId, id);
   }
 
+  @Delete(':id/participants/:userId')
+  removeParticipant(
+    @CurrentUser() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('userId', ParseUUIDPipe) targetUserId: string,
+  ) {
+    return this.eventsService.removeParticipant(userId, id, targetUserId);
+  }
+
   @Post(':id/invitations')
   invite(
     @CurrentUser() userId: string,
