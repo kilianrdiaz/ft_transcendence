@@ -31,7 +31,7 @@ export class MessagesService {
     return this.prisma.message.delete({ where: {id} });
   }
 
-  private async assertParticipant(conversationId: string, userId: string) {
+  async assertParticipant(conversationId: string, userId: string) {
   
 	  const participant = await this.prisma.conversationParticipant.findUnique({
           where: { conversationId_userId: { conversationId, userId } },});
@@ -40,5 +40,12 @@ export class MessagesService {
 	  {
     		throw new WsException('Invalid participant');
   	  }
-	}
+  }
+
+  async getParticipantsIds(conversationId: string){
+  
+  const participants = await this.prisma.conversationParticipant.findMany({
+  where: { conversationId }, select: { userId: true }, });
+  return participants.map((p) => p.userId)
+  }
 }
