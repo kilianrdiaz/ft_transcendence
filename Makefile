@@ -1,6 +1,14 @@
 # Build and start all services (backend, frontend, postgres)
-up: .env
+up: .env certs/cert.pem
 	docker compose up --build
+
+# Self-signed certificate for local HTTPS (only created if missing)
+certs/cert.pem:
+	mkdir -p certs
+	openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+		-keyout certs/key.pem -out certs/cert.pem \
+		-subj "/CN=localhost" \
+		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
 # Create .env from the example file if it doesn't exist yet
 .env:
