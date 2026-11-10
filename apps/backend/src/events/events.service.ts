@@ -10,6 +10,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { EventParticipantsService } from './event-participants.service';
 import { publicUserSelect } from '../users/public-user.select';
 import type { Prisma } from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/notification-type';
 
 const eventInclude = {
   owner: { select: publicUserSelect },
@@ -23,6 +25,7 @@ export class EventsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly participants: EventParticipantsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------- helpers ----------
@@ -85,6 +88,29 @@ export class EventsService {
     return events.map((e) => this.format(e, viewerId));
   }
 
+  // Participantes que han aceptado
+  private async attendees(eventId: string, exclude: string[] = []) {
+    const rows = await this.prisma.eventParticipant.findMany({
+      where: { eventId, status: 'ACCEPTED', userId: { notIn: exclude } },
+      select: { userId: true },
+    });
+    return rows.map((r) => r.userId);
+  }
+
+  private async notifyInvited(
+    event: { id: string; title: string; startsAt: Date },
+    actorId: string,
+    userIds: string[],
+  ) {
+    if (!userIds.length) return;
+    await this.notifications.notify(userIds, NotificationType.EVENT_INVITATION, {
+      eventId: event.id,
+      eventTitle: event.title,
+      startsAt: event.startsAt.toISOString(),
+      from: await this.notifications.actor(actorId),
+    });
+  }
+
   // ---------- CRUD ----------
 
   async create(userId: string, dto: CreateEventDto) {
@@ -95,8 +121,8 @@ export class EventsService {
       data: { ...data, ownerId: userId },
     });
 
-    const toInvite = inviteeIds.filter((u) => u !== userId);
-    if (toInvite.length) await this.participants.inviteMany(event.id, toInvite);
+    const invited = await this.participants.inviteMany(event.id, inviteeIds.filter((u) => u !== userId));
+    await this.notifyInvited(event, userId, invited);
 
     return this.findOne(userId, event.id);
   }
@@ -127,25 +153,55 @@ export class EventsService {
     this.assertValidRange(startsAt, endsAt);
 
     const { inviteeIds = [], ...data } = dto;
-    await this.prisma.event.update({ where: { id }, data });
+    const updated = await this.prisma.event.update({ where: { id }, data });
 
-    const toInvite = inviteeIds.filter((u) => u !== userId);
-    if (toInvite.length) await this.participants.inviteMany(id, toInvite);
+    const invited = await this.participants.inviteMany(id, inviteeIds.filter((u) => u !== userId));
+    await this.notifyInvited(updated, userId, invited);
+
+    if (Object.keys(data).length) {
+      const attendees = await this.attendees(id, [userId]);
+      await this.notifications.notify(attendees, NotificationType.EVENT_UPDATED, {
+        eventId: id,
+        eventTitle: updated.title,
+        from: await this.notifications.actor(userId),
+      });
+      await this.notifications.updateEventInvitations(id, {
+        eventTitle: updated.title,
+        startsAt: updated.startsAt.toISOString(),
+      });
+    }
 
     return this.findOne(userId, id);
   }
 
   async remove(userId: string, id: string) {
-    await this.getOwned(userId, id);
+    const event = await this.getOwned(userId, id);
+    const attendees = await this.attendees(id, [userId]); // antes del borrado en cascada
+  
     await this.prisma.event.delete({ where: { id } });
+  
+    await this.notifications.notify(attendees, NotificationType.EVENT_DELETED, {
+      eventTitle: event.title,
+      startsAt: event.startsAt.toISOString(),
+      from: await this.notifications.actor(userId),
+    });
+    await this.notifications.removeEventInvitations(id);
     return { deleted: true };
   }
 
   // ---------- participación e invitaciones ----------
 
   async attend(userId: string, id: string) {
-    await this.findOne(userId, id); // 404 si no lo puede ver
+    const event = await this.findOne(userId, id); // 404 si no lo puede ver
     await this.participants.setStatus(id, userId, 'ACCEPTED');
+  
+    if (!event.owned && event.participantStatus !== 'ACCEPTED') {
+      await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
+        eventId: id,
+        eventTitle: event.title,
+        from: await this.notifications.actor(userId),
+      });
+    }
     return this.findOne(userId, id);
   }
 
@@ -161,17 +217,27 @@ export class EventsService {
   }
 
   async invite(userId: string, id: string, userIds: string[]) {
-    await this.getOwned(userId, id);
-    await this.participants.inviteMany(id, userIds.filter((u) => u !== userId));
+    const event = await this.getOwned(userId, id);
+    const invited = await this.participants.inviteMany(id, userIds.filter((u) => u !== userId));
+    await this.notifyInvited(event, userId, invited);
     return this.findOne(userId, id);
   }
 
   async removeParticipant(userId: string, id: string, targetUserId: string) {
-    await this.getOwned(userId, id);
+    const event = await this.getOwned(userId, id);
     if (targetUserId === userId) {
       throw new BadRequestException('The owner cannot be removed');
     }
+    const participant = await this.participants.findOne(id, targetUserId);
     await this.participants.remove(id, targetUserId); // P2025 -> 404 si no participaba
+  
+    if (participant?.status === 'ACCEPTED') {
+      await this.notifications.notify([targetUserId], NotificationType.EVENT_REMOVED, {
+        eventTitle: event.title,
+        from: await this.notifications.actor(userId),
+      });
+    }
+    await this.notifications.removeEventInvitations(id, [targetUserId]);
     return this.findOne(userId, id);
   }
 
@@ -179,7 +245,21 @@ export class EventsService {
     return this.participants.findPendingFor(userId);
   }
 
-  respondInvitation(userId: string, id: string, status: 'ACCEPTED' | 'DECLINED') {
-    return this.participants.update(id, userId, status); // P2025 -> 404
+  async respondInvitation(userId: string, id: string, status: 'ACCEPTED' | 'DECLINED') {
+    const before = await this.participants.findOne(id, userId);
+    const updated = await this.participants.update(id, userId, status); // P2025 -> 404
+  
+    if (status === 'ACCEPTED' && before?.status !== 'ACCEPTED') {
+      const event = await this.prisma.event.findUniqueOrThrow({
+        where: { id },
+        select: { ownerId: true, title: true },
+      });
+      await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
+        eventId: id,
+        eventTitle: event.title,
+        from: await this.notifications.actor(userId),
+      });
+    }
+    return updated;
   }
 }

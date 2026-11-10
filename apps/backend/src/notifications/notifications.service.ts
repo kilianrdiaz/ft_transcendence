@@ -53,6 +53,32 @@ export class NotificationsService {
         return { count };
     }
 
+    // Actualiza los datos de las invitaciones de un evento (sin cambiar si están leídas)
+    async updateEventInvitations(eventId: string, patch: Prisma.InputJsonObject) {
+        const rows = await this.prisma.notification.findMany({
+        where: { type: NotificationType.EVENT_INVITATION, data: { path: ['eventId'], equals: eventId } },
+        });
+        await this.prisma.$transaction(
+        rows.map((n) =>
+            this.prisma.notification.update({
+            where: { id: n.id },
+            data: { data: { ...((n.data ?? {}) as Prisma.JsonObject), ...patch } },
+            }),
+        ),
+        );
+    }
+    
+    // Borra las invitaciones de un evento (de todos, o solo de algunos usuarios)
+    removeEventInvitations(eventId: string, userIds?: string[]) {
+        return this.prisma.notification.deleteMany({
+        where: {
+            type: NotificationType.EVENT_INVITATION,
+            data: { path: ['eventId'], equals: eventId },
+            ...(userIds ? { userId: { in: userIds } } : {}),
+        },
+        });
+    }
+
     // Al aceptar, rechazar o cancelar una solicitud, se borra el aviso
     removeFriendRequest(userId: string, requestId: string) {
         return this.prisma.notification.deleteMany({
