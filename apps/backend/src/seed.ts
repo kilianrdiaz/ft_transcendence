@@ -96,7 +96,12 @@ async function main() {
     await prisma.event.create({ data: { ...base, ...data } });
   }
 
-  console.log(`Seed OK: ${USERNAMES.length} usuarios, ${events.length} eventos. Contraseña: ${PASSWORD}`);
+  console.log(`\nSeed OK: ${USERNAMES.length} usuarios y ${events.length} eventos.\n`);
+  console.log('Login en https://localhost:8080 (correo y contraseña):');
+  for (const username of USERNAMES) {
+    console.log(`  ${username.padEnd(6)} ${username}@test.com   ${PASSWORD}`);
+  }
+  console.log('\nAmigos: ana-ben y ana-carla. Solicitud pendiente: ben -> carla. dani: sin amigos.\n');
 }
 
 main()

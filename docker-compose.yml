@@ -3,7 +3,9 @@ services:
   frontend:
     build: ./apps/frontend
     ports:
-      - "8080:80"
+      - "8080:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
     restart: unless-stopped
 
   backend:
@@ -17,6 +19,7 @@ services:
       FT_CLIENT_SECRET: ${FT_CLIENT_SECRET}
       FT_CALLBACK_URL: ${FT_CALLBACK_URL}
       FRONTEND_URL: ${FRONTEND_URL}
+      NODE_ENV: production
     volumes:
       - uploads_data:/app/uploads
     depends_on:
