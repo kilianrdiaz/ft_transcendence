@@ -1,10 +1,15 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { publicUserSelect } from '../users/public-user.select';
+import { NotificationType } from '../notifications/notification-type';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class FriendsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly notifications: NotificationsService,
+    ) {}
 
     // POST /friends/requests
     async sendRequest(requesterId: string, addresseeId: string) {
@@ -36,10 +41,15 @@ export class FriendsService {
             );
         }
 
-        // Creación de la solicitud (status es PENDING predeterminado)
-        return this.prisma.friendship.create({
-            data: { requesterId, addresseeId }
+        // Creación de la solicitud y notificación (status es PENDING predeterminado)
+        const request = await this.prisma.friendship.create({
+            data: { requesterId, addresseeId },
         });
+        await this.notifications.notify([addresseeId], NotificationType.FRIEND_REQUEST, {
+            requestId: request.id,
+            from: await this.notifications.actor(requesterId),
+        });
+        return request;
     }
     
     // GET /friends/requests
@@ -64,12 +74,9 @@ export class FriendsService {
 
     // PATCH /friends/requests/:id
     async respondToRequest(userId: string, requestId: string, status: 'ACCEPTED' | 'DECLINED') {
-        if (status === 'ACCEPTED') {
-            return this.acceptRequest(userId, requestId);
-        }
-        const request = await this.findPendingRequestFor(requestId, userId, 'addressee');
-        await this.prisma.friendship.delete({ where: { id: requestId } });
-        return { ...request, status };
+        return status === 'ACCEPTED'
+        ? this.acceptRequest(userId, requestId)
+        : this.rejectRequest(userId, requestId);
     }
     
     private async findPendingRequestFor( requestId: string, userId: string,
@@ -92,26 +99,33 @@ export class FriendsService {
         return request;
     }
 
-    // POST /friends/requests/:id/accept (aceptar solicitud)
+    // Usado por respondToRequest
     async acceptRequest(userId: string, requestId: string) {
-        
-        await this.findPendingRequestFor(requestId, userId, 'addressee');
-        return this.prisma.friendship.update({
+        const request = await this.findPendingRequestFor(requestId, userId, 'addressee');
+        const updated = await this.prisma.friendship.update({
             where: { id: requestId },
-            data: { status: 'ACCEPTED'},
+            data: { status: 'ACCEPTED' },
         });
+        await this.notifications.removeFriendRequest(userId, requestId);
+        await this.notifications.notify([request.requesterId], NotificationType.FRIEND_ACCEPTED, {
+            from: await this.notifications.actor(userId),
+        });
+        return updated;
     }
 
-    // POST /friends/requests/:id/reject
+    // Usado por respondToRequest
     async rejectRequest(userId: string, requestId: string) {
-        await this.findPendingRequestFor(requestId, userId, 'addressee');
+        const request = await this.findPendingRequestFor(requestId, userId, 'addressee');
         await this.prisma.friendship.delete({ where: { id: requestId } });
+        await this.notifications.removeFriendRequest(userId, requestId);
+        return { ...request, status: 'DECLINED' as const };
     }
 
     // DELETE /friends/requests/:id
     async cancelRequest(userId: string, requestId: string) {
-        await this.findPendingRequestFor(requestId, userId, 'requester');
+        const request = await this.findPendingRequestFor(requestId, userId, 'requester');
         await this.prisma.friendship.delete({ where: { id: requestId } });
+        await this.notifications.removeFriendRequest(request.addresseeId, requestId);
     }
 
     // GET /friends

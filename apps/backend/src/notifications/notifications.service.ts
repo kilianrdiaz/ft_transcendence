@@ -63,4 +63,12 @@ export class NotificationsService {
             },
         });
     }
+
+    // Datos públicos de quien hace la acción, para guardarlos en data.from
+    actor(userId: string) {
+        return this.prisma.user.findUniqueOrThrow({
+            where: { id: userId },
+            select: { id: true, username: true, displayName: true, avatarUrl: true },
+        });
+    }
 }
