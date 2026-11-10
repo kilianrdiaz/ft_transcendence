@@ -2,19 +2,25 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { NotificationType } from "./notification-type";
 import { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { NotificationsGateway } from "./notifications.gateway";
 
 @Injectable()
 export class NotificationsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly gateway: NotificationsGateway
+    ) {}
     
     // Crea la misma noti para varios usuarios (sin duplicados)
     async notify(userIds: string[], type: NotificationType, data: Prisma.InputJsonValue) {
         const unique = [...new Set(userIds)];
         if (!unique.length)
             return [];
-        return this.prisma.notification.createManyAndReturn({
+        const created = await this.prisma.notification.createManyAndReturn({
             data: unique.map((userId) => ({ userId, type, data })),
         });
+        created.forEach((n) => this.gateway.emit(n));
+        return created;
     }
 
     findAll(userId: string) {
