@@ -5,10 +5,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { publicUserSelect } from './public-user.select';
+import { PresenceService } from '../presence/presence.service';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly presence: PresenceService,
+  ) {}
 
   // --- Creation (used by AuthService) ---
 
@@ -61,6 +65,7 @@ export class UsersService {
       requestDirection: friendship
         ? friendship.requesterId === viewerId ? 'OUTGOING' : 'INCOMING'
         : null,
+      online: friendship?.status === 'ACCEPTED' ? this.presence.isOnline(id) : null,
     };
   }
 
