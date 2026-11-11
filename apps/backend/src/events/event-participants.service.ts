@@ -37,11 +37,12 @@ export class EventParticipantsService {
       : this.create(eventId, userId, status);
   }
 
-  inviteMany(eventId: string, userIds: string[]) {
-    return this.prisma.eventParticipant.createMany({
+  async inviteMany(eventId: string, userIds: string[]) {
+    const created = await this.prisma.eventParticipant.createManyAndReturn({
       data: userIds.map((userId) => ({ eventId, userId, status: 'INVITED' as const })),
       skipDuplicates: true,
     });
+    return created.map((p) => p.userId);
   }
 
   findPendingFor(userId: string) {
