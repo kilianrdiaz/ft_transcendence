@@ -11,6 +11,9 @@ import { ExplorePage } from "./pages/ExplorePage";
 import { MyEventsPage } from "./pages/MyEventsPage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { MessagesPage } from "./pages/MessagesPage";
+import { PublicProfilePage } from "./pages/PublicProfilePage";
+import { PrivacyPage } from "./pages/PrivacyPage";
+import { TermsPage } from "./pages/TermsPage";
 function PrivateLayout() {
   const { user, loading } = useAuth();
   if (loading)
@@ -31,6 +34,8 @@ export default function App() {
             <Route path="/" element={<WelcomePage />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/register" element={<AuthPage mode="register" />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route element={<PrivateLayout />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/calendar" element={<CalendarPage />} />
@@ -40,6 +45,7 @@ export default function App() {
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/messages/:chatId" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/:id" element={<PublicProfilePage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
