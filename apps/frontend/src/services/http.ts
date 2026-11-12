@@ -1,4 +1,4 @@
-/** Same-origin /api proxy through nginx (Docker) or Vite (development). */
+/** Requests use the HttpOnly session cookie; never expose JWTs to React. */
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? '/api'
 
 export class ApiError extends Error {
@@ -10,9 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-// The session lives in an httpOnly cookie that the browser sends automatically.
-// `_token` is kept only so existing callers still compile; it is ignored.
-export async function http<T>(path: string, options: RequestInit = {}, _token?: string): Promise<T> {
+export async function http<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     credentials: 'include',
@@ -20,10 +18,8 @@ export async function http<T>(path: string, options: RequestInit = {}, _token?: 
   })
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { message?: string | string[] } | null
-    throw new ApiError(
-      response.status,
-      Array.isArray(body?.message) ? body.message.join(', ') : body?.message ?? `Error HTTP ${response.status}`,
-    )
+    throw new ApiError(response.status, Array.isArray(body?.message)
+      ? body.message.join(', ') : body?.message ?? `Error HTTP ${response.status}`)
   }
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
