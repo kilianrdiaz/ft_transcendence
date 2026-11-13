@@ -55,6 +55,18 @@ export class AuthService {
         return { ...this.toPublicUser(user), email: user.email };
     }
 
+    async session(token?: string) {
+    if (!token) return { authenticated: false, user: null };
+    try {
+        const { sub } = await this.jwtService.verifyAsync<{ sub: string }>(token);
+        const user = await this.usersService.findOne(sub);
+        if (!user) return { authenticated: false, user: null };
+        return { authenticated: true, user: { ...this.toPublicUser(user), email: user.email } };
+    } catch {
+        return { authenticated: false, user: null }; // token inválido o caducado
+    }
+    }
+
     async loginWithFortyTwo(profile: FortyTwoProfile) {
         let user = await this.usersService.findByFortyTwoId(profile.fortyTwoId);
         let isNew = false;

@@ -1,7 +1,11 @@
 services:
 
   frontend:
-    build: ./apps/frontend
+    build:
+      context: ./apps/frontend
+      args:
+        VITE_NOTIFICATIONS_API: ${VITE_NOTIFICATIONS_API:-false}
+        VITE_2FA_API: ${VITE_2FA_API:-false}
     ports:
       - "8080:443"
     volumes:

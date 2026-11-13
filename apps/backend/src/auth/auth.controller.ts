@@ -43,6 +43,12 @@ export class AuthController {
     }
 
     @Public()
+    @Get('session')
+    session(@Req() req: Request) {
+    return this.authService.session(req.cookies?.[COOKIE_NAME]);
+    }
+
+    @Public()
     @UseGuards(FortyTwoAuthGuard)
     @Get('42')
     fortyTwoLogin() {
