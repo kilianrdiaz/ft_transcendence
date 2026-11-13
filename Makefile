@@ -35,7 +35,7 @@ re: fclean up
 
 # Fill the database with test users, friendships and events
 seed:
-	docker compose exec backend node dist/seed.js
+	docker compose exec -T backend node dist/seed.js
 
 # Save a copy of the database to backups/db.sql
 db-dump:

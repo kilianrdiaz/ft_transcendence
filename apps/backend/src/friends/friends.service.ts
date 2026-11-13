@@ -3,12 +3,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { publicUserSelect } from '../users/public-user.select';
 import { NotificationType } from '../notifications/notification-type';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PresenceService } from '../presence/presence.service';
 
 @Injectable()
 export class FriendsService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly notifications: NotificationsService,
+        private readonly presence: PresenceService,
     ) {}
 
     // POST /friends/requests
@@ -141,9 +143,10 @@ export class FriendsService {
             }
         });
         
-        return friendships.map((friendship) =>
-            friendship.requester.id === userId ? friendship.addressee : friendship.requester
-        );
+        return friendships.map((friendship) => {
+            const friend = friendship.requester.id === userId ? friendship.addressee : friendship.requester;
+            return { ...friend, online: this.presence.isOnline(friend.id) };
+        });
     }
 
     private findFriendship(userId1: string, userId2: string)
