@@ -2,6 +2,15 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AddParticipantDto } from './dto/add-participant.dto';
+import type { Prisma } from '../generated/prisma/client';
+
+const chatInclude = {
+  participants: { include: { user: { select: { displayName: true} } } },
+  messages: { orderBy: { createdAt: 'desc' }, take: 1 },
+  event: { select: { title: true } },
+} satisfies Prisma.ConversationInclude;
+
+type ChatWithRelations = Prisma.ConversationGetPayload<{ include: typeof chatInclude }>;
 
 @Injectable()
 export class ConversationsService {
@@ -12,18 +21,36 @@ export class ConversationsService {
     const { participantIds, ...rest } = createConversationDto;
 
     return this.prisma.conversation.create({
-    data: { ...rest, participants: { create: participantIds.map((userId) => ({ userId })), }, }, });
+    data: { ...rest, 
+    participants: { 
+    create: participantIds.map((userId) => ({ userId })), }, }, });
+  }
+
+  private toChat(c: ChatWithRelations){
+  
+    return {
+      id: c.id,
+      type: c.type,
+      title: c.event?.title ?? null,
+      participants: c.participants.map((p) => ({
+        userId: p.userId,
+        displayName: p.user.displayName,
+      })),
+      lastMessage: c.messages[0] ?? null,
+    };
   }
 
   async findAll(userId: string) {
-    	    const conversations = await this.prisma.conversation.findMany( { where: {
-            participants: { some: { userId } } },
-            include: { 
-		    participants: { include: { user: { select: { displayName: true } } }, }, messages: { orderBy: {createdAt: 'desc'}, take: 1}, }, } );
+    
+    const conversations = await this.prisma.conversation.findMany({
+      where: { 
+        participants: { 
+          some: { 
+	    userId } } },
+      include: chatInclude,
+      });
 
-            return conversations.map((c) => ({ id: c.id, type: c.type,
-		participants: c.participants.map((p) => ({ userId: p.userId, displayName: p.user.displayName })),
-	    	lastMessage: c.messages[0] ?? null, }));
+      return conversations.map((c) => this.toChat(c));
   }
 
   async startDirect(userId: string, otherUserId: string) {
@@ -33,9 +60,7 @@ export class ConversationsService {
       throw new BadRequestException('No puedes abrir un chat contigo mismo');
     }
 
-    const other = await this.prisma.user.findUnique({
-      where: { id: otherUserId },
-    });
+    const other = await this.prisma.user.findUnique({ where: { id: otherUserId },});
     
     if (!other) 
     {
@@ -51,36 +76,21 @@ export class ConversationsService {
           { participants: { some: { userId: otherUserId } } },
         ],
       },
-      include: {
-        participants: {
-          include: { user: { select: { displayName: true } } },
-        },
-        messages: { orderBy: { createdAt: 'desc' }, take: 1 },
-      },
+      include: chatInclude,
     });
     
     //if chat do not exist create the chat with this two participants
-    const conversation = existing ??
-	    (await this.prisma.conversation.create({
-    		data: {
-		  type: 'DIRECT',
-		  participants: { create: [{ userId }, { userId: otherUserId }] },
-		},
-    		include: {
-		  participants: {
-		    include: { user: { select: { displayName: true } } },
-		  },
-		  messages: { orderBy: { createdAt: 'desc' }, take: 1 },
-		},
+    const conversation = existing ?? 
+      (await this.prisma.conversation.create({
+         data: {
+	   type: 'DIRECT',
+	   participants: { create: [{ userId }, { userId: otherUserId }] },
+	 },
+	 include: chatInclude,
     }));
+
     // return what frontend is expecting to reciebe 
-     return { 
-       id: conversation.id,
-       type: conversation.type,
-       participants: conversation.participants.map((p) => ({
-	 userId: p.userId, displayName: p.user.displayName, })), 
-     lastMessage: conversation.messages[0] ?? null,
-     } ;
+     return this.toChat(conversation);
   }
 
   findOne(id: string) {
