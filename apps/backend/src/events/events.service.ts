@@ -12,6 +12,7 @@ import { publicUserSelect } from '../users/public-user.select';
 import type { Prisma } from '../generated/prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/notification-type';
+import { ConversationsService } from '../conversations/conversations.service';
 
 const eventInclude = {
   owner: { select: publicUserSelect },
@@ -26,6 +27,7 @@ export class EventsService {
     private readonly prisma: PrismaService,
     private readonly participants: EventParticipantsService,
     private readonly notifications: NotificationsService,
+    private readonly conversations: ConversationsService,
   ) {}
 
   // ---------- helpers ----------
