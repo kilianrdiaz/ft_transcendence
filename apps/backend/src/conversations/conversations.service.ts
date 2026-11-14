@@ -105,4 +105,64 @@ export class ConversationsService {
 		  						conversationId_userId: { 
 										conversationId, userId } }});
   }
+
+  findEventChat(eventId: string){
+  
+    return this.prisma.conversation.findUnique({ where: { eventId } });
+  }
+  
+
+  async createEventChat(eventId: string){
+  
+    const { ownerId } = await this.prisma.event.findUniqueOrThrow({
+      where: { id: eventId }, 
+      select: {ownerId: true },
+    });
+
+    return this.prisma.conversation.create({
+      data: {
+        type: 'EVENT',
+        eventId,
+        participants: { create: [{ userId: ownerId }] },
+      },
+    });
+  }
+  
+  async findOrCreateEventChat(eventId: string){  
+  
+    return (await this.findEventChat(eventId)) ?? (await this.createEventChat(eventId));
+  }
+
+  addParticipantIfMissing(conversationId: string, userId: string){
+  
+   return this.prisma.conversationParticipant.createMany({
+     data: [{conversationId, userId}],
+     skipDuplicates: true,
+   });
+  }
+
+  async addToEventChat(eventId: string, userId: string){
+  
+  const chat = await this.findOrCreateEventChat(eventId);
+  return this.addParticipantIfMissing(chat.id, userId);
+  }
+
+  removeParticipantIfPresent(conversationId: string, userId: string){
+  
+    return this.prisma.conversationParticipant.deleteMany({
+      where: {conversationId, userId}
+    });
+  }
+  
+
+  async removeFromEventChat(eventId: string, userId: string){
+  
+  const chat = await this.findEventChat(eventId);
+
+  if (!chat)
+	  return;
+  return this.removeParticipantIfPresent(chat.id, userId);
+
+  }
+
 }
