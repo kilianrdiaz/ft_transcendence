@@ -14,8 +14,6 @@ services:
 
   backend:
     build: ./apps/backend
-    ports:
-      - "3000:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}
@@ -24,8 +22,16 @@ services:
       FT_CALLBACK_URL: ${FT_CALLBACK_URL}
       FRONTEND_URL: ${FRONTEND_URL}
       NODE_ENV: production
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
     volumes:
       - uploads_data:/app/uploads
+      - ./backups:/backups:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     depends_on:
       postgres:
         condition: service_healthy
