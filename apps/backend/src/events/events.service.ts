@@ -12,6 +12,7 @@ import { publicUserSelect } from '../users/public-user.select';
 import type { Prisma } from '../generated/prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/notification-type';
+import { ConversationsService } from '../conversations/conversations.service';
 
 const eventInclude = {
   owner: { select: publicUserSelect },
@@ -26,6 +27,7 @@ export class EventsService {
     private readonly prisma: PrismaService,
     private readonly participants: EventParticipantsService,
     private readonly notifications: NotificationsService,
+    private readonly conversations: ConversationsService,
   ) {}
 
   // ---------- helpers ----------
@@ -194,6 +196,7 @@ export class EventsService {
   async attend(userId: string, id: string) {
     const event = await this.findOne(userId, id); // 404 si no lo puede ver
     await this.participants.setStatus(id, userId, 'ACCEPTED');
+    await this.conversations.addToEventChat(id, userId);
   
     if (!event.owned && event.participantStatus !== 'ACCEPTED') {
       await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
@@ -208,11 +211,13 @@ export class EventsService {
   async decline(userId: string, id: string) {
     await this.findOne(userId, id);
     await this.participants.setStatus(id, userId, 'DECLINED');
+    await this.conversations.removeFromEventChat(id, userId);
     return { declined: true };
   }
 
   async cancelAttendance(userId: string, id: string) {
     await this.participants.remove(id, userId); // P2025 -> 404
+    await this.conversations.removeFromEventChat(id, userId);
     return { cancelled: true };
   }
 
@@ -230,6 +235,7 @@ export class EventsService {
     }
     const participant = await this.participants.findOne(id, targetUserId);
     await this.participants.remove(id, targetUserId); // P2025 -> 404 si no participaba
+    await this.conversations.removeFromEventChat(id, targetUserId);
   
     if (participant?.status === 'ACCEPTED') {
       await this.notifications.notify([targetUserId], NotificationType.EVENT_REMOVED, {
@@ -248,6 +254,16 @@ export class EventsService {
   async respondInvitation(userId: string, id: string, status: 'ACCEPTED' | 'DECLINED') {
     const before = await this.participants.findOne(id, userId);
     const updated = await this.participants.update(id, userId, status); // P2025 -> 404
+   
+    if (status === 'ACCEPTED'){
+    
+    await this.conversations.addToEventChat(id, userId);
+    }
+
+    else {
+    
+    await this.conversations.removeFromEventChat(id, userId);
+    }
   
     if (status === 'ACCEPTED' && before?.status !== 'ACCEPTED') {
       const event = await this.prisma.event.findUniqueOrThrow({
