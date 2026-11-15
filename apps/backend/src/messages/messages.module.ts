@@ -12,5 +12,6 @@ import { JwtModule } from '@nestjs/jwt';
   ],
   controllers: [MessagesController],
   providers: [MessagesGateway, MessagesService],
+  exports: [MessagesGateway],
 })
 export class MessagesModule {}
