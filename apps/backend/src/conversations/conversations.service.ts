@@ -93,9 +93,17 @@ export class ConversationsService {
      return this.toChat(conversation);
   }
 
-  findOne(id: string) {
+  async findOne(userId: string, id: string) {
+    
+    const conversation = await this.prisma.conversation.findFirst({
+      where: { id, participants: { some: { userId } } },
+      include: chatInclude,
+    });
+
+    if (!conversation)
+	    throw new NotFoundException('Conversación no encontrada');
   
-	  return this.prisma.conversation.findUnique({ where: {id} });
+	  return this.toChat(conversation);
   }
 
   remove(id: string) {
