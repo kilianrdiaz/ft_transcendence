@@ -179,9 +179,8 @@ export class EventsService {
   async remove(userId: string, id: string) {
     const event = await this.getOwned(userId, id);
     const attendees = await this.attendees(id, [userId]); // antes del borrado en cascada
-  
+    await this.conversations.deleteEventChat(id);
     await this.prisma.event.delete({ where: { id } });
-  
     await this.notifications.notify(attendees, NotificationType.EVENT_DELETED, {
       eventTitle: event.title,
       startsAt: event.startsAt.toISOString(),

@@ -198,5 +198,16 @@ export class ConversationsService {
 
    return rows.map((p) => p.userId);
   }
+  
+  async deleteEventChat(eventId: string){
+  
+  const chat = await this.findEventChat(eventId);
 
+  if (!chat)
+	  return;
+
+  const ids = await this.findParticipantIds(chat.id);
+  await this.prisma.conversation.delete({ where: { id: chat.id } });
+  this.gateway.notifyConversationUpdated(chat.id, ids);
+  }
 }
