@@ -11,10 +11,4 @@ export class AppController {
   getHello(): string {
     return this.appService.getHello();
   }
-
-  @Public()
-  @Get('health/db')
-  getDbHealth() {
-    return this.appService.getDbHealth();
-  }
 }

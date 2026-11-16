@@ -14,6 +14,8 @@ import { MessagesPage } from "./pages/MessagesPage";
 import { PublicProfilePage } from "./pages/PublicProfilePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { TermsPage } from "./pages/TermsPage";
+import { StatusPage } from './pages/StatusPage'
+
 function PrivateLayout() {
   const { user, loading } = useAuth();
   if (loading)
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="/register" element={<AuthPage mode="register" />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/status" element={<StatusPage />} />
             <Route element={<PrivateLayout />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/calendar" element={<CalendarPage />} />
