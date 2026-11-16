@@ -108,4 +108,13 @@ export class MessagesGateway implements OnGatewayConnection {
           this.server.to( participantIds.map( (id) => `user:${id}`)).emit(ChatEvents.CONVERSATION_UPDATED,
                                                                 {conversationId: message.conversationId});
   }
+
+  notifyConversationUpdated(conversationId: string, userIds: string[]){
+  
+  if (userIds.length === 0)
+	  return;
+ 
+  this.server.to( userIds.map( (id) => `user:${id}`)).emit(ChatEvents.CONVERSATION_UPDATED,
+								   {conversationId: conversationId});
+  }
 }

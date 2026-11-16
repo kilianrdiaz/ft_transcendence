@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AddParticipantDto } from './dto/add-participant.dto';
+import { MessagesGateway } from '../messages/messages.gateway';
 import type { Prisma } from '../generated/prisma/client';
 
 const chatInclude = {
@@ -15,7 +16,8 @@ type ChatWithRelations = Prisma.ConversationGetPayload<{ include: typeof chatInc
 @Injectable()
 export class ConversationsService {
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService,
+	      private readonly gateway: MessagesGateway) {}
 
   create(createConversationDto: CreateConversationDto) {
     const { participantIds, ...rest } = createConversationDto;
@@ -120,8 +122,8 @@ export class ConversationsService {
   removeParticipant(conversationId: string, userId: string){
     
 	  return this.prisma.conversationParticipant.delete({ where: { 
-		  						conversationId_userId: { 
-										conversationId, userId } }});
+		  					      conversationId_userId: { 
+							      conversationId, userId } }});
   }
 
   findEventChat(eventId: string){
@@ -162,7 +164,9 @@ export class ConversationsService {
   async addToEventChat(eventId: string, userId: string){
   
   const chat = await this.findOrCreateEventChat(eventId);
-  return this.addParticipantIfMissing(chat.id, userId);
+  await this.addParticipantIfMissing(chat.id, userId);
+  const ids = await this.findParticipantIds(chat.id);
+  this.gateway.notifyConversationUpdated(chat.id, ids);
   }
 
   removeParticipantIfPresent(conversationId: string, userId: string){
@@ -179,8 +183,31 @@ export class ConversationsService {
 
   if (!chat)
 	  return;
-  return this.removeParticipantIfPresent(chat.id, userId);
 
+  await this.removeParticipantIfPresent(chat.id, userId);
+  const ids = await this.findParticipantIds(chat.id);
+  this.gateway.notifyConversationUpdated(chat.id, [...ids, userId]);
   }
 
+  private async findParticipantIds(conversationId: string){
+  
+  const rows = await this.prisma.conversationParticipant.findMany({
+    where: { conversationId }, 
+    select: { userId: true},
+   });
+
+   return rows.map((p) => p.userId);
+  }
+  
+  async deleteEventChat(eventId: string){
+  
+  const chat = await this.findEventChat(eventId);
+
+  if (!chat)
+	  return;
+
+  const ids = await this.findParticipantIds(chat.id);
+  await this.prisma.conversation.delete({ where: { id: chat.id } });
+  this.gateway.notifyConversationUpdated(chat.id, ids);
+  }
 }
