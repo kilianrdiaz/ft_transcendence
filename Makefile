@@ -17,10 +17,6 @@ fclean: down
 # Full rebuild from a clean state
 re: fclean up
 
-# Folder for automatic database backups (created by the user, not by Docker)
-backups:
-	mkdir -p backups
-
 # Self-signed certificate for local HTTPS (only created if missing)
 certs/cert.pem:
 	mkdir -p certs
@@ -43,13 +39,17 @@ logs:
 seed:
 	docker compose exec backend node dist/seed.js
 
-# Save a copy of the database to backups/db.sql
-db-dump:
+# Folder for automatic database backups (created by the user, not by Docker)
+backups:
 	mkdir -p backups
-	docker compose exec -T postgres sh -c 'pg_dump --clean --if-exists -U "$$POSTGRES_USER" "$$POSTGRES_DB"' > backups/db.sql	
 
+# Manual backup, in the same format as the automatic ones
+db-dump: backups
+	docker compose exec -T postgres sh -c 'pg_dump --clean --if-exists -U "$$POSTGRES_USER" "$$POSTGRES_DB"' \
+		| gzip > backups/planly-manual-$$(date -u +%Y%m%d-%H%M%S).sql.gz
 
+# Restore the latest backup, or a specific one: make db-restore FILE=backups/<file>.sql.gz
 db-restore:
-	docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backups/db.sql
+	bash infra/backup/restore.sh $(FILE)
 
-.PHONY: up down clean fclean logs re db-dump db-restore
+.PHONY: up down clean fclean logs re db-dump db-restore backups seed
