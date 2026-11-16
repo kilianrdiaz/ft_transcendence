@@ -43,10 +43,9 @@ seed:
 backups:
 	mkdir -p backups
 
-# Manual backup, in the same format as the automatic ones
-db-dump: backups
-	docker compose exec -T postgres sh -c 'pg_dump --clean --if-exists -U "$$POSTGRES_USER" "$$POSTGRES_DB"' \
-		| gzip > backups/planly-manual-$$(date -u +%Y%m%d-%H%M%S).sql.gz
+# Manual backup (database and uploaded files), in the same format as the automatic ones
+db-dump:
+	docker compose exec -T backup sh /backup.sh once manual
 
 # Restore the latest backup, or a specific one: make db-restore FILE=backups/<file>.sql.gz
 db-restore:

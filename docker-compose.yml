@@ -67,6 +67,7 @@ services:
     volumes:
       - ./infra/backup/backup.sh:/backup.sh:ro
       - ./backups:/backups
+      - uploads_data:/uploads:ro
     depends_on:
       postgres:
         condition: service_healthy

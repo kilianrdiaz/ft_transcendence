@@ -57,7 +57,7 @@ export class HealthService {
   private async checkBackups() {
     try {
       const files = (await readdir(BACKUPS_DIR))
-        .filter((f) => /^planly-.*\.sql\.gz$/.test(f))
+        .filter((f) => /^planly-.*\.tar\.gz$/.test(f))
         .sort(); // el nombre lleva la fecha, así que el orden alfabético es cronológico
       if (!files.length) {
         return { status: 'error' as CheckStatus, count: 0, lastBackupAt: null };
