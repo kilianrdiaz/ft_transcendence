@@ -13,10 +13,11 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { APP_FILTER } from '@nestjs/core';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import { HealthModule } from "./health/health.module";
+import { GroupsModule } from './groups/groups.module';
 
 @Module({
   imports: [PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule, ConversationsModule,
-	  UploadsModule, MessagesModule, NotificationsModule, HealthModule],
+	  UploadsModule, MessagesModule, NotificationsModule, HealthModule, GroupsModule],
   controllers: [AppController],
   providers: [AppService, { provide: APP_FILTER, useClass: PrismaExceptionFilter },],
 })

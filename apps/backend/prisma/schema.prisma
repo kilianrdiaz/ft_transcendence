@@ -15,6 +15,7 @@ enum Visibility {
   SHARED
   PUBLIC
   PRIVATE
+  GROUP
 }
 
 enum FriendshipStatus {
@@ -31,6 +32,11 @@ enum ParticipantStatus {
 enum ConversationType {
   EVENT
   DIRECT
+}
+
+enum GroupRole {
+  ADMIN
+  MEMBER
 }
 
 model User {
@@ -53,6 +59,7 @@ model User {
   conversationParticipants  ConversationParticipant[]
   messages                  Message[]
   notifications             Notification[]
+  groupMemberships          GroupMember[]
 }
 
 model Friendship {
@@ -65,6 +72,30 @@ model Friendship {
   createdAt   DateTime         @default(now()) @db.Timestamptz
 
   @@unique([requesterId, addresseeId])
+}
+
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  imageUrl    String?
+  createdAt   DateTime @default(now()) @db.Timestamptz
+  updatedAt   DateTime @updatedAt @db.Timestamptz
+
+  members GroupMember[]
+  events  Event[]
+}
+
+model GroupMember {
+  group    Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId  String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now()) @db.Timestamptz
+
+  @@id([groupId, userId])
+  @@index([userId])
 }
 
 model Block {
@@ -94,8 +125,11 @@ model Event {
 
   participants EventParticipant[]
   conversation Conversation?
+  group   Group?  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId String?
 
   @@index([ownerId, startsAt])
+  @@index([groupId])
 }
 
 model EventParticipant {
