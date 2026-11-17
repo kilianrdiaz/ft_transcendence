@@ -5,10 +5,15 @@ import { CreateGroupDto } from './dto/create-group.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { AddMembersDto } from './dto/add-members.dto';
 import { UpdateMemberDto } from './dto/update-member.dto';
+import { EventsService } from '../events/events.service';
+import { CreateGroupEventDto } from '../events/dto/create-group-event.dto';
 
 @Controller('groups')
 export class GroupsController {
-    constructor(private readonly groups: GroupsService) { }
+    constructor(
+        private readonly groups: GroupsService,
+        private readonly events: EventsService,
+    ) { }
 
     @Get()
     findAll(@CurrentUser() userId: string) {
@@ -70,5 +75,19 @@ export class GroupsController {
       @Body() dto: UpdateMemberDto,
     ) {
       return this.groups.updateRole(userId, id, targetId, dto.role);
+    }
+
+    @Get(':id/events')
+    findEvents(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+      return this.events.findGroupEvents(userId, id);
+    }
+  
+    @Post(':id/events')
+    createEvent(
+      @CurrentUser() userId: string,
+      @Param('id', ParseUUIDPipe) id: string,
+      @Body() dto: CreateGroupEventDto,
+    ) {
+      return this.events.createGroupEvent(userId, id, dto);
     }
 }
