@@ -1,12 +1,11 @@
-import { IsUUID, IsString, IsOptional, IsDateString, IsBoolean, IsEnum, IsIn, Matches, MaxLength, IsArray } from 'class-validator' ;
+import { IsUUID, IsString, IsOptional, IsDateString, IsBoolean, IsEnum, IsIn, Matches, MaxLength, IsArray } from 'class-validator';
 import { Visibility } from '../../generated/prisma/client';
 
 export const EVENT_CATEGORIES = [
 	'Comida', 'Deporte', 'Música', 'Bienestar', 'Cultura', 'Viajes', 'Otros',
 ] as const;
 
-export class CreateEventDto
-{
+export class CreateEventDto {
 	@IsString()
 	title: string;
 

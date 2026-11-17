@@ -3,8 +3,8 @@ import { GroupsController } from './groups.controller';
 import { GroupsService } from './groups.service';
 
 @Module({
-  controllers: [GroupsController],
-  providers: [GroupsService],
-  exports: [GroupsService],
+    controllers: [GroupsController],
+    providers: [GroupsService],
+    exports: [GroupsService],
 })
-export class GroupsModule {}
+export class GroupsModule { }
