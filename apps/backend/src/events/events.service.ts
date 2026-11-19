@@ -19,7 +19,9 @@ const eventInclude = {
   participants: { include: { user: { select: publicUserSelect } } },
 } satisfies Prisma.EventInclude;
 
-type EventWithRelations = Prisma.EventGetPayload<{ include: typeof eventInclude }>;
+type EventWithRelations = Prisma.EventGetPayload<{
+  include: typeof eventInclude;
+}>;
 
 @Injectable()
 export class EventsService {
@@ -105,12 +107,16 @@ export class EventsService {
     userIds: string[],
   ) {
     if (!userIds.length) return;
-    await this.notifications.notify(userIds, NotificationType.EVENT_INVITATION, {
-      eventId: event.id,
-      eventTitle: event.title,
-      startsAt: event.startsAt.toISOString(),
-      from: await this.notifications.actor(actorId),
-    });
+    await this.notifications.notify(
+      userIds,
+      NotificationType.EVENT_INVITATION,
+      {
+        eventId: event.id,
+        eventTitle: event.title,
+        startsAt: event.startsAt.toISOString(),
+        from: await this.notifications.actor(actorId),
+      },
+    );
   }
 
   // ---------- CRUD ----------
@@ -118,12 +124,19 @@ export class EventsService {
   async create(userId: string, dto: CreateEventDto) {
     this.assertValidRange(new Date(dto.startsAt), new Date(dto.endsAt));
     const { inviteeIds = [], ...data } = dto;
+    if (data.visibility === 'PERSONAL' && inviteeIds.length)
+      throw new BadRequestException(
+        'Los planes personales no admiten invitados',
+      );
 
     const event = await this.prisma.event.create({
       data: { ...data, ownerId: userId },
     });
 
-    const invited = await this.participants.inviteMany(event.id, inviteeIds.filter((u) => u !== userId));
+    const invited = await this.participants.inviteMany(
+      event.id,
+      inviteeIds.filter((u) => u !== userId),
+    );
     await this.notifyInvited(event, userId, invited);
 
     return this.findOne(userId, event.id);
@@ -155,18 +168,32 @@ export class EventsService {
     this.assertValidRange(startsAt, endsAt);
 
     const { inviteeIds = [], ...data } = dto;
+    if (
+      (data.visibility ?? current.visibility) === 'PERSONAL' &&
+      inviteeIds.length
+    )
+      throw new BadRequestException(
+        'Los planes personales no admiten invitados',
+      );
     const updated = await this.prisma.event.update({ where: { id }, data });
 
-    const invited = await this.participants.inviteMany(id, inviteeIds.filter((u) => u !== userId));
+    const invited = await this.participants.inviteMany(
+      id,
+      inviteeIds.filter((u) => u !== userId),
+    );
     await this.notifyInvited(updated, userId, invited);
 
     if (Object.keys(data).length) {
       const attendees = await this.attendees(id, [userId]);
-      await this.notifications.notify(attendees, NotificationType.EVENT_UPDATED, {
-        eventId: id,
-        eventTitle: updated.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        attendees,
+        NotificationType.EVENT_UPDATED,
+        {
+          eventId: id,
+          eventTitle: updated.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
       await this.notifications.updateEventInvitations(id, {
         eventTitle: updated.title,
         startsAt: updated.startsAt.toISOString(),
@@ -194,15 +221,23 @@ export class EventsService {
 
   async attend(userId: string, id: string) {
     const event = await this.findOne(userId, id); // 404 si no lo puede ver
+    if (event.visibility === 'PERSONAL')
+      throw new BadRequestException(
+        'Los planes personales no admiten participantes',
+      );
     await this.participants.setStatus(id, userId, 'ACCEPTED');
     await this.conversations.addToEventChat(id, userId);
-  
+
     if (!event.owned && event.participantStatus !== 'ACCEPTED') {
-      await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
-        eventId: id,
-        eventTitle: event.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        [event.ownerId],
+        NotificationType.EVENT_JOINED,
+        {
+          eventId: id,
+          eventTitle: event.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
     }
     return this.findOne(userId, id);
   }
@@ -222,7 +257,14 @@ export class EventsService {
 
   async invite(userId: string, id: string, userIds: string[]) {
     const event = await this.getOwned(userId, id);
-    const invited = await this.participants.inviteMany(id, userIds.filter((u) => u !== userId));
+    if (event.visibility === 'PERSONAL')
+      throw new BadRequestException(
+        'Los planes personales no admiten invitados',
+      );
+    const invited = await this.participants.inviteMany(
+      id,
+      userIds.filter((u) => u !== userId),
+    );
     await this.notifyInvited(event, userId, invited);
     return this.findOne(userId, id);
   }
@@ -235,12 +277,16 @@ export class EventsService {
     const participant = await this.participants.findOne(id, targetUserId);
     await this.participants.remove(id, targetUserId); // P2025 -> 404 si no participaba
     await this.conversations.removeFromEventChat(id, targetUserId);
-  
+
     if (participant?.status === 'ACCEPTED') {
-      await this.notifications.notify([targetUserId], NotificationType.EVENT_REMOVED, {
-        eventTitle: event.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        [targetUserId],
+        NotificationType.EVENT_REMOVED,
+        {
+          eventTitle: event.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
     }
     await this.notifications.removeEventInvitations(id, [targetUserId]);
     return this.findOne(userId, id);
@@ -250,30 +296,34 @@ export class EventsService {
     return this.participants.findPendingFor(userId);
   }
 
-  async respondInvitation(userId: string, id: string, status: 'ACCEPTED' | 'DECLINED') {
+  async respondInvitation(
+    userId: string,
+    id: string,
+    status: 'ACCEPTED' | 'DECLINED',
+  ) {
     const before = await this.participants.findOne(id, userId);
     const updated = await this.participants.update(id, userId, status); // P2025 -> 404
-   
-    if (status === 'ACCEPTED'){
-    
-    await this.conversations.addToEventChat(id, userId);
+
+    if (status === 'ACCEPTED') {
+      await this.conversations.addToEventChat(id, userId);
+    } else {
+      await this.conversations.removeFromEventChat(id, userId);
     }
 
-    else {
-    
-    await this.conversations.removeFromEventChat(id, userId);
-    }
-  
     if (status === 'ACCEPTED' && before?.status !== 'ACCEPTED') {
       const event = await this.prisma.event.findUniqueOrThrow({
         where: { id },
         select: { ownerId: true, title: true },
       });
-      await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
-        eventId: id,
-        eventTitle: event.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        [event.ownerId],
+        NotificationType.EVENT_JOINED,
+        {
+          eventId: id,
+          eventTitle: event.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
     }
     return updated;
   }
