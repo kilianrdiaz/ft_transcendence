@@ -9,5 +9,5 @@ export const EVENT_FIELDS = [ 'title', 'description',
 export function pickEventFields(event: Event){
 	
 	return Object.fromEntries(
-		EVENT_FIELDS.map((campo) => [campo, event[campo]]));
+		EVENT_FIELDS.map((field) => [field, event[field]]));
 }
