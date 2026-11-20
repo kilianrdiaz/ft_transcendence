@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Res } from '@nestjs/common';
+import { Controller, Get, Query, Res, Post, Body } from '@nestjs/common';
 import { DataTransferService } from './data-transfer.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { Response } from 'express';
@@ -6,6 +6,8 @@ import type { Response } from 'express';
 @Controller('data')
 export class DataTransferController {
   constructor(private readonly dataTransferService: DataTransferService){}
+
+  //Export Events
 
   @Get('events/export')
   exportEvents(
@@ -26,4 +28,13 @@ export class DataTransferController {
 	  res.setHeader('Content-Type', contentType + '; charset=utf-8');
 	  res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
   }
+  
+  //Import events
+
+  @Post('events/import')
+  importEvents(@CurrentUser() userId: string, @Body() events: Record<string, unknown>[]){
+  
+	  return this.dataTransferService.importEvents(userId, events);
+  }
+
 }
