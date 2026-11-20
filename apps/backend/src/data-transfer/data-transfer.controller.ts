@@ -14,11 +14,16 @@ export class DataTransferController {
 	  @Res({ passthrough: true }) res: Response,){
 	  
 	  if (format === 'csv')
-	  {
-		  res.setHeader('Content-Type', 'text/csv; charset=utf8');
-		  res.setHeader('Content-Disposition', 'atachment; filename="events.csv"');
-	  }
+		  this.setDownloadHeaders(res, 'text/csv', 'events.csv');
+	  if (format === 'ical')
+		  this.setDownloadHeaders(res, 'text/calendar', 'events.ics');
 	  return this.dataTransferService.exportEvents(userId, format);
   }
+  
 
+  private setDownloadHeaders(res: Response, contentType: string, filename: string){
+	  
+	  res.setHeader('Content-Type', contentType + '; charset=utf-8');
+	  res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
+  }
 }
