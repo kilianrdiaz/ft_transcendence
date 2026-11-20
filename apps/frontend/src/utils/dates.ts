@@ -45,3 +45,54 @@ export function chatTime(timestamp: string): string {
     hourCycle: "h23",
   });
 }
+
+/** Dates and times are local to the viewer, as in the existing event form. */
+export type EventInterval = {
+  date: string;
+  endDate: string;
+  time: string;
+  endTime: string;
+};
+export function eventInterval(event: EventInterval): [Date, Date] {
+  return [
+    localDateTime(event.date, event.time),
+    localDateTime(event.endDate, event.endTime),
+  ];
+}
+
+/** Compact labels for cards; full labels for details and sharing. */
+export function eventDateLabel(event: EventInterval, detailed = false): string {
+  const { date, endDate, time, endTime } = event;
+  if (date === endDate)
+    return detailed
+      ? `${longDate(date)} · ${time}–${endTime}`
+      : `${shortDate(date)} · ${time}`;
+  if (detailed)
+    return `${longDate(date)} · ${time} — ${longDate(endDate)} · ${endTime}`;
+  const crossYear = date.slice(0, 4) !== endDate.slice(0, 4);
+  const label = (value: string) =>
+    crossYear
+      ? new Date(`${value}T12:00:00`).toLocaleDateString("es-ES", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : shortDate(value);
+  return `${label(date)} · ${time} — ${label(endDate)} · ${endTime}`;
+}
+
+/** The filter includes every event that intersects the selected calendar days. */
+export function intersectsDateRange(
+  event: EventInterval,
+  from: string | null,
+  to: string | null,
+): boolean {
+  const [start, end] = eventInterval(event);
+  if (from && end <= localDateTime(from, "00:00")) return false;
+  if (to) {
+    const afterLastDay = localDateTime(to, "00:00");
+    afterLastDay.setDate(afterLastDay.getDate() + 1);
+    if (start >= afterLastDay) return false;
+  }
+  return true;
+}
