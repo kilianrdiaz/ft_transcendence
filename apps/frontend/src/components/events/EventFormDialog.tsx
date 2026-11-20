@@ -1,3 +1,4 @@
+import { TimeInput24 } from "../ui/TimeInput24";
 import { SpanishDateInput } from "../ui/SpanishDateInput";
 import { IllustrationPicker } from "./IllustrationPicker";
 import { Icon } from "../ui/Icon";
@@ -12,6 +13,7 @@ import {
 import { useApp } from "../../app/AppProvider";
 import { categories, defaultEventForm, eventColors } from "../../data/mockData";
 import { findOverlaps } from "../../utils/overlaps";
+import { eventDateLabel, eventInterval } from "../../utils/dates";
 import type { EventFormValues, Visibility } from "../../types";
 import { ImagePicker } from "../ui/ImagePicker";
 import { FriendPicker } from "./FriendPicker";
@@ -48,6 +50,7 @@ export function EventFormDialog() {
             description: source.description,
             location: source.location,
             date: source.date,
+            endDate: source.endDate,
             time: source.time,
             endTime: source.endTime,
             category: source.category,
@@ -78,11 +81,14 @@ export function EventFormDialog() {
   if (!creating) return null;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!form.title.trim() || !form.date || !form.time) return;
-    const start = new Date(`${form.date}T${form.time}:00`).getTime();
-    const end = new Date(`${form.date}T${form.endTime}:00`).getTime();
+    if (!form.title.trim()) return;
+    if (!form.date || !form.endDate || !form.time || !form.endTime) {
+      setError("Completa las fechas y horas de inicio y fin.");
+      return;
+    }
+    const [start, end] = eventInterval(form).map((d) => d.getTime());
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
-      setError("La hora de fin debe ser posterior al inicio.");
+      setError("La fecha y hora de fin deben ser posteriores al inicio.");
       return;
     }
     setBusy(true);
@@ -154,33 +160,60 @@ export function EventFormDialog() {
               placeholder="¿En qué consiste el plan?"
             />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Fecha">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+            <div className="grid min-w-0 content-start gap-2">
+              <label htmlFor="event-date" className="text-sm font-semibold">
+                Fecha de inicio
+              </label>
               <SpanishDateInput
+                id="event-date"
                 required
                 value={form.date}
-                onChange={(date) => setForm((old) => ({ ...old, date }))}
+                onChange={(date) =>
+                  setForm((old) => ({
+                    ...old,
+                    date,
+                    endDate:
+                      date &&
+                      (!old.endDate ||
+                        old.endDate === old.date ||
+                        old.endDate < date)
+                        ? date
+                        : old.endDate,
+                  }))
+                }
               />
-            </Field>
-            <Field label="Inicio">
-              <input
-                type="time"
-                required
-                className={field}
+              <span className="text-sm font-semibold">
+                Hora de inicio (24 h)
+              </span>
+              <TimeInput24
+                label="Hora de inicio"
                 value={form.time}
-                onChange={(e) => setForm({ ...form, time: e.target.value })}
+                onChange={(time) => setForm((old) => ({ ...old, time }))}
               />
-            </Field>
-            <Field label="Fin">
-              <input
-                type="time"
+            </div>
+            <div className="grid min-w-0 content-start gap-2">
+              <label htmlFor="event-end-date" className="text-sm font-semibold">
+                Fecha de fin
+              </label>
+              <SpanishDateInput
+                id="event-end-date"
                 required
-                className={field}
-                value={form.endTime}
-                onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                value={form.endDate}
+                onChange={(endDate) => setForm((old) => ({ ...old, endDate }))}
               />
-            </Field>
+              <span className="text-sm font-semibold">Hora de fin (24 h)</span>
+              <TimeInput24
+                label="Hora de fin"
+                value={form.endTime}
+                onChange={(endTime) => setForm((old) => ({ ...old, endTime }))}
+              />
+            </div>
           </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Para un plan de varios días, selecciona una fecha de fin distinta de
+            la de inicio.
+          </p>
           <Field label="Ubicación">
             <input
               className={field}
@@ -274,12 +307,12 @@ export function EventFormDialog() {
               <ul className="mt-1 list-inside list-disc">
                 {conflicts.map((c) => (
                   <li key={c.id}>
-                    {c.title} ({c.time}–{c.endTime})
+                    {c.title} ({eventDateLabel(c, true)})
                   </li>
                 ))}
               </ul>
               <p className="mt-2">
-                Puedes cambiar la hora o guardar igualmente.
+                Puedes cambiar las fechas u horas o guardar igualmente.
               </p>
             </div>
           )}
