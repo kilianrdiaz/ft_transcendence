@@ -1,6 +1,6 @@
 import { features } from "../config/features";
 import { http } from "./http";
-import { plusOneHour } from "../utils/dates";
+import { eventInterval } from "../utils/dates";
 import type {
   EventFormValues,
   EventItem,
@@ -64,6 +64,7 @@ export function fromApiEvent(dto: ApiEvent): EventItem {
     ownerName: dto.owner.displayName,
     title: dto.title,
     date: start.date,
+    endDate: end.date,
     time: start.time,
     endTime: end.time,
     description: dto.description ?? "",
@@ -80,14 +81,19 @@ export function fromApiEvent(dto: ApiEvent): EventItem {
   };
 }
 export function toEventRequest(form: EventFormValues): CreateEventRequest {
+  const [start, end] = eventInterval(form);
+  if (
+    !Number.isFinite(start.getTime()) ||
+    !Number.isFinite(end.getTime()) ||
+    end <= start
+  )
+    throw new Error("La fecha y hora de fin deben ser posteriores al inicio.");
   return {
     title: form.title.trim(),
     description: form.description || null,
     location: form.location || null,
-    startsAt: new Date(`${form.date}T${form.time}:00`).toISOString(),
-    endsAt: new Date(
-      `${form.date}T${form.endTime || plusOneHour(form.time)}:00`,
-    ).toISOString(),
+    startsAt: start.toISOString(),
+    endsAt: end.toISOString(),
     allDay: false,
     visibility: form.visibility,
     category: form.category,
