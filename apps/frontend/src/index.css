@@ -89,6 +89,7 @@ textarea {
 .event-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-auto-rows: 1fr;
   min-width: 0;
 }
 .mobile-drawer {
@@ -129,6 +130,7 @@ textarea {
   }
   .event-grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
