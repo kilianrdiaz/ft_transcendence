@@ -1,4 +1,5 @@
 import { features } from "../config/features";
+import { intersectsDateRange } from "../utils/dates";
 import { searchEvents, fromApiEvent } from "../services/events";
 import { Button, Spinner } from "../components/ui/Controls";
 import type { EventItem } from "../types";
@@ -14,7 +15,6 @@ import { field, primary, surface } from "../components/ui/styles";
 import { friendsApi, type SearchUser } from "../services/friends";
 import type { Visibility } from "../types";
 
-/** Formato español para el usuario; el modelo interno sigue siendo YYYY-MM-DD. */
 function toISODate(value: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if (!match) return null;
@@ -71,8 +71,9 @@ export function ExplorePage() {
       eligible &&
       (category === "Todos" || e.category === category) &&
       (visibility === "ALL" || e.visibility === visibility) &&
-      (!dateText || (date !== null && e.date >= date)) &&
-      (!endText || (end !== null && e.date <= end)) &&
+      !invalidDate &&
+      !invalidRange &&
+      intersectsDateRange(e, date, end) &&
       `${e.title} ${e.location} ${e.description}`
         .toLowerCase()
         .includes(search.trim().toLowerCase())
