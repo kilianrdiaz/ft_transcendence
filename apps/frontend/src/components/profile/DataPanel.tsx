@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useAuth } from "../../app/AuthProvider";
 import { modulesApi, download } from "../../services/modules";
 import { features } from "../../config/features";
-import { Button, Card, Field, Input, Notice } from "../ui/Controls";
+import { Button, Field, Input, Notice } from "../ui/Controls";
+import { surface } from "../ui/styles";
 export function DataPanel() {
   const { logout } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,7 @@ export function DataPanel() {
     }
   }
   return (
-    <Card className="mx-auto mt-6 max-w-3xl space-y-3">
+    <section className={`${surface} w-full min-w-0 space-y-3 p-4 sm:p-7`}>
       <h2 className="text-xl font-bold">Privacidad y datos</h2>
       {!features.gdprApi ? (
         <p>Las operaciones de datos necesitan la API RGPD.</p>
@@ -107,6 +108,6 @@ export function DataPanel() {
       )}
       {error && <Notice error>{error}</Notice>}
       {info && <Notice>{info}</Notice>}
-    </Card>
+    </section>
   );
 }
