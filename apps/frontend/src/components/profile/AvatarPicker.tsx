@@ -1,217 +1,355 @@
 import { useState } from "react";
-const backgrounds = [
-  "#DDD6FE",
-  "#BAE6FD",
-  "#A7F3D0",
-  "#FED7AA",
-  "#FBCFE8",
-  "#FDE68A",
+import {
+  avatarBases,
+  avatarFrames,
+  avatarBadges,
+  avatarMarkup,
+  avatarPng,
+  preset,
+  type AvatarConfig,
+} from "../../data/avatars";
+import { ImagePicker } from "../ui/ImagePicker";
+import { primary, secondary } from "../ui/styles";
+const groups = [
+  "Todos",
+  "Animales",
+  "Gaming",
+  "Espacio",
+  "Naturaleza",
+  "Otros",
 ];
-const skins = ["#F6C9A6", "#DCA47D", "#A96D49", "#75462F"];
-const hairs = ["#38251F", "#171827", "#B86B35", "#E8BE69"];
-function draw(
-  index: number,
-  bg: number,
-  skin: number,
-  hair: number,
-  glasses: boolean,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 400;
-  canvas.height = 400;
-  const c = canvas.getContext("2d")!;
-  c.scale(4, 4);
-  const ellipse = (
-    x: number,
-    y: number,
-    rx: number,
-    ry: number,
-    color: string,
-  ) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    c.fill();
-  };
-  c.fillStyle = backgrounds[bg];
-  c.fillRect(0, 0, 100, 100);
-  ellipse(50, 100, 37, 29, hairs[(hair + 2) % 4]);
-  ellipse(50, 72, 9, 13, skins[skin]);
-  ellipse(50, 42, 28, index % 3 === 0 ? 35 : 29, hairs[hair]);
-  ellipse(50, 46, 22, 28, skins[skin]);
-  ellipse(28, 48, 4, 6, skins[skin]);
-  ellipse(72, 48, 4, 6, skins[skin]);
-  ellipse(50, 25, 23, 12, hairs[hair]);
-  if (index % 3 === 1) {
-    ellipse(28, 27, 11, 16, hairs[hair]);
-    ellipse(68, 25, 13, 17, hairs[hair]);
-  }
-  if (index % 3 === 2) {
-    for (let i = 0; i < 6; i++)
-      ellipse(28 + i * 8, 21 + (i % 2) * 4, 8, 9, hairs[hair]);
-  }
-  ellipse(42, 46, 2, 2.7, "#29232c");
-  ellipse(58, 46, 2, 2.7, "#29232c");
-  ellipse(36, 54, 5, 2, "#ECA09A");
-  ellipse(64, 54, 5, 2, "#ECA09A");
-  c.strokeStyle = "#693D36";
-  c.lineWidth = 1.5;
-  c.beginPath();
-  c.arc(50, 56, 6, 0, Math.PI);
-  c.stroke();
-  if (glasses) {
-    c.strokeStyle = "#252335";
-    c.lineWidth = 2;
-    c.strokeRect(34, 40, 15, 11);
-    c.strokeRect(51, 40, 15, 11);
-    c.beginPath();
-    c.moveTo(49, 44);
-    c.lineTo(51, 44);
-    c.stroke();
-  }
-  return canvas.toDataURL("image/png");
+const modes = [
+  ["photo", "Subir foto"],
+  ["gallery", "Elegir avatar"],
+  ["custom", "Personalizar"],
+] as const;
+const sections = [
+  ["base", "Personaje"],
+  ["frame", "Marco"],
+  ["badge", "Insignia"],
+] as const;
+type Mode = (typeof modes)[number][0];
+type Section = (typeof sections)[number][0];
+const choice =
+  "relative min-w-0 rounded-xl border border-slate-200 p-1 transition hover:border-violet-400 aria-pressed:border-violet-600 aria-pressed:ring-2 aria-pressed:ring-violet-500 dark:border-slate-700";
+function Preview({
+  config,
+  className = "w-full",
+}: {
+  config: AvatarConfig;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={`block aspect-square rounded-full ${className}`}
+      viewBox="0 0 184 184"
+      dangerouslySetInnerHTML={{ __html: avatarMarkup(config) }}
+    />
+  );
 }
 export function AvatarPicker({
+  value,
   onChange,
+  onBusy,
 }: {
+  value?: string;
   onChange: (value: string | undefined) => void;
+  onBusy: (busy: boolean) => void;
 }) {
-  const [style, setStyle] = useState(0),
-    [bg, setBg] = useState(0),
-    [skin, setSkin] = useState(0),
-    [hair, setHair] = useState(0),
-    [glasses, setGlasses] = useState(false);
-  const preview = draw(style, bg, skin, hair, glasses);
-  return (
-    <section className="space-y-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-      <h3 className="font-semibold">Avatares de Planly</h3>
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-        {Array.from({ length: 12 }, (_, i) => (
+  const [mode, setMode] = useState<Mode>("gallery"),
+    [group, setGroup] = useState("Todos"),
+    [config, setConfig] = useState<AvatarConfig>(() => preset(0)),
+    [section, setSection] = useState<Section>("base");
+  const [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState(""),
+    [error, setError] = useState("");
+  const patch = (change: Partial<AvatarConfig>) => {
+    setConfig((old) => ({ ...old, ...change }));
+    setNotice("");
+    setError("");
+  };
+  async function apply() {
+    setBusy(true);
+    onBusy(true);
+    setError("");
+    try {
+      onChange(await avatarPng(config));
+      setNotice("Avatar aplicado. Pulsa Guardar perfil para conservarlo.");
+    } catch {
+      setError("No se pudo preparar el avatar. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+      onBusy(false);
+    }
+  }
+  function random() {
+    setConfig({
+      base: Math.floor(Math.random() * avatarBases.length),
+      frame: avatarFrames[Math.floor(Math.random() * avatarFrames.length)],
+      badge: Math.floor(Math.random() * avatarBadges.length),
+    });
+    setNotice("");
+    setError("");
+  }
+  const gallery = (custom = false) => (
+    <div className="grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 xl:grid-cols-6">
+      {avatarBases.map((base, i) =>
+        custom || group === "Todos" || base.group === group ? (
           <button
             type="button"
-            key={i}
-            aria-label={`Elegir avatar ${i + 1}`}
-            onClick={() => {
-              setStyle(i);
-              setBg(i % 6);
-              setSkin(i % 4);
-              setHair((i + 1) % 4);
-              setGlasses(i % 2 === 0);
-              onChange(draw(i, i % 6, i % 4, (i + 1) % 4, i % 2 === 0));
-            }}
+            disabled={busy}
+            key={base.id}
+            title={base.label}
+            aria-label={base.label}
+            aria-pressed={config.base === i}
+            onClick={() =>
+              custom
+                ? patch({ base: i })
+                : (setConfig(preset(i)), setNotice(""), setError(""))
+            }
+            className={`${choice} aspect-square rounded-full`}
           >
             <img
-              className="w-full rounded-full"
+              src={base.src}
               alt=""
-              src={draw(i, i % 6, i % 4, (i + 1) % 4, i % 2 === 0)}
+              className="block aspect-square w-full rounded-full"
             />
+            {config.base === i && (
+              <span
+                aria-hidden="true"
+                className="absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-violet-600 text-xs text-white"
+              >
+                ✓
+              </span>
+            )}
+          </button>
+        ) : null,
+      )}
+    </div>
+  );
+  return (
+    <section
+      aria-label="Foto o avatar de perfil"
+      className="min-w-0 space-y-4 rounded-2xl border border-slate-200 p-3 sm:p-5 dark:border-slate-700"
+    >
+      <div>
+        <h3 className="text-lg font-extrabold">Foto o avatar de perfil</h3>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Elige cómo quieres mostrarte en Planly.
+        </p>
+      </div>
+      <div
+        role="group"
+        aria-label="Modo de avatar"
+        className="grid grid-cols-1 gap-1 rounded-xl bg-slate-100 p-1 min-[480px]:grid-cols-3 dark:bg-slate-800"
+      >
+        {modes.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            disabled={busy}
+            aria-pressed={mode === id}
+            onClick={() => {
+              setMode(id);
+              setNotice("");
+              setError("");
+            }}
+            className="rounded-lg px-2 py-2 text-sm font-semibold aria-pressed:bg-violet-200 aria-pressed:text-violet-900 dark:aria-pressed:bg-violet-900 dark:aria-pressed:text-violet-100"
+          >
+            {label}
           </button>
         ))}
       </div>
-      <h4 className="text-sm font-semibold">Personalizar avatar</h4>
-      <img
-        src={preview}
-        alt="Vista previa del avatar"
-        className="size-24 rounded-full"
-      />
-      <div className="grid grid-cols-2 gap-2 text-sm">
-        <label>
-          Peinado
-          <select
-            className="block w-full rounded border p-1"
-            value={style % 3}
-            onChange={(e) => setStyle(+e.target.value)}
-          >
-            {[0, 1, 2].map((i) => (
-              <option key={i} value={i}>
-                Estilo {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Fondo
-          <select
-            className="block w-full rounded border p-1"
-            value={bg}
-            onChange={(e) => setBg(+e.target.value)}
-          >
-            {backgrounds.map((_, i) => (
-              <option key={i} value={i}>
-                Color {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Piel
-          <select
-            className="block w-full rounded border p-1"
-            value={skin}
-            onChange={(e) => setSkin(+e.target.value)}
-          >
-            {skins.map((_, i) => (
-              <option key={i} value={i}>
-                Tono {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Pelo
-          <select
-            className="block w-full rounded border p-1"
-            value={hair}
-            onChange={(e) => setHair(+e.target.value)}
-          >
-            {hairs.map((_, i) => (
-              <option key={i} value={i}>
-                Color {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={glasses}
-            onChange={(e) => setGlasses(e.target.checked)}
-          />{" "}
-          Gafas
-        </label>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="rounded-lg bg-violet-600 px-3 py-2 text-sm text-white"
-          onClick={() => onChange(preview)}
-        >
-          Usar avatar
-        </button>
-        <button
-          type="button"
-          className="rounded-lg border px-3 py-2 text-sm"
-          onClick={() => {
-            setStyle(Math.floor(Math.random() * 3));
-            setBg(Math.floor(Math.random() * 6));
-            setSkin(Math.floor(Math.random() * 4));
-            setHair(Math.floor(Math.random() * 4));
-            setGlasses(Math.random() > 0.5);
+      {mode === "photo" ? (
+        <ImagePicker
+          aspect="square"
+          label="Subir foto de perfil"
+          value={value}
+          onChange={(v) => {
+            onChange(v);
+            setNotice("Pulsa Guardar perfil para conservar el cambio.");
           }}
-        >
-          Aleatorio
-        </button>
+        />
+      ) : (
+        <>
+          {mode === "gallery" && (
+            <>
+              <div
+                className="flex flex-wrap gap-2"
+                aria-label="Categorías de avatares"
+              >
+                {groups.map((g) => (
+                  <button
+                    type="button"
+                    key={g}
+                    disabled={busy}
+                    aria-pressed={group === g}
+                    onClick={() => setGroup(g)}
+                    className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold aria-pressed:border-violet-600 aria-pressed:bg-violet-600 aria-pressed:text-white dark:border-slate-700"
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+              {gallery()}
+            </>
+          )}
+          {mode === "custom" && (
+            <>
+              <div className="flex flex-wrap items-center justify-center gap-4 rounded-2xl bg-violet-50 p-4 dark:bg-slate-800">
+                <Preview config={config} className="size-36 sm:size-44" />
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={random}
+                    className={secondary}
+                  >
+                    ⚄ Aleatorio
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfig(preset(config.base));
+                      setNotice("");
+                      setError("");
+                    }}
+                    className={secondary}
+                  >
+                    Restablecer
+                  </button>
+                </div>
+              </div>
+              <div
+                className="grid grid-cols-3 gap-1"
+                role="group"
+                aria-label="Opciones de personalización"
+              >
+                {sections.map(([id, label]) => (
+                  <button
+                    type="button"
+                    key={id}
+                    disabled={busy}
+                    onClick={() => setSection(id)}
+                    aria-pressed={section === id}
+                    className="rounded-xl border border-slate-200 px-2 py-2 text-xs font-semibold aria-pressed:border-violet-500 aria-pressed:bg-violet-100 aria-pressed:text-violet-800 dark:border-slate-700 dark:aria-pressed:bg-violet-900 dark:aria-pressed:text-violet-100"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {section === "base" ? (
+                gallery(true)
+              ) : section === "frame" ? (
+                <div
+                  className="flex flex-wrap gap-3"
+                  role="group"
+                  aria-label="Color del marco"
+                >
+                  {avatarFrames.map((c, i) => (
+                    <button
+                      type="button"
+                      key={c}
+                      disabled={busy}
+                      title={i === 0 ? "Sin marco" : `Marco ${i}`}
+                      aria-label={i === 0 ? "Sin marco" : `Marco ${i}: ${c}`}
+                      aria-pressed={config.frame === c}
+                      onClick={() => patch({ frame: c })}
+                      className="size-10 rounded-full border-2 border-slate-400 aria-pressed:ring-2 aria-pressed:ring-violet-600 aria-pressed:ring-offset-2"
+                      style={{
+                        backgroundColor: c === "none" ? "transparent" : c,
+                      }}
+                    >
+                      {i === 0 ? "×" : ""}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-2 min-[480px]:grid-cols-5">
+                  {avatarBadges.map((label, i) => (
+                    <button
+                      type="button"
+                      key={label}
+                      title={label}
+                      aria-label={label}
+                      disabled={busy}
+                      aria-pressed={config.badge === i}
+                      onClick={() => patch({ badge: i })}
+                      className={choice}
+                    >
+                      <Preview config={{ ...config, badge: i }} />
+                      <span className="block text-center text-[10px]">
+                        {label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {mode === "gallery" && (
+                <Preview config={config} className="size-12" />
+              )}
+              <span className="text-sm font-semibold">
+                {avatarBases[config.base].label}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {mode === "gallery" && (
+                <button
+                  type="button"
+                  className={secondary}
+                  disabled={busy}
+                  onClick={() => setMode("custom")}
+                >
+                  Personalizar
+                </button>
+              )}
+              <button
+                type="button"
+                className={primary}
+                disabled={busy}
+                onClick={() => void apply()}
+              >
+                {busy ? "Preparando…" : "Usar avatar"}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
         <button
           type="button"
-          className="rounded-lg border px-3 py-2 text-sm"
-          onClick={() => onChange(undefined)}
+          disabled={busy}
+          className="text-xs font-semibold text-violet-700 underline dark:text-violet-300"
+          onClick={() => {
+            onChange(undefined);
+            setNotice("Se usarán las iniciales al guardar el perfil.");
+          }}
         >
           Usar iniciales
         </button>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Los cambios se guardan con el perfil.
+        </p>
       </div>
-      <p className="text-xs text-slate-500">
-        Pulsa Guardar perfil para conservar el avatar.
-      </p>
+      {notice && (
+        <p
+          role="status"
+          className="text-sm text-emerald-700 dark:text-emerald-300"
+        >
+          {notice}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
