@@ -24,39 +24,39 @@ import other2 from "../assets/event-illustrations/other-2.webp";
 type Illustration = { src: string; label: string };
 const catalog: Record<string, readonly Illustration[]> = {
   Comida: [
-    { src: food0, label: "Cena de equipo" },
-    { src: food1, label: "Brunch o tapas" },
-    { src: food2, label: "Restaurante" },
+    { src: food0, label: "Pasta" },
+    { src: food1, label: "Café y croissant" },
+    { src: food2, label: "Hamburguesa y patatas" },
   ],
   Deporte: [
     { src: sport0, label: "Running" },
-    { src: sport1, label: "Ruta y zapatillas" },
-    { src: sport2, label: "Pádel" },
+    { src: sport1, label: "Tenis" },
+    { src: sport2, label: "Pádel y zapatilla" },
   ],
   Música: [
-    { src: music0, label: "Concierto" },
+    { src: music0, label: "Altavoz y auriculares" },
     { src: music1, label: "Guitarra" },
-    { src: music2, label: "Auriculares" },
+    { src: music2, label: "Auriculares y notas" },
   ],
   Bienestar: [
     { src: wellness0, label: "Yoga" },
-    { src: wellness1, label: "Spa y autocuidado" },
-    { src: wellness2, label: "Meditación" },
+    { src: wellness1, label: "Spa y esterilla" },
+    { src: wellness2, label: "Loto y vela" },
   ],
   Cultura: [
     { src: culture0, label: "Museo" },
-    { src: culture1, label: "Cine o teatro" },
-    { src: culture2, label: "Libros y arte" },
+    { src: culture1, label: "Cine, lectura y arte" },
+    { src: culture2, label: "Libro y entrada cultural" },
   ],
   Viajes: [
-    { src: travel0, label: "Escapada" },
+    { src: travel0, label: "Maleta, avión y mapa" },
     { src: travel1, label: "Montaña" },
-    { src: travel2, label: "Playa" },
+    { src: travel2, label: "Avión y maleta" },
   ],
   Otros: [
     { src: other0, label: "Tarta" },
-    { src: other1, label: "Globos" },
-    { src: other2, label: "Brindis" },
+    { src: other1, label: "Globos y celebración" },
+    { src: other2, label: "Regalo y confeti" },
   ],
 };
 export function illustrationsFor(category: string) {
@@ -70,13 +70,21 @@ export function defaultIllustration(category: string, title = ""): number {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-  if (category === "Deporte" && /padel|tenis/.test(text)) return 2;
-  if (category === "Comida" && /brunch|tapas|cafe/.test(text)) return 1;
+  if (category === "Deporte" && /padel/.test(text)) return 2;
+  if (category === "Deporte" && /tenis/.test(text)) return 1;
+  if (category === "Comida" && /brunch|tapas|cafe|croissant/.test(text))
+    return 1;
+  if (category === "Comida" && /hamburguesa|burger/.test(text)) return 2;
   if (category === "Cultura" && /cine|teatro/.test(text)) return 1;
+  if (category === "Cultura" && /libro|lectura/.test(text)) return 2;
+  if (category === "Música" && /guitarra/.test(text)) return 1;
+  if (category === "Música" && /auricular/.test(text)) return 2;
   if (category === "Viajes" && /montana|senderismo/.test(text)) return 1;
-  if (category === "Viajes" && /playa/.test(text)) return 2;
+  if (category === "Viajes" && /avion|vuelo|playa/.test(text)) return 2;
   if (category === "Bienestar" && /spa/.test(text)) return 1;
   if (category === "Bienestar" && /meditacion/.test(text)) return 2;
+  if (category === "Otros" && /globo/.test(text)) return 1;
+  if (category === "Otros" && /regalo/.test(text)) return 2;
   return 0;
 }
 export function eventIllustration(
