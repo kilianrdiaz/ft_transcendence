@@ -25,6 +25,7 @@ export const defaultEventForm = (date = localToday()): EventFormValues => ({
   description: "",
   location: "",
   date,
+  endDate: date,
   time: "18:00",
   endTime: "19:00",
   category: "Otros",
