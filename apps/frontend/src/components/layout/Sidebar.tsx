@@ -1,3 +1,4 @@
+import { PlanlyLogo } from "../ui/PlanlyLogo";
 import { useLocale, type Translation } from "../../i18n/LocaleProvider";
 import { features } from "../../config/features";
 import { NavLink, useLocation } from "react-router-dom";
@@ -55,9 +56,7 @@ function Content({
           aria-label="Planly, ir a Inicio"
           className="flex items-center gap-2 text-xl font-extrabold"
         >
-          <span className="grid size-9 place-items-center rounded-xl bg-violet-600">
-            <Icon name="sparkle" />
-          </span>
+          <PlanlyLogo className="size-11" />
           Planly
         </NavLink>
         {close && (
