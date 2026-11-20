@@ -1,3 +1,4 @@
+import { PlanlyLogo } from "../components/ui/PlanlyLogo";
 import { TermsPage } from "./TermsPage";
 import { PrivacyPage } from "./PrivacyPage";
 import { Button } from "../components/ui/Controls";
@@ -137,34 +138,43 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <main className="grid min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white lg:grid-cols-2">
-      <div className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-slate-900 p-12 text-white lg:flex">
+    <main className="mx-auto grid min-h-dvh w-full max-w-[1600px] min-w-0 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <aside className="hidden min-w-0 lg:sticky lg:top-0 lg:flex lg:min-h-dvh lg:flex-col lg:justify-center lg:gap-6 lg:bg-violet-100 lg:p-6 xl:p-10 dark:lg:bg-violet-950">
+        <Link
+          to="/"
+          className="flex w-fit items-center gap-2 text-2xl font-extrabold"
+        >
+          <PlanlyLogo className="size-12" />
+          Planly
+        </Link>
         <img
           src={friendsHero}
           alt="Amigos compartiendo un plan"
-          className="absolute inset-0 h-full w-full object-cover opacity-65"
+          className="block max-h-[54dvh] w-full rounded-2xl object-contain"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/30 to-slate-950/15" />
-        <Link to="/" className="relative z-10 text-2xl font-extrabold">
-          ✦ Planly
-        </Link>
-        <div className="relative z-10">
-          <h2 className="max-w-lg text-5xl font-extrabold leading-tight">
+        <div>
+          <h2 className="max-w-lg text-2xl font-extrabold leading-tight xl:text-4xl">
             Organiza planes. Conecta con tus amigos.
           </h2>
-          <p className="mt-4 text-slate-200">
+          <p className="mt-3 text-sm text-slate-600 dark:text-violet-200">
             Tu calendario social empieza aquí.
           </p>
         </div>
-      </div>
-      <div className="flex min-h-screen items-center justify-center p-5 sm:p-9">
-        <section className={`${surface} w-full max-w-lg p-7 sm:p-10`}>
+      </aside>
+      <div className="flex min-w-0 items-start justify-center px-3 py-5 sm:px-8 sm:py-10 lg:min-h-dvh lg:items-center">
+        <section
+          className={`${surface} w-full min-w-0 max-w-lg p-4 sm:p-7 xl:p-10`}
+        >
           <Link
             to="/"
-            className="mb-7 inline-block text-sm font-semibold text-violet-600 dark:text-violet-300"
+            className="mb-5 inline-block text-sm font-semibold text-violet-600 dark:text-violet-300"
           >
             ← Volver al inicio
           </Link>
+          <div className="mb-5 flex items-center gap-2 text-xl font-extrabold lg:hidden">
+            <PlanlyLogo />
+            Planly
+          </div>
           <h1 className="text-3xl font-extrabold">
             {pendingChallenge
               ? "Verificar identidad"
@@ -376,7 +386,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
               </p>
             </>
           )}
-          <div className="mt-5 flex justify-center gap-4 text-xs">
+          <div className="mt-5 flex flex-wrap justify-center gap-4 text-xs">
             <Link
               to={legalLink("privacy")}
               state={{ authLegal: true }}
