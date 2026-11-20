@@ -1,3 +1,4 @@
+import { PlanlyLogo } from "../ui/PlanlyLogo";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { LanguageSelector } from "../ui/LanguageSelector";
 import { useApp } from "../../app/AppProvider";
@@ -52,9 +53,7 @@ export function Header({
         to="/home"
         className="flex items-center gap-2 font-extrabold lg:hidden"
       >
-        <span className="grid size-8 place-items-center rounded-xl bg-violet-600 text-white">
-          <Icon name="sparkle" />
-        </span>
+        <PlanlyLogo className="size-9" />
         Planly
       </Link>
       <form
