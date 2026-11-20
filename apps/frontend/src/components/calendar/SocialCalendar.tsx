@@ -10,7 +10,6 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/monarch/theme.css";
 import "@fullcalendar/react/themes/monarch/palettes/purple.css";
 import type { EventItem } from "../../types";
-import { plusOneHour } from "../../utils/dates";
 import { readableTextColor } from "../../utils/eventColors";
 import { Icon, eventIcon } from "../ui/Icon";
 import "../../styles/calendar.css";
@@ -36,7 +35,7 @@ export function SocialCalendar({
           id: event.id,
           title: event.title,
           start: `${event.date}T${event.time}:00`,
-          end: `${event.date}T${event.endTime || plusOneHour(event.time)}:00`,
+          end: `${event.endDate}T${event.endTime}:00`,
           color,
           contrastColor: readableTextColor(color),
           extendedProps: { category: event.category },
