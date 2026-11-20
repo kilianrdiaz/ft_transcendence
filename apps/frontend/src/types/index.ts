@@ -18,6 +18,7 @@ export type EventItem = {
   ownerName: string;
   title: string;
   date: string;
+  endDate: string;
   time: string;
   endTime: string;
   location: string;
@@ -35,6 +36,7 @@ export type EventItem = {
 export type EventFormValues = {
   title: string;
   date: string;
+  endDate: string;
   time: string;
   endTime: string;
   location: string;
