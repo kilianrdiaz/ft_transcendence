@@ -7,7 +7,7 @@ import { useToast } from "../../app/ToastProvider";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
-import { longDate } from "../../utils/dates";
+import { eventDateLabel } from "../../utils/dates";
 import { findOverlaps } from "../../utils/overlaps";
 import { primary, secondary, muted, pageTitle, surface } from "../ui/styles";
 import { readableTextColor } from "../../utils/eventColors";
@@ -109,8 +109,8 @@ function Detail() {
           {event.title}
         </h2>
         <p className={`${muted} flex items-center gap-2`}>
-          <Icon name="calendar" width="16" height="16" /> {longDate(event.date)}{" "}
-          · {event.time}–{event.endTime}
+          <Icon name="calendar" className="shrink-0" width="16" height="16" />
+          <span>{eventDateLabel(event, true)}</span>
         </p>
         <p className={`${muted} flex items-center gap-2`}>
           <Icon name="pin" width="16" height="16" />{" "}
@@ -334,7 +334,7 @@ function Detail() {
                   if (!navigator.clipboard)
                     throw new Error("Portapapeles no disponible");
                   await navigator.clipboard.writeText(
-                    `${event.title} — ${longDate(event.date)} · ${event.time} — ${event.location}`,
+                    `${event.title} — ${eventDateLabel(event, true)} — ${event.location}`,
                   );
                   toast("Plan copiado al portapapeles");
                 })
