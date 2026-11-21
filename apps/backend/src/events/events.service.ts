@@ -190,6 +190,34 @@ export class EventsService {
     return { deleted: true };
   }
 
+  //Borra varios eventos a la vez
+  async bulkRemove(userId: string, ids: string[]){
+  
+    if (!Array.isArray(ids))
+	    throw new BadRequestException(
+	    	'El Cuerpo debe ser una lista de ids');
+
+	const results = await Promise.all(ids.map((id) => 
+					      this.removeOne(userId, id)));
+	const withIndex = results.map((errors, index) => ({index, errors}));
+	const failed = withIndex.filter((item) => item.errors.length > 0);
+	return { deleted: results.length - failed.length, failed };
+  }
+
+  //Borra un solo evento
+  private async removeOne(userId: string, id: string){
+  
+	  try
+	  {
+		await this.remove(userId, id);
+	  }
+	  catch (error)
+	  {
+		  return [error instanceof Error ? error.message : 'Error desconocido'];
+	  }
+	  return [];
+  }
+
   // ---------- participación e invitaciones ----------
 
   async attend(userId: string, id: string) {
