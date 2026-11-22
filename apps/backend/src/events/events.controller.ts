@@ -36,8 +36,8 @@ export class EventsController {
     return this.eventsService.update(userId, id, dto);
   }
   
-  @Delete('bulk')
-  bulkRemove(@CurrentUser() userId: string, @Body() ids: string[]){
+  @Post('bulk-delete')
+  bulkRemove(@CurrentUser() userId: string, @Body('ids') ids: string[]){
     return this.eventsService.bulkRemove(userId, ids);
   }
 
