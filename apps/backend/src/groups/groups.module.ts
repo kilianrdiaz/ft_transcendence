@@ -2,9 +2,10 @@ import { Module } from '@nestjs/common';
 import { GroupsController } from './groups.controller';
 import { GroupsService } from './groups.service';
 import { EventsModule } from '../events/events.module';
+import { ConversationsModule } from '../conversations/conversations.module';
 
 @Module({
-    imports: [EventsModule],
+    imports: [EventsModule, ConversationsModule],
     controllers: [GroupsController],
     providers: [GroupsService],
     exports: [GroupsService],

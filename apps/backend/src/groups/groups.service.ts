@@ -3,11 +3,15 @@ import { PrismaService } from '../prisma/prisma.service';
 import { publicUserSelect } from '../users/public-user.select';
 import { CreateGroupDto } from './dto/create-group.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
+import { ConversationsService } from '../conversations/conversations.service';
 import type { Prisma } from '../generated/prisma/client';
 
 @Injectable()
 export class GroupsService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly conversations: ConversationsService,
+    ) {}
 
     // ---------- permisos (se reutilizan en los pasos siguientes) ----------
 
@@ -81,6 +85,10 @@ export class GroupsService {
 
     async remove(userId: string, id: string) {
         await this.assertAdmin(id, userId);
+        const events = await this.prisma.event.findMany({ where: { groupId: id }, select: { id: true } });
+        for (const e of events) {
+            await this.conversations.deleteEventChat(e.id);
+        }
         await this.prisma.group.delete({ where: { id } });
         return { deleted: true };
     }
@@ -121,10 +129,15 @@ export class GroupsService {
         if (added.length && upcoming.length) {
             await this.prisma.eventParticipant.createMany({
                 data: upcoming.flatMap((e) =>
-                    added.map((m) => ({ eventId: e.id, userId: m.userId, status: 'ACCEPTED' as const })),
+                added.map((m) => ({ eventId: e.id, userId: m.userId, status: 'ACCEPTED' as const })),
                 ),
                 skipDuplicates: true,
             });
+            for (const e of upcoming) {
+                for (const m of added) {
+                await this.conversations.addToEventChat(e.id, m.userId);
+                }
+            }
         }
         return this.findOne(actorId, groupId);
     }
@@ -171,13 +184,15 @@ export class GroupsService {
     }
 
     // Salir o ser expulsado: todo en una transacción
-    private removeMembership(groupId: string, userId: string) {
-        return this.prisma.$transaction(async (tx) => {
-            // 1. Se le desapunta de los eventos del grupo (los eventos se mantienen)
+    private async removeMembership(groupId: string, userId: string) {
+        const joined = await this.prisma.eventParticipant.findMany({
+        where: { userId, event: { groupId } },
+        select: { eventId: true },
+        });
+
+        await this.prisma.$transaction(async (tx) => {
             await tx.eventParticipant.deleteMany({ where: { userId, event: { groupId } } });
-            // 2. Deja de ser miembro
             await tx.groupMember.delete({ where: { groupId_userId: { groupId, userId } } });
-            // 3. Si no queda nadie, se borra el grupo; si quedan, se asegura un admin
             const remaining = await tx.groupMember.count({ where: { groupId } });
             if (remaining === 0) {
                 await tx.group.delete({ where: { id: groupId } });
@@ -185,6 +200,10 @@ export class GroupsService {
                 await this.ensureAdmin(tx, groupId);
             }
         });
+
+        for (const { eventId } of joined) {
+            await this.conversations.removeFromEventChat(eventId, userId);
+        }
     }
 
     // Si no hay admins, el miembro más antiguo pasa a serlo (evitando a `excludeId` si hay otro)

@@ -355,6 +355,10 @@ export class EventsService {
         },
       },
     });
+    
+    for (const m of members) {
+      await this.conversations.addToEventChat(event.id, m.userId);
+    }
     return this.findOne(userId, event.id);
   }
 }
