@@ -19,6 +19,8 @@ export class DataTransferController {
 		  this.setDownloadHeaders(res, 'text/csv', 'events.csv');
 	  if (format === 'ical')
 		  this.setDownloadHeaders(res, 'text/calendar', 'events.ics');
+	  if (format === 'json')
+		  this.setDownloadHeaders(res, 'application/json' , 'events.json');
 	  return this.dataTransferService.exportEvents(userId, format);
   }
   
