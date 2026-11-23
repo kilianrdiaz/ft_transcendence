@@ -3,7 +3,7 @@ import { EventsService } from '../events/events.service';
 import { pickEventFields } from './event-fields';
 import { toCsv } from './formats/csv';
 import { toIcal } from './formats/ical';
-import { toCreateDto, findErrors } from './import-events';
+import { toCreateDto, findErrors, parseJsonList, toImportResponse } from './import-events';
 
 @Injectable()
 export class DataTransferService {
@@ -54,4 +54,14 @@ export class DataTransferService {
 		}
 		return errors;
 	}
+
+	async importFromFile(userId: string, format: string, content: string){
+	
+		if (format !== 'json')
+			throw new BadRequestException('Solo se admite el formato JSON');
+		const events = parseJsonList(content);
+		const result = await this.importEvents(userId, events);
+		return toImportResponse(result);
+	}
+
 }

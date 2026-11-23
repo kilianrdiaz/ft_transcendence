@@ -3,25 +3,27 @@ import { DataTransferService } from './data-transfer.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { Response } from 'express';
 
-@Controller('data')
+@Controller('events')
 export class DataTransferController {
   constructor(private readonly dataTransferService: DataTransferService){}
 
   //Export Events
 
-  @Get('events/export')
+  @Get('export')
   exportEvents(
 	  @CurrentUser() userId: string,
 	  @Query('format') format = 'json',
 	  @Res({ passthrough: true }) res: Response,){
 	  
-	  if (format === 'csv')
+	  const kind = format === 'ics' ? 'ical' : format;	  
+
+	  if (kind === 'csv')
 		  this.setDownloadHeaders(res, 'text/csv', 'events.csv');
-	  if (format === 'ical')
+	  if (kind === 'ical')
 		  this.setDownloadHeaders(res, 'text/calendar', 'events.ics');
-	  if (format === 'json')
-		  this.setDownloadHeaders(res, 'application/json' , 'events.json');
-	  return this.dataTransferService.exportEvents(userId, format);
+	  if (kind === 'json')
+		  this.setDownloadHeaders(res, 'application/json', 'events.json');
+	  return this.dataTransferService.exportEvents(userId, kind);
   }
   
 
@@ -33,10 +35,12 @@ export class DataTransferController {
   
   //Import events
 
-  @Post('events/import')
-  importEvents(@CurrentUser() userId: string, @Body() events: Record<string, unknown>[]){
+  @Post('import')
+  importEvents(@CurrentUser() userId: string,
+	       @Body('format') format: string,
+	       @Body('content') content: string){
   
-	  return this.dataTransferService.importEvents(userId, events);
+	  return this.dataTransferService.importFromFile(userId, format, content);
   }
 
 }
