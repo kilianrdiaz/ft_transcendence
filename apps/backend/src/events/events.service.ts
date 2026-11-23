@@ -28,7 +28,9 @@ const eventInclude = (userId: string) =>
     },
   }) satisfies Prisma.EventInclude;
 
-type EventWithRelations = Prisma.EventGetPayload<{ include: ReturnType<typeof eventInclude> }>;
+type EventWithRelations = Prisma.EventGetPayload<{
+  include: ReturnType<typeof eventInclude>;
+}>;
 
 @Injectable()
 export class EventsService {
@@ -124,12 +126,16 @@ export class EventsService {
     userIds: string[],
   ) {
     if (!userIds.length) return;
-    await this.notifications.notify(userIds, NotificationType.EVENT_INVITATION, {
-      eventId: event.id,
-      eventTitle: event.title,
-      startsAt: event.startsAt.toISOString(),
-      from: await this.notifications.actor(actorId),
-    });
+    await this.notifications.notify(
+      userIds,
+      NotificationType.EVENT_INVITATION,
+      {
+        eventId: event.id,
+        eventTitle: event.title,
+        startsAt: event.startsAt.toISOString(),
+        from: await this.notifications.actor(actorId),
+      },
+    );
   }
 
   // ---------- CRUD ----------
@@ -140,12 +146,19 @@ export class EventsService {
     }
     this.assertValidRange(new Date(dto.startsAt), new Date(dto.endsAt));
     const { inviteeIds = [], ...data } = dto;
+    if (data.visibility === 'PERSONAL' && inviteeIds.length)
+      throw new BadRequestException(
+        'Los planes personales no admiten invitados',
+      );
 
     const event = await this.prisma.event.create({
       data: { ...data, ownerId: userId },
     });
 
-    const invited = await this.participants.inviteMany(event.id, inviteeIds.filter((u) => u !== userId));
+    const invited = await this.participants.inviteMany(
+      event.id,
+      inviteeIds.filter((u) => u !== userId),
+    );
     await this.notifyInvited(event, userId, invited);
 
     return this.findOne(userId, event.id);
@@ -184,18 +197,32 @@ export class EventsService {
     this.assertValidRange(startsAt, endsAt);
 
     const { inviteeIds = [], ...data } = dto;
+    if (
+      (data.visibility ?? current.visibility) === 'PERSONAL' &&
+      inviteeIds.length
+    )
+      throw new BadRequestException(
+        'Los planes personales no admiten invitados',
+      );
     const updated = await this.prisma.event.update({ where: { id }, data });
 
-    const invited = await this.participants.inviteMany(id, inviteeIds.filter((u) => u !== userId));
+    const invited = await this.participants.inviteMany(
+      id,
+      inviteeIds.filter((u) => u !== userId),
+    );
     await this.notifyInvited(updated, userId, invited);
 
     if (Object.keys(data).length) {
       const attendees = await this.attendees(id, [userId]);
-      await this.notifications.notify(attendees, NotificationType.EVENT_UPDATED, {
-        eventId: id,
-        eventTitle: updated.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        attendees,
+        NotificationType.EVENT_UPDATED,
+        {
+          eventId: id,
+          eventTitle: updated.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
       await this.notifications.updateEventInvitations(id, {
         eventTitle: updated.title,
         startsAt: updated.startsAt.toISOString(),
@@ -219,19 +246,55 @@ export class EventsService {
     return { deleted: true };
   }
 
+  //Borra varios eventos a la vez
+  async bulkRemove(userId: string, ids: string[]){
+  
+    if (!Array.isArray(ids))
+	    throw new BadRequestException(
+	    	'El Cuerpo debe ser una lista de ids');
+
+	const results = await Promise.all(ids.map((id) => 
+					      this.removeOne(userId, id)));
+	const withIndex = results.map((errors, index) => ({index, errors}));
+	const failed = withIndex.filter((item) => item.errors.length > 0);
+	return { deleted: results.length - failed.length, failed };
+  }
+
+  //Borra un solo evento
+  private async removeOne(userId: string, id: string){
+  
+	  try
+	  {
+		await this.remove(userId, id);
+	  }
+	  catch (error)
+	  {
+		  return [error instanceof Error ? error.message : 'Error desconocido'];
+	  }
+	  return [];
+  }
+
   // ---------- participación e invitaciones ----------
 
   async attend(userId: string, id: string) {
     const event = await this.findOne(userId, id); // 404 si no lo puede ver
+    if (event.visibility === 'PERSONAL')
+      throw new BadRequestException(
+        'Los planes personales no admiten participantes',
+      );
     await this.participants.setStatus(id, userId, 'ACCEPTED');
     await this.conversations.addToEventChat(id, userId);
 
     if (!event.owned && event.participantStatus !== 'ACCEPTED') {
-      await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
-        eventId: id,
-        eventTitle: event.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        [event.ownerId],
+        NotificationType.EVENT_JOINED,
+        {
+          eventId: id,
+          eventTitle: event.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
     }
     return this.findOne(userId, id);
   }
@@ -254,7 +317,14 @@ export class EventsService {
     if (event.groupId) {
       throw new BadRequestException('Not available for group events');
     }
-    const invited = await this.participants.inviteMany(id, userIds.filter((u) => u !== userId));
+    if (event.visibility === 'PERSONAL')
+      throw new BadRequestException(
+        'Los planes personales no admiten invitados',
+      );
+    const invited = await this.participants.inviteMany(
+      id,
+      userIds.filter((u) => u !== userId),
+    );
     await this.notifyInvited(event, userId, invited);
     return this.findOne(userId, id);
   }
@@ -272,10 +342,14 @@ export class EventsService {
     await this.conversations.removeFromEventChat(id, targetUserId);
 
     if (participant?.status === 'ACCEPTED') {
-      await this.notifications.notify([targetUserId], NotificationType.EVENT_REMOVED, {
-        eventTitle: event.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        [targetUserId],
+        NotificationType.EVENT_REMOVED,
+        {
+          eventTitle: event.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
     }
     await this.notifications.removeEventInvitations(id, [targetUserId]);
     return this.findOne(userId, id);
@@ -285,17 +359,17 @@ export class EventsService {
     return this.participants.findPendingFor(userId);
   }
 
-  async respondInvitation(userId: string, id: string, status: 'ACCEPTED' | 'DECLINED') {
+  async respondInvitation(
+    userId: string,
+    id: string,
+    status: 'ACCEPTED' | 'DECLINED',
+  ) {
     const before = await this.participants.findOne(id, userId);
     const updated = await this.participants.update(id, userId, status); // P2025 -> 404
 
     if (status === 'ACCEPTED') {
-
       await this.conversations.addToEventChat(id, userId);
-    }
-
-    else {
-
+    } else {
       await this.conversations.removeFromEventChat(id, userId);
     }
 
@@ -304,11 +378,15 @@ export class EventsService {
         where: { id },
         select: { ownerId: true, title: true },
       });
-      await this.notifications.notify([event.ownerId], NotificationType.EVENT_JOINED, {
-        eventId: id,
-        eventTitle: event.title,
-        from: await this.notifications.actor(userId),
-      });
+      await this.notifications.notify(
+        [event.ownerId],
+        NotificationType.EVENT_JOINED,
+        {
+          eventId: id,
+          eventTitle: event.title,
+          from: await this.notifications.actor(userId),
+        },
+      );
     }
     return updated;
   }

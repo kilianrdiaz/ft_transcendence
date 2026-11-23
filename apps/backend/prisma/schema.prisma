@@ -121,6 +121,7 @@ model Event {
   category    String     @default("Otros")
   color       String     @default("#7c3aed")
   imageUrl    String?
+  illustrationIndex Int?
   createdAt   DateTime   @default(now()) @db.Timestamptz
 
   participants EventParticipant[]

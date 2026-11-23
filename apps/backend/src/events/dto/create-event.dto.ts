@@ -1,50 +1,77 @@
-import { IsUUID, IsString, IsOptional, IsDateString, IsBoolean, IsEnum, IsIn, Matches, MaxLength, IsArray } from 'class-validator';
+import {
+  IsUUID,
+  IsString,
+  IsOptional,
+  IsDateString,
+  IsBoolean,
+  IsEnum,
+  IsIn,
+  Matches,
+  MaxLength,
+  IsArray,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 import { Visibility } from '../../generated/prisma/client';
 
 export const EVENT_CATEGORIES = [
-	'Comida', 'Deporte', 'Música', 'Bienestar', 'Cultura', 'Viajes', 'Otros',
+  'Comida',
+  'Deporte',
+  'Música',
+  'Bienestar',
+  'Cultura',
+  'Viajes',
+  'Otros',
 ] as const;
 
 export class CreateEventDto {
-	@IsString()
-	title: string;
+  @IsString()
+  title: string;
 
-	@IsString()
-	@IsOptional()
-	description: string;
+  @IsString()
+  @IsOptional()
+  description: string;
 
-	@IsString()
-	@IsOptional()
-	location: string;
+  @IsString()
+  @IsOptional()
+  location: string;
 
-	@IsDateString()
-	startsAt: string;
+  @IsDateString()
+  startsAt: string;
 
-	@IsDateString()
-	endsAt: string;
+  @IsDateString()
+  endsAt: string;
 
-	@IsBoolean()
-	@IsOptional()
-	allDay: boolean;
+  @IsBoolean()
+  @IsOptional()
+  allDay: boolean;
 
-	@IsEnum(Visibility)
-	visibility: Visibility;
+  @IsEnum(Visibility)
+  visibility: Visibility;
 
-	@IsOptional()
-	@IsIn(EVENT_CATEGORIES)
-	category?: string;
+  @IsOptional()
+  @IsIn(EVENT_CATEGORIES)
+  category?: string;
 
-	@IsOptional()
-	@Matches(/^#[0-9a-fA-F]{6}$/)
-	color?: string;
+  @IsOptional()
+  @Matches(/^#[0-9a-fA-F]{6}$/)
+  color?: string;
 
-	@IsOptional()
-	@IsString()
-	@MaxLength(300)
-	imageUrl?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  imageUrl?: string;
 
-	@IsOptional()
-	@IsArray()
-	@IsUUID('all', { each: true })
-	inviteeIds?: string[];
+  // null = automatic; -1 = no illustration; 0..2 = explicit choice.
+  @IsOptional()
+  @IsInt()
+  @Min(-1)
+  @Max(2)
+  illustrationIndex?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID('all', { each: true })
+  inviteeIds?: string[];
 }

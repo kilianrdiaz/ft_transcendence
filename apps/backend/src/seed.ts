@@ -49,26 +49,57 @@ async function main() {
   const events = [
     // Eventos de ana: uno por visibilidad
     {
-      ownerId: ana.id, title: 'Cena de equipo', category: 'Comida', color: '#ea580c',
-      location: 'Centro', startsAt: at(1, 20), endsAt: at(1, 22), visibility: 'PUBLIC' as const,
+      ownerId: ana.id,
+      title: 'Cena de equipo',
+      category: 'Comida',
+      color: '#FB923C',
+      location: 'Centro',
+      startsAt: at(1, 20),
+      endsAt: at(1, 22),
+      visibility: 'PUBLIC' as const,
     },
     {
-      ownerId: ana.id, title: 'Running por el parque', category: 'Deporte', color: '#059669',
-      location: 'Parque', startsAt: at(2, 8), endsAt: at(2, 9), visibility: 'SHARED' as const,
+      ownerId: ana.id,
+      title: 'Running por el parque',
+      category: 'Deporte',
+      color: '#34D399',
+      location: 'Parque',
+      startsAt: at(2, 8),
+      endsAt: at(2, 9),
+      visibility: 'SHARED' as const,
     },
     {
-      ownerId: ana.id, title: 'Cumpleaños sorpresa', category: 'Otros', color: '#db2777',
-      location: 'Casa de Ana', startsAt: at(3, 19), endsAt: at(3, 23), visibility: 'PRIVATE' as const,
-      participants: { create: [{ userId: ben.id, status: 'INVITED' as const }] },
+      ownerId: ana.id,
+      title: 'Cumpleaños sorpresa',
+      category: 'Otros',
+      color: '#EC4899',
+      location: 'Casa de Ana',
+      startsAt: at(3, 19),
+      endsAt: at(3, 23),
+      visibility: 'PRIVATE' as const,
+      participants: {
+        create: [{ userId: ben.id, status: 'INVITED' as const }],
+      },
     },
     {
-      ownerId: ana.id, title: 'Dentista', category: 'Bienestar', color: '#475569',
-      startsAt: at(4, 10), endsAt: at(4, 11), visibility: 'PERSONAL' as const,
+      ownerId: ana.id,
+      title: 'Dentista',
+      category: 'Bienestar',
+      color: '#FB7185',
+      startsAt: at(4, 10),
+      endsAt: at(4, 11),
+      visibility: 'PERSONAL' as const,
     },
     // Eventos de ben
     {
-      ownerId: ben.id, title: 'Concierto en directo', category: 'Música', color: '#7c3aed',
-      location: 'Sala Apolo', startsAt: at(5, 21), endsAt: at(5, 23), visibility: 'PUBLIC' as const,
+      ownerId: ben.id,
+      title: 'Concierto en directo',
+      category: 'Música',
+      color: '#8B5CF6',
+      location: 'Sala Apolo',
+      startsAt: at(5, 21),
+      endsAt: at(5, 23),
+      visibility: 'PUBLIC' as const,
       participants: {
         create: [
           { userId: ana.id, status: 'ACCEPTED' as const },
@@ -77,18 +108,37 @@ async function main() {
       },
     },
     {
-      ownerId: ben.id, title: 'Museo y café', category: 'Cultura', color: '#2563eb',
-      location: 'Museo', startsAt: at(6, 11), endsAt: at(6, 13), visibility: 'SHARED' as const,
+      ownerId: ben.id,
+      title: 'Museo y café',
+      category: 'Cultura',
+      color: '#38BDF8',
+      location: 'Museo',
+      startsAt: at(6, 11),
+      endsAt: at(6, 13),
+      visibility: 'SHARED' as const,
     },
     // Eventos de carla y dani
     {
-      ownerId: carla.id, title: 'Escapada de fin de semana', category: 'Viajes', color: '#0891b2',
-      startsAt: at(7, 9), endsAt: at(7, 18), visibility: 'PRIVATE' as const,
-      participants: { create: [{ userId: ana.id, status: 'ACCEPTED' as const }] },
+      ownerId: carla.id,
+      title: 'Escapada de fin de semana',
+      category: 'Viajes',
+      color: '#2DD4BF',
+      startsAt: at(7, 9),
+      endsAt: at(7, 18),
+      visibility: 'PRIVATE' as const,
+      participants: {
+        create: [{ userId: ana.id, status: 'ACCEPTED' as const }],
+      },
     },
     {
-      ownerId: dani.id, title: 'Torneo de pádel', category: 'Deporte', color: '#ca8a04',
-      location: 'Club', startsAt: at(2, 18), endsAt: at(2, 20), visibility: 'PUBLIC' as const,
+      ownerId: dani.id,
+      title: 'Torneo de pádel',
+      category: 'Deporte',
+      color: '#FACC15',
+      location: 'Club',
+      startsAt: at(2, 18),
+      endsAt: at(2, 20),
+      visibility: 'PUBLIC' as const,
     },
   ];
 
@@ -96,12 +146,16 @@ async function main() {
     await prisma.event.create({ data: { ...base, ...data } });
   }
 
-  console.log(`\nSeed OK: ${USERNAMES.length} usuarios y ${events.length} eventos.\n`);
+  console.log(
+    `\nSeed OK: ${USERNAMES.length} usuarios y ${events.length} eventos.\n`,
+  );
   console.log('Login en https://localhost:8080 (correo y contraseña):');
   for (const username of USERNAMES) {
     console.log(`  ${username.padEnd(6)} ${username}@test.com   ${PASSWORD}`);
   }
-  console.log('\nAmigos: ana-ben y ana-carla. Solicitud pendiente: ben -> carla. dani: sin amigos.\n');
+  console.log(
+    '\nAmigos: ana-ben y ana-carla. Solicitud pendiente: ben -> carla. dani: sin amigos.\n',
+  );
 }
 
 main()

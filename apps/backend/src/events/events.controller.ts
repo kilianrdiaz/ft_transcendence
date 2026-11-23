@@ -35,6 +35,11 @@ export class EventsController {
   ) {
     return this.eventsService.update(userId, id, dto);
   }
+  
+  @Post('bulk-delete')
+  bulkRemove(@CurrentUser() userId: string, @Body('ids') ids: string[]){
+    return this.eventsService.bulkRemove(userId, ids);
+  }
 
   @Delete(':id')
   remove(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
