@@ -1,7 +1,13 @@
+import { CategoryIllustration } from "./CategoryIllustration";
+import { Icon } from "../ui/Icon";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
+import { conversationsApi } from "../../services/conversations";
+import { useChat } from "../../app/ChatProvider";
+import { useToast } from "../../app/ToastProvider";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
-import { longDate } from "../../utils/dates";
+import { eventDateLabel } from "../../utils/dates";
 import { findOverlaps } from "../../utils/overlaps";
 import { primary, secondary, muted, pageTitle, surface } from "../ui/styles";
 import { readableTextColor } from "../../utils/eventColors";
@@ -14,6 +20,7 @@ function Detail() {
     toggleAttendance,
     declineInvitation,
     openEdit,
+    openDuplicate,
     deleteEvent,
     friends,
     inviteFriends,
@@ -21,17 +28,14 @@ function Detail() {
     events,
   } = useApp();
   const navigate = useNavigate();
+  const toast = useToast();
+  const { reload: reloadChats } = useChat();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const dialogRef = useDialogFocus(!!event, () => {
+    if (!busy) closeEvent();
+  });
   if (!event) return null;
-  const emoji =
-    event.category === "Música"
-      ? "🎵"
-      : event.category === "Deporte"
-        ? "🎾"
-        : event.category === "Comida"
-          ? "🍕"
-          : "✨";
   const available = friends.filter(
     (f) => !event.participants.some((p) => p.userId === f.id),
   );
@@ -59,10 +63,12 @@ function Detail() {
   }
   return (
     <section
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-details-title"
-      className={`${surface} relative max-h-[90vh] w-full max-w-xl overflow-y-auto`}
+      className={`${surface} relative max-h-[92dvh] w-full max-w-xl overflow-y-auto`}
     >
       <button
         type="button"
@@ -70,23 +76,29 @@ function Detail() {
         className="absolute right-4 top-4 z-10 grid size-9 cursor-pointer place-items-center rounded-full bg-white text-slate-900 shadow"
         onClick={closeEvent}
       >
-        ✕
+        <Icon name="close" />
       </button>
-      <div
-        className="grid h-48 place-items-center overflow-hidden text-7xl"
-        style={{ backgroundColor: color, color: readableTextColor(color) }}
-      >
-        {event.imageUrl ? (
-          <img
-            src={event.imageUrl}
-            alt="Foto del evento"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          emoji
-        )}
-      </div>
-      <div className="space-y-4 p-6">
+      {(event.imageUrl || event.illustrationIndex !== -1) && (
+        <div
+          className="relative h-48 w-full overflow-hidden"
+          style={{ backgroundColor: color, color: readableTextColor(color) }}
+        >
+          {event.imageUrl ? (
+            <img
+              src={event.imageUrl}
+              alt="Foto del evento"
+              className="absolute inset-0 block h-full w-full object-cover"
+            />
+          ) : (
+            <CategoryIllustration
+              category={event.category}
+              title={event.title}
+              index={event.illustrationIndex}
+            />
+          )}
+        </div>
+      )}
+      <div className="space-y-4 break-words p-4 sm:p-6">
         <span
           className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-xs font-semibold"
           style={{ backgroundColor: color, color: readableTextColor(color) }}
@@ -96,10 +108,14 @@ function Detail() {
         <h2 id="event-details-title" className={pageTitle}>
           {event.title}
         </h2>
-        <p className={muted}>
-          📅 {longDate(event.date)} · {event.time}–{event.endTime}
+        <p className={`${muted} flex items-center gap-2`}>
+          <Icon name="calendar" className="shrink-0" width="16" height="16" />
+          <span>{eventDateLabel(event, true)}</span>
         </p>
-        <p className={muted}>📍 {event.location || "Por confirmar"}</p>
+        <p className={`${muted} flex items-center gap-2`}>
+          <Icon name="pin" width="16" height="16" />{" "}
+          {event.location || "Por confirmar"}
+        </p>
         <p className="whitespace-pre-line">{event.description}</p>
         <p className={muted}>
           Organizado por{" "}
@@ -126,7 +142,7 @@ function Detail() {
               {event.participants.map((p) => (
                 <li
                   key={p.userId}
-                  className="flex items-center gap-2 rounded-xl border border-slate-100 p-2 dark:border-slate-700"
+                  className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-100 p-2 dark:border-slate-700"
                 >
                   <Link
                     to={`/profile/${encodeURIComponent(p.userId)}`}
@@ -186,7 +202,7 @@ function Detail() {
                 {available.map((friend) => (
                   <li
                     key={friend.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900"
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <Avatar
@@ -234,6 +250,25 @@ function Detail() {
           </p>
         )}
         <div className="flex flex-wrap gap-2 pt-3">
+          {event.visibility !== "PERSONAL" &&
+            (event.owned || event.attending) && (
+              <button
+                type="button"
+                disabled={busy}
+                className={`${primary} inline-flex items-center gap-2`}
+                onClick={() =>
+                  void perform(async () => {
+                    const chat = await conversationsApi.openEvent(event.id);
+                    await reloadChats();
+                    closeEvent();
+                    navigate(`/messages/${encodeURIComponent(chat.id)}`);
+                  })
+                }
+              >
+                <Icon name="mail" width="18" height="18" /> Abrir chat del
+                evento
+              </button>
+            )}
           {!event.owned && (
             <button
               type="button"
@@ -281,17 +316,38 @@ function Detail() {
               Eliminar
             </button>
           )}
-          <button
-            type="button"
-            className={secondary}
-            onClick={() => {
-              void navigator.clipboard?.writeText(
-                `${event.title} — ${event.date} ${event.time}`,
-              );
-            }}
-          >
-            Copiar plan
-          </button>
+          {(event.owned || event.visibility === "PUBLIC") && (
+            <button
+              type="button"
+              className={secondary}
+              onClick={() => openDuplicate(event)}
+            >
+              Duplicar plan
+            </button>
+          )}
+          {event.visibility === "PUBLIC" && (
+            <button
+              type="button"
+              className={secondary}
+              onClick={() =>
+                void perform(async () => {
+                  if (!navigator.clipboard)
+                    throw new Error("Portapapeles no disponible");
+                  await navigator.clipboard.writeText(
+                    `${event.title} — ${eventDateLabel(event, true)} — ${event.location}`,
+                  );
+                  toast("Plan copiado al portapapeles");
+                })
+              }
+            >
+              Compartir plan
+            </button>
+          )}
+          {!event.owned && (
+            <p className="w-full text-xs text-slate-500">
+              Solo el organizador puede invitar a otras personas.
+            </p>
+          )}
         </div>
       </div>
     </section>
