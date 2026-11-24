@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { NotificationType } from './notification-type';
+import { NOTIFICATION_KINDS, NotificationType } from './notification-type';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsGateway } from './notifications.gateway';
@@ -35,25 +35,7 @@ export class NotificationsService {
           : filter === 'read'
             ? { readAt: { not: null } }
             : {}),
-        ...(kind === 'friends'
-          ? {
-              type: {
-                in: [
-                  NotificationType.FRIEND_REQUEST,
-                  NotificationType.FRIEND_ACCEPTED,
-                ],
-              },
-            }
-          : kind === 'events'
-            ? {
-                type: {
-                  notIn: [
-                    NotificationType.FRIEND_REQUEST,
-                    NotificationType.FRIEND_ACCEPTED,
-                  ],
-                },
-              }
-            : {}),
+        ...(kind !== 'all' ? { type: { in: NOTIFICATION_KINDS[kind] } } : {}),
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: (page - 1) * 50,

@@ -27,7 +27,7 @@ export class NotificationsController {
       page < 1 ||
       page > 100000 ||
       !['all', 'read', 'unread'].includes(filter) ||
-      !['all', 'friends', 'events'].includes(kind)
+      !['all', 'friends', 'events', 'groups'].includes(kind)
     )
       throw new BadRequestException('Filtros inválidos');
     return this.notifications.findAll(userId, page, filter, kind);

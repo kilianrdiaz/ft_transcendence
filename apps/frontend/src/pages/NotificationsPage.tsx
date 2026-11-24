@@ -77,6 +77,7 @@ export function NotificationsPage() {
               <option value="all">Todos</option>
               <option value="friends">Amistades</option>
               <option value="events">Eventos</option>
+              <option value="groups">Grupos</option>
             </select>
           </label>
           <button

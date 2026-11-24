@@ -8,6 +8,10 @@ const labels: Record<string, string> = {
   EVENT_DELETED: "Evento eliminado",
   EVENT_REMOVED: "Has sido retirado de un evento",
   EVENT_JOINED: "Nuevo asistente",
+  GROUP_ADDED: "Te han añadido a un grupo",
+  GROUP_REMOVED: "Te han quitado de un grupo",
+  GROUP_DELETED: "Grupo eliminado",
+  GROUP_EVENT_CREATED: "Nuevo evento en tu grupo",
 };
 export function NotificationItem({
   item,
@@ -28,12 +32,17 @@ export function NotificationItem({
         ? String(from.displayName)
         : "";
   const title =
-    typeof item.data?.eventTitle === "string" ? item.data.eventTitle : "";
-  const icon: IconName = item.type.startsWith("FRIEND")
-    ? "users"
-    : item.type === "EVENT_UPDATED"
-      ? "clock"
-      : "calendar";
+    typeof item.data?.eventTitle === "string"
+      ? item.data.eventTitle
+      : typeof item.data?.groupName === "string"
+        ? item.data.groupName
+        : "";
+  const icon: IconName =
+    item.type.startsWith("FRIEND") || item.type.startsWith("GROUP_") && item.type !== "GROUP_EVENT_CREATED"
+      ? "users"
+      : item.type === "EVENT_UPDATED"
+        ? "clock"
+        : "calendar";
   return (
     <li
       className={`flex min-w-0 items-start gap-2 border-b border-slate-100 p-3 last:border-0 dark:border-slate-800 ${item.readAt ? "bg-white dark:bg-slate-900" : "bg-violet-50 dark:bg-violet-950/50"}`}

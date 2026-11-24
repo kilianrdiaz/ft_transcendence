@@ -5,13 +5,16 @@ import { CreateGroupDto } from './dto/create-group.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { ConversationsService } from '../conversations/conversations.service';
 import type { Prisma } from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/notification-type';
 
 @Injectable()
 export class GroupsService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly conversations: ConversationsService,
-    ) {}
+        private readonly notifications: NotificationsService,
+    ) { }
 
     // ---------- permisos (se reutilizan en los pasos siguientes) ----------
 
@@ -85,11 +88,21 @@ export class GroupsService {
 
     async remove(userId: string, id: string) {
         await this.assertAdmin(id, userId);
+        const data = await this.groupData(id, userId);
+        const members = await this.prisma.groupMember.findMany({
+            where: { groupId: id, userId: { not: userId } },
+            select: { userId: true },
+        });
         const events = await this.prisma.event.findMany({ where: { groupId: id }, select: { id: true } });
         for (const e of events) {
             await this.conversations.deleteEventChat(e.id);
         }
         await this.prisma.group.delete({ where: { id } });
+        await this.notifications.notify(
+            members.map((m) => m.userId),
+            NotificationType.GROUP_DELETED,
+            { groupName: data.groupName, from: data.from },
+        );
         return { deleted: true };
     }
 
@@ -129,15 +142,22 @@ export class GroupsService {
         if (added.length && upcoming.length) {
             await this.prisma.eventParticipant.createMany({
                 data: upcoming.flatMap((e) =>
-                added.map((m) => ({ eventId: e.id, userId: m.userId, status: 'ACCEPTED' as const })),
+                    added.map((m) => ({ eventId: e.id, userId: m.userId, status: 'ACCEPTED' as const })),
                 ),
                 skipDuplicates: true,
             });
             for (const e of upcoming) {
                 for (const m of added) {
-                await this.conversations.addToEventChat(e.id, m.userId);
+                    await this.conversations.addToEventChat(e.id, m.userId);
                 }
             }
+        }
+        if (added.length) {
+            await this.notifications.notify(
+                added.map((m) => m.userId),
+                NotificationType.GROUP_ADDED,
+                await this.groupData(groupId, actorId),
+            );
         }
         return this.findOne(actorId, groupId);
     }
@@ -148,7 +168,9 @@ export class GroupsService {
             throw new BadRequestException('Use DELETE /groups/:id/members/me to leave the group');
         }
         await this.findMember(groupId, targetId);
+        const data = await this.groupData(groupId, actorId);
         await this.removeMembership(groupId, targetId);
+        await this.notifications.notify([targetId], NotificationType.GROUP_REMOVED, data);
         return this.findOne(actorId, groupId);
     }
 
@@ -174,6 +196,14 @@ export class GroupsService {
 
     // ---------- reglas internas ----------
 
+    private async groupData(groupId: string, actorId: string) {
+        const group = await this.prisma.group.findUniqueOrThrow({
+            where: { id: groupId },
+            select: { name: true },
+        });
+        return { groupId, groupName: group.name, from: await this.notifications.actor(actorId) };
+    }
+
     // Como getMembership, pero para el usuario sobre el que se actúa
     private async findMember(groupId: string, userId: string) {
         const member = await this.prisma.groupMember.findUnique({
@@ -186,8 +216,8 @@ export class GroupsService {
     // Salir o ser expulsado: todo en una transacción
     private async removeMembership(groupId: string, userId: string) {
         const joined = await this.prisma.eventParticipant.findMany({
-        where: { userId, event: { groupId } },
-        select: { eventId: true },
+            where: { userId, event: { groupId } },
+            select: { eventId: true },
         });
 
         await this.prisma.$transaction(async (tx) => {

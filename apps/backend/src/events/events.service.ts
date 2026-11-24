@@ -437,6 +437,24 @@ export class EventsService {
     for (const m of members) {
       await this.conversations.addToEventChat(event.id, m.userId);
     }
+
+    const group = await this.prisma.group.findUniqueOrThrow({
+      where: { id: groupId },
+      select: { name: true },
+    });
+    await this.notifications.notify(
+      members.map((m) => m.userId).filter((id) => id !== userId),
+      NotificationType.GROUP_EVENT_CREATED,
+      {
+        eventId: event.id,
+        eventTitle: event.title,
+        startsAt: event.startsAt.toISOString(),
+        groupId,
+        groupName: group.name,
+        from: await this.notifications.actor(userId),
+      },
+    );
+    
     return this.findOne(userId, event.id);
   }
 }
