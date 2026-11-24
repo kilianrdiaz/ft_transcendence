@@ -18,6 +18,12 @@ const at = (days: number, hour: number) => {
 };
 
 async function main() {
+
+  // Grupos formados solo por usuarios del seed (y grupos vacíos que quedaran de antes)
+  await prisma.group.deleteMany({
+    where: { members: { every: { user: { username: { in: USERNAMES } } } } },
+  });
+
   // Repetible: borra los usuarios del seed (en cascada, sus eventos, amistades, etc.)
   await prisma.user.deleteMany({ where: { username: { in: USERNAMES } } });
 
@@ -146,8 +152,48 @@ async function main() {
     await prisma.event.create({ data: { ...base, ...data } });
   }
 
+  // Grupo de ejemplo: ana admin; ben y carla miembros; un entreno con todos apuntados
+  const team = await prisma.group.create({
+    data: {
+      name: 'Equipo de fútbol',
+      description: 'Entrenos y partidos del equipo',
+      members: {
+        create: [
+          { userId: ana.id, role: 'ADMIN' },
+          { userId: ben.id, role: 'MEMBER' },
+          { userId: carla.id, role: 'MEMBER' },
+        ],
+      },
+    },
+  });
+  const teamMembers = [ana.id, ben.id, carla.id];
+  const training = await prisma.event.create({
+    data: {
+      ...base,
+      ownerId: ana.id,
+      groupId: team.id,
+      visibility: 'GROUP',
+      title: 'Entreno semanal',
+      category: 'Deporte',
+      color: '#059669',
+      location: 'Campo municipal',
+      startsAt: at(3, 18),
+      endsAt: at(3, 20),
+      participants: {
+        create: teamMembers.map((userId) => ({ userId, status: 'ACCEPTED' as const })),
+      },
+    },
+  });
+  await prisma.conversation.create({
+    data: {
+      type: 'EVENT',
+      eventId: training.id,
+      participants: { create: teamMembers.map((userId) => ({ userId })) },
+    },
+  });
+
   console.log(
-    `\nSeed OK: ${USERNAMES.length} usuarios y ${events.length} eventos.\n`,
+    `\nSeed OK: ${USERNAMES.length} usuarios, ${events.length + 1} eventos y 1 grupo.\n`,
   );
   console.log('Login en https://localhost:8080 (correo y contraseña):');
   for (const username of USERNAMES) {
@@ -155,6 +201,9 @@ async function main() {
   }
   console.log(
     '\nAmigos: ana-ben y ana-carla. Solicitud pendiente: ben -> carla. dani: sin amigos.\n',
+  );
+  console.log(
+    'Grupo "Equipo de fútbol": ana (admin), ben y carla (miembros), con un entreno.\n',
   );
 }
 
