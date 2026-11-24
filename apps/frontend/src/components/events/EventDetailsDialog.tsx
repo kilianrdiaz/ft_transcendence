@@ -121,18 +121,21 @@ function Detail() {
         <p className="whitespace-pre-line">{event.description}</p>
         <p className={muted}>
           Organizado por{" "}
-          <button
-            type="button"
-            onClick={() => {
-              if (event.group) {
-                closeEvent();
-                navigate("/groups");
-              } else goToProfile(event.ownerId);
-            }}
-            className="font-semibold text-violet-600 underline dark:text-violet-300"
-          >
-            {event.group?.name ?? event.ownerName}
-          </button>{" "}
+          {event.owned && !event.group ? (
+            <strong>ti</strong>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (event.group) {
+                  closeEvent();
+                  navigate("/groups");
+                } else goToProfile(event.ownerId);
+              }}
+              className="font-semibold text-violet-600 underline dark:text-violet-300"
+            >
+              {event.group?.name ?? event.ownerName}
+            </button>)}{" "}
           ·{" "}
           {event.visibility === "PUBLIC"
             ? "Público"

@@ -9,6 +9,7 @@ import { SearchUsersDto } from './dto/search-users.dto';
 export class FriendsController {
     constructor(private readonly friendsService: FriendsService) {}
 
+    // POST /friends/requests
     @Post('requests')
     sendRequest(@CurrentUser() userId: string, @Body() body: SendFriendRequestDto,) {
         return this.friendsService.sendRequest(userId, body.userId);

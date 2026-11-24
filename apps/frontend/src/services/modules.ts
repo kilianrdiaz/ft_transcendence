@@ -15,6 +15,12 @@ export type GroupMember = {
   joinedAt: string;
 };
 
+export type GroupInput = {
+  name: string;
+  description: string;
+  imageUrl: string | null;
+};
+
 // GET /groups: cada grupo de la lista
 export type GroupSummary = {
   id: string;
@@ -40,10 +46,10 @@ export const modulesApi = {
   // ---------- grupos ----------
   groups: () => http<GroupSummary[]>("/groups"),
   group: (id: string) => http<Group>(group(id)),
-  saveGroup: (name: string, description: string, id?: string) =>
+  saveGroup: (data: GroupInput, id?: string) =>
     http<Group>(id ? group(id) : "/groups", {
       method: id ? "PATCH" : "POST",
-      body: JSON.stringify({ name, description: description || null }),
+      body: JSON.stringify({ ...data, description: data.description || null }),
     }),
   deleteGroup: (id: string) =>
     http<{ deleted: true }>(group(id), { method: "DELETE" }),
