@@ -32,6 +32,7 @@ export type ApiEvent = {
   attending: boolean;
   participantStatus: ParticipantStatus | null;
   participants: EventParticipant[];
+  group : {id: string; name: string} | null;
 };
 export type CreateEventRequest = {
   title: string;

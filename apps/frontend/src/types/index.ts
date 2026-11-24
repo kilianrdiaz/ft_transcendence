@@ -1,5 +1,5 @@
 export type Theme = "light" | "dark";
-export type Visibility = "PUBLIC" | "PRIVATE" | "SHARED" | "PERSONAL";
+export type Visibility = "PUBLIC" | "PRIVATE" | "SHARED" | "PERSONAL" | "GROUP";
 export type ParticipantStatus = "INVITED" | "ACCEPTED" | "DECLINED";
 export type EventParticipant = {
   eventId: string;
