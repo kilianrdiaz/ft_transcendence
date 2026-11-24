@@ -79,6 +79,7 @@ export function fromApiEvent(dto: ApiEvent): EventItem {
     attending: dto.attending,
     participantStatus: dto.participantStatus,
     participants: dto.participants ?? [],
+    group: dto.group ?? null,
   };
 }
 export function toEventRequest(form: EventFormValues): CreateEventRequest {

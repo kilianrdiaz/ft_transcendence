@@ -10,25 +10,30 @@ import {
   type GroupMember,
   type GroupSummary,
 } from "../services/modules";
-import type { ApiEvent } from "../services/events";
 import { Badge, Button, Card, Field, Input, Spinner } from "../components/ui/Controls";
 import { PageHeading } from "../components/ui/PageHeading";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Operación fallida");
 
 export function GroupsPage() {
-  const { friends, reloadEvents, openEvent } = useApp();
+  const { friends, events, reloadEvents, openEvent, openCreateForGroup } = useApp();
   const { user } = useAuth();
   const toast = useToast();
   const ask = useConfirm();
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [selected, setSelected] = useState<Group | null>(null);
-  const [events, setEvents] = useState<ApiEvent[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
 
   const isAdmin = selected?.myRole === "ADMIN";
+
+  // Eventos del grupo seleccionado, a partir de los eventos que ya carga la app
+  const groupEvents = selected
+    ? events
+        .filter((e) => e.group?.id === selected.id)
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+    : [];
 
   // Ejecuta una acción con indicador de carga y toasts de éxito o error
   async function run(work: () => Promise<void>, success?: string) {
@@ -64,15 +69,13 @@ export function GroupsPage() {
 
   function clear() {
     setSelected(null);
-    setEvents([]);
     setName("");
     setDescription("");
   }
 
   async function refresh(id: string) {
-    const [g, ev] = await Promise.all([modulesApi.group(id), modulesApi.groupEvents(id)]);
+    const g = await modulesApi.group(id);
     setSelected(g);
-    setEvents(ev);
     setName(g.name);
     setDescription(g.description ?? "");
     await loadGroups();
@@ -123,6 +126,7 @@ export function GroupsPage() {
               void run(async () => {
                 await modulesApi.removeMember(id, m.user.id);
                 await refresh(id);
+                await reloadEvents();
               }, `${m.user.displayName} ya no está en el grupo`);
           }}
         >
@@ -269,24 +273,24 @@ export function GroupsPage() {
                 ))}
 
             <h3 className="font-semibold">Eventos</h3>
-            {events.length === 0 && (
-              <p className="text-sm text-slate-500 dark:text-slate-400">Este grupo aún no tiene eventos.</p>
+            {groupEvents.length === 0 && (
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Este grupo aún no tiene eventos.
+              </p>
             )}
-            {events.map((e) => (
-              <Button
-                key={e.id}
-                variant="secondary"
-                onClick={() =>
-                  void run(async () => {
-                    await reloadEvents();
-                    openEvent(e.id);
-                  })
-                }
-              >
-                {e.title} · {new Date(e.startsAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+            {groupEvents.map((e) => (
+              <Button key={e.id} variant="secondary" onClick={() => openEvent(e.id)}>
+                {e.title} · {e.date} {e.time}
               </Button>
             ))}
-            {/* Paso 3: botón "Nuevo evento del grupo" (solo admins) con el formulario completo */}
+            {isAdmin && (
+              <Button
+                disabled={busy}
+                onClick={() => openCreateForGroup({ id: selected.id, name: selected.name })}
+              >
+                Nuevo evento del grupo
+              </Button>
+            )}
           </>
         )}
       </Card>
