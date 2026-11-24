@@ -21,8 +21,10 @@ import {
   type SearchUser,
 } from "../services/friends";
 import { conversationsApi } from "../services/conversations";
+import { useConfirm } from "../app/ConfirmProvider";
 
 export function FriendsPage() {
+  const ask = useConfirm();
   const toast = useToast();
   const { version } = useRealtime();
   const { user } = useAuth();
@@ -327,11 +329,13 @@ export function FriendsPage() {
                   type="button"
                   disabled={busy !== null}
                   className="rounded-xl border border-rose-300 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(
-                        `¿Eliminar a ${friend.displayName} de tus amigos?`,
-                      )
+                      await ask({
+                        title: `¿Eliminar a ${friend.displayName} de tus amigos?`,
+                        confirmLabel: "Eliminar",
+                        danger: true,
+                      })
                     )
                       void update(`remove-${friend.id}`, () =>
                         friendsApi.remove(friend.id),

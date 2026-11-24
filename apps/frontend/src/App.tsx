@@ -23,6 +23,7 @@ import { MessagesPage } from "./pages/MessagesPage";
 import { PublicProfilePage } from "./pages/PublicProfilePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { TermsPage } from "./pages/TermsPage";
+import { ConfirmProvider } from "./app/ConfirmProvider";
 function PrivateLayout() {
   const { user, loading } = useAuth();
   if (loading)
@@ -49,39 +50,41 @@ export default function App() {
     <LocaleProvider>
       <BrowserRouter>
         <ToastProvider>
-          <AuthProvider>
-            <SessionProviders>
-              <Routes>
-                <Route path="/" element={<WelcomePage />} />
-                <Route path="/login" element={<AuthPage mode="login" />} />
-                <Route
-                  path="/register"
-                  element={<AuthPage mode="register" />}
-                />
-                <Route path="/status" element={<StatusPage />} />
-                <Route path="/privacy" element={<PrivacyPage />} />
-                <Route path="/terms" element={<TermsPage />} />
-                <Route element={<PrivateLayout />}>
-                  <Route path="/home" element={<HomePage />} />
-                  <Route path="/calendar" element={<CalendarPage />} />
-                  <Route path="/explore" element={<ExplorePage />} />
-                  <Route path="/my-events" element={<MyEventsPage />} />
-                  <Route path="/groups" element={<GroupsPage />} />
-                  <Route path="/availability" element={<AvailabilityPage />} />
-                  <Route path="/friends" element={<FriendsPage />} />
+          <ConfirmProvider>
+            <AuthProvider>
+              <SessionProviders>
+                <Routes>
+                  <Route path="/" element={<WelcomePage />} />
+                  <Route path="/login" element={<AuthPage mode="login" />} />
                   <Route
-                    path="/notifications"
-                    element={<NotificationsPage />}
+                    path="/register"
+                    element={<AuthPage mode="register" />}
                   />
-                  <Route path="/messages" element={<MessagesPage />} />
-                  <Route path="/messages/:chatId" element={<MessagesPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/profile/:id" element={<PublicProfilePage />} />
-                </Route>
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </SessionProviders>
-          </AuthProvider>
+                  <Route path="/status" element={<StatusPage />} />
+                  <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/terms" element={<TermsPage />} />
+                  <Route element={<PrivateLayout />}>
+                    <Route path="/home" element={<HomePage />} />
+                    <Route path="/calendar" element={<CalendarPage />} />
+                    <Route path="/explore" element={<ExplorePage />} />
+                    <Route path="/my-events" element={<MyEventsPage />} />
+                    <Route path="/groups" element={<GroupsPage />} />
+                    <Route path="/availability" element={<AvailabilityPage />} />
+                    <Route path="/friends" element={<FriendsPage />} />
+                    <Route
+                      path="/notifications"
+                      element={<NotificationsPage />}
+                    />
+                    <Route path="/messages" element={<MessagesPage />} />
+                    <Route path="/messages/:chatId" element={<MessagesPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/profile/:id" element={<PublicProfilePage />} />
+                  </Route>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </SessionProviders>
+            </AuthProvider>
+          </ConfirmProvider>
         </ToastProvider>
       </BrowserRouter>
     </LocaleProvider>

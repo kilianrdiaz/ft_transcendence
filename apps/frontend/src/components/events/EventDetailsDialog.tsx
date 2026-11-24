@@ -12,8 +12,10 @@ import { findOverlaps } from "../../utils/overlaps";
 import { primary, secondary, muted, pageTitle, surface } from "../ui/styles";
 import { readableTextColor } from "../../utils/eventColors";
 import { Avatar } from "../ui/Avatar";
+import { useConfirm } from "../../app/ConfirmProvider";
 
 function Detail() {
+  const ask = useConfirm();
   const {
     selectedEvent: event,
     closeEvent,
@@ -174,11 +176,13 @@ function Detail() {
                       type="button"
                       disabled={busy}
                       className="rounded-lg border border-rose-300 px-2 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300"
-                      onClick={() => {
+                      onClick={async() => {
                         if (
-                          window.confirm(
-                            `¿Quitar a ${p.user.displayName} del evento?`,
-                          )
+                          await ask({
+                            title: `¿Quitar a ${p.user.displayName} del evento?`,
+                            confirmLabel: "Quitar",
+                            danger: true,
+                          })
                         )
                           void perform(() =>
                             removeParticipant(event.id, p.userId),
@@ -308,8 +312,15 @@ function Detail() {
               type="button"
               disabled={busy}
               className="cursor-pointer rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:text-rose-300"
-              onClick={() => {
-                if (window.confirm("¿Quieres eliminar este evento?"))
+              onClick={async() => {
+                if (
+                  await ask({
+                    title: "¿Eliminar este evento?",
+                    message: "Se avisará a quienes asisten.",
+                    confirmLabel: "Eliminar",
+                    danger: true,
+                  })
+                )
                   void perform(() => deleteEvent(event.id));
               }}
             >
