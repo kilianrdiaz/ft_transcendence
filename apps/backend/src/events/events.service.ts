@@ -13,14 +13,23 @@ import type { Prisma } from '../generated/prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/notification-type';
 import { ConversationsService } from '../conversations/conversations.service';
+import { CreateGroupEventDto } from './dto/create-group-event.dto';
 
-const eventInclude = {
-  owner: { select: publicUserSelect },
-  participants: { include: { user: { select: publicUserSelect } } },
-} satisfies Prisma.EventInclude;
+const eventInclude = (userId: string) =>
+  ({
+    owner: { select: publicUserSelect },
+    participants: { include: { user: { select: publicUserSelect } } },
+    group: {
+      select: {
+        id: true,
+        name: true,
+        members: { where: { userId }, select: { role: true } },
+      },
+    },
+  }) satisfies Prisma.EventInclude;
 
 type EventWithRelations = Prisma.EventGetPayload<{
-  include: typeof eventInclude;
+  include: ReturnType<typeof eventInclude>;
 }>;
 
 @Injectable()
@@ -30,7 +39,7 @@ export class EventsService {
     private readonly participants: EventParticipantsService,
     private readonly notifications: NotificationsService,
     private readonly conversations: ConversationsService,
-  ) {}
+  ) { }
 
   // ---------- helpers ----------
 
@@ -54,10 +63,11 @@ export class EventsService {
 
     return {
       OR: [
-        { ownerId: userId },
+        { ownerId: userId, visibility: { not: 'GROUP' } },
         { visibility: 'PUBLIC' },
         { visibility: 'SHARED', ownerId: { in: friendIds } },
         { visibility: 'PRIVATE', participants: { some: { userId } } },
+        { visibility: 'GROUP', group: { members: { some: { userId } } } },
       ],
     };
   }
@@ -65,19 +75,28 @@ export class EventsService {
   // Añade owned / attending / participantStatus
   private format(event: EventWithRelations, userId: string) {
     const mine = event.participants.find((p) => p.userId === userId);
+    const { group, ...rest } = event;
+    const canManage = group ? group.members[0]?.role === 'ADMIN' : event.ownerId === userId;
     return {
-      ...event,
-      owned: event.ownerId === userId,
+      ...rest,
+      group: group ? { id: group.id, name: group.name } : null,
+      owned: canManage,
       attending: mine?.status === 'ACCEPTED',
       participantStatus: mine?.status ?? null,
     };
   }
 
   // Devuelve el evento solo si lo puede ver el usuario
-  private async getOwned(userId: string, id: string) {
+  private async getManageable(userId: string, id: string) {
     const event = await this.prisma.event.findUnique({ where: { id } });
     if (!event) throw new NotFoundException('Event not found');
-    if (event.ownerId !== userId) {
+    if (event.groupId) {
+      const member = await this.prisma.groupMember.findUnique({
+        where: { groupId_userId: { groupId: event.groupId, userId } },
+      });
+      if (!member) throw new NotFoundException('Event not found');
+      if (member.role !== 'ADMIN') throw new ForbiddenException('Only group admins can do this');
+    } else if (event.ownerId !== userId) {
       throw new ForbiddenException('Only the owner can do this');
     }
     return event;
@@ -86,7 +105,7 @@ export class EventsService {
   async findByOwner(viewerId: string, ownerId: string) {
     const events = await this.prisma.event.findMany({
       where: { AND: [{ ownerId }, await this.visibleWhere(viewerId)] },
-      include: eventInclude,
+      include: eventInclude(viewerId),
       orderBy: { startsAt: 'asc' },
     });
     return events.map((e) => this.format(e, viewerId));
@@ -122,6 +141,9 @@ export class EventsService {
   // ---------- CRUD ----------
 
   async create(userId: string, dto: CreateEventDto) {
+    if (dto.visibility === 'GROUP') {
+      throw new BadRequestException('Group events are created from their group');
+    }
     this.assertValidRange(new Date(dto.startsAt), new Date(dto.endsAt));
     const { inviteeIds = [], ...data } = dto;
     if (data.visibility === 'PERSONAL' && inviteeIds.length)
@@ -145,7 +167,7 @@ export class EventsService {
   async findAll(userId: string) {
     const events = await this.prisma.event.findMany({
       where: await this.visibleWhere(userId),
-      include: eventInclude,
+      include: eventInclude(userId),
       orderBy: { startsAt: 'asc' },
     });
     return events.map((e) => this.format(e, userId));
@@ -154,14 +176,21 @@ export class EventsService {
   async findOne(userId: string, id: string) {
     const event = await this.prisma.event.findFirst({
       where: { id, ...(await this.visibleWhere(userId)) },
-      include: eventInclude,
+      include: eventInclude(userId),
     });
     if (!event) throw new NotFoundException('Event not found');
     return this.format(event, userId);
   }
 
   async update(userId: string, id: string, dto: UpdateEventDto) {
-    const current = await this.getOwned(userId, id);
+    const current = await this.getManageable(userId, id);
+
+    if (dto.visibility && (dto.visibility === 'GROUP') !== Boolean(current.groupId)) {
+      throw new BadRequestException('The visibility of group events cannot be changed');
+    }
+    if (current.groupId && dto.inviteeIds?.length) {
+      throw new BadRequestException('Group events have no invitations: all members take part');
+    }
 
     const startsAt = dto.startsAt ? new Date(dto.startsAt) : current.startsAt;
     const endsAt = dto.endsAt ? new Date(dto.endsAt) : current.endsAt;
@@ -204,7 +233,7 @@ export class EventsService {
   }
 
   async remove(userId: string, id: string) {
-    const event = await this.getOwned(userId, id);
+    const event = await this.getManageable(userId, id);
     const attendees = await this.attendees(id, [userId]); // antes del borrado en cascada
     await this.conversations.deleteEventChat(id);
     await this.prisma.event.delete({ where: { id } });
@@ -284,7 +313,10 @@ export class EventsService {
   }
 
   async invite(userId: string, id: string, userIds: string[]) {
-    const event = await this.getOwned(userId, id);
+    const event = await this.getManageable(userId, id);
+    if (event.groupId) {
+      throw new BadRequestException('Not available for group events');
+    }
     if (event.visibility === 'PERSONAL')
       throw new BadRequestException(
         'Los planes personales no admiten invitados',
@@ -298,7 +330,10 @@ export class EventsService {
   }
 
   async removeParticipant(userId: string, id: string, targetUserId: string) {
-    const event = await this.getOwned(userId, id);
+    const event = await this.getManageable(userId, id);
+    if (event.groupId) {
+      throw new BadRequestException('Not available for group events');
+    }
     if (targetUserId === userId) {
       throw new BadRequestException('The owner cannot be removed');
     }
@@ -354,5 +389,72 @@ export class EventsService {
       );
     }
     return updated;
+  }
+
+  // ---------- eventos de grupo ----------
+
+  private async assertGroupMember(groupId: string, userId: string) {
+    const member = await this.prisma.groupMember.findUnique({
+      where: { groupId_userId: { groupId, userId } },
+    });
+    if (!member) throw new NotFoundException('Group not found');
+    return member;
+  }
+
+  async findGroupEvents(userId: string, groupId: string) {
+    await this.assertGroupMember(groupId, userId);
+    const events = await this.prisma.event.findMany({
+      where: { groupId },
+      include: eventInclude(userId),
+      orderBy: { startsAt: 'asc' },
+    });
+    return events.map((e) => this.format(e, userId));
+  }
+
+  async createGroupEvent(userId: string, groupId: string, dto: CreateGroupEventDto) {
+    const member = await this.assertGroupMember(groupId, userId);
+    if (member.role !== 'ADMIN') {
+      throw new ForbiddenException('Only group admins can create group events');
+    }
+    this.assertValidRange(new Date(dto.startsAt), new Date(dto.endsAt));
+
+    const members = await this.prisma.groupMember.findMany({
+      where: { groupId },
+      select: { userId: true },
+    });
+    const event = await this.prisma.event.create({
+      data: {
+        ...dto,
+        visibility: 'GROUP',
+        groupId,
+        ownerId: userId,
+        participants: {
+          create: members.map((m) => ({ userId: m.userId, status: 'ACCEPTED' as const })),
+        },
+      },
+    });
+    
+    for (const m of members) {
+      await this.conversations.addToEventChat(event.id, m.userId);
+    }
+
+    const group = await this.prisma.group.findUniqueOrThrow({
+      where: { id: groupId },
+      select: { name: true },
+    });
+    await this.notifications.notify(
+      members.map((m) => m.userId).filter((id) => id !== userId),
+      NotificationType.GROUP_EVENT_CREATED,
+      {
+        eventId: event.id,
+        eventTitle: event.title,
+        startsAt: event.startsAt.toISOString(),
+        groupId,
+        groupName: group.name,
+        from: await this.notifications.actor(userId),
+      },
+    );
+    
+    return this.findOne(userId, event.id);
   }
 }
