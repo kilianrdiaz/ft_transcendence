@@ -19,6 +19,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
   const [errors, setErrors] = useState<string[]>([]);
   const [ids, setIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [inputKey, setInputKey] = useState(0);
   // Same rule as the backend: only own events that are not group events
   const own = events.filter((e) => e.owned && !e.group);
 
@@ -45,6 +46,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
       const result = await modulesApi.importEvents(file, "json");
       await reloadEvents();
       setFile(null);
+      setInputKey((k) => k + 1);
       setErrors(result.errors ?? []);
       toast(
         `${result.imported} eventos importados`,
@@ -98,7 +100,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
             Archivo JSON exportado desde Planly (máximo 2 MB y 200 eventos).
           </p>
           <Input
-            key={file ? "file" : "empty"}
+            key={inputKey}
             type="file"
             accept=".json,application/json"
             aria-label="Archivo JSON para importar"
@@ -112,7 +114,10 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
               ) {
                 toast("Elige un archivo .json de 2 MB como máximo", true);
                 setFile(null);
-              } else setFile(selected);
+                setInputKey((k) => k + 1);
+              } else {
+                setFile(selected);
+              }
             }}
           />
           <Button
