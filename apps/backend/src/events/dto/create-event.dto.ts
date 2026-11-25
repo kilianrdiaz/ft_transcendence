@@ -12,6 +12,7 @@ import {
   IsInt,
   Min,
   Max,
+  IsNotEmpty,
 } from 'class-validator';
 import { Visibility } from '../../generated/prisma/client';
 
@@ -27,14 +28,19 @@ export const EVENT_CATEGORIES = [
 
 export class CreateEventDto {
   @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/, { message: 'title must not be blank' })
+  @MaxLength(100)
   title: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(3000)
   description: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(180)
   location: string;
 
   @IsDateString()

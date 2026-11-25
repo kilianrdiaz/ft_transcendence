@@ -1,5 +1,10 @@
 import { EVENT_FIELDS } from '../event-fields';
 
+function neutralizeFormula(text: string){
+
+	return /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+}
+
 function escapeCsv(text: string){
 
 	if (text.includes(',') || text.includes('"') || text.includes('\n'))
@@ -21,7 +26,7 @@ function toText(value: unknown){
 
 function toCsvRow(values: unknown[]){
 
-	return values.map((value) => escapeCsv(toText(value))).join(',');
+	return values.map((value) => escapeCsv(neutralizeFormula(toText(value)))).join(',');
 }
 
 export function toCsv(events: Record<string, unknown>[]){
