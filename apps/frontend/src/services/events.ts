@@ -31,6 +31,7 @@ export type ApiEvent = {
   attending: boolean;
   participantStatus: ParticipantStatus | null;
   participants: EventParticipant[];
+  group : {id: string; name: string} | null;
 };
 export type CreateEventRequest = {
   title: string;
@@ -77,6 +78,7 @@ export function fromApiEvent(dto: ApiEvent): EventItem {
     attending: dto.attending,
     participantStatus: dto.participantStatus,
     participants: dto.participants ?? [],
+    group: dto.group ?? null,
   };
 }
 export function toEventRequest(form: EventFormValues): CreateEventRequest {

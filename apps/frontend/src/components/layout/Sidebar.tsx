@@ -22,9 +22,7 @@ const navigation: {
   { to: "/friends", name: "friends", icon: "users" },
   { to: "/messages", name: "messages", icon: "mail" },
   { to: "/profile", name: "profile", icon: "user" },
-  ...(features.groupsApi
-    ? [{ to: "/groups", name: "groups" as const, icon: "users" as const }]
-    : []),
+  { to: "/groups", name: "groups", icon: "users" },
   ...(features.availabilityApi
     ? [
         {

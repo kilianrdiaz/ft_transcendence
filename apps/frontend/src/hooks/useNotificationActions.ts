@@ -22,7 +22,7 @@ export function useNotificationActions(after?: () => void) {
       after?.();
       if (open && item) {
         if (item.type.startsWith("FRIEND")) navigate("/friends");
-        else if (item.type.startsWith("GROUP_") && item.type !== "GROUP_EVENT_CREATED") navigate("/groups");
+        else if (item.type.startsWith("GROUP") && item.type !== "GROUP_EVENT_CREATED") navigate("/groups");
         else {
           navigate("/my-events");
           if (

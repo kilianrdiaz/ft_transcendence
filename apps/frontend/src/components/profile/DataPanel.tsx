@@ -4,7 +4,9 @@ import { modulesApi, download } from "../../services/modules";
 import { features } from "../../config/features";
 import { Button, Field, Input, Notice } from "../ui/Controls";
 import { surface } from "../ui/styles";
+import { useConfirm } from "../../app/ConfirmProvider"; // en pages/: "../app/ConfirmProvider"
 export function DataPanel() {
+  const ask = useConfirm();
   const { logout } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -63,12 +65,15 @@ export function DataPanel() {
           {confirm && (
             <form
               className="space-y-2"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (
-                  window.confirm(
-                    "¿Eliminar definitivamente tu cuenta y sus datos?",
-                  )
+                  await ask({
+                    title: "¿Eliminar tu cuenta?",
+                    message: "Se borrarán definitivamente tu cuenta y todos tus datos.",
+                    confirmLabel: "Eliminar cuenta",
+                    danger: true,
+                  })
                 )
                   void run(async () => {
                     await modulesApi.deleteAccount(password);

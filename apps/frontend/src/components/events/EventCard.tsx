@@ -88,13 +88,17 @@ export function EventCard({
       </button>
       <div className="px-4 pb-4 text-xs">
         <span>Organizado por </span>
-        <Link
-          to={`/profile/${encodeURIComponent(event.ownerId)}`}
-          className="font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{ color: foreground }}
-        >
-          {event.ownerName}
-        </Link>
+        {event.owned && !event.group ? (
+          <strong>ti</strong>
+        ) : (
+          <Link
+            to={event.group ? "/groups" : `/profile/${encodeURIComponent(event.ownerId)}`}
+            className="font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ color: foreground }}
+          >
+            {event.group?.name ?? event.ownerName}
+          </Link>
+        )}
       </div>
     </article>
   );

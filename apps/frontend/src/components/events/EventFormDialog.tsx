@@ -36,7 +36,10 @@ export function EventFormDialog() {
     saveEvent,
     friends,
     events,
+    creatingGroup,
   } = useApp();
+  const groupName = creatingGroup?.name ?? editingEvent?.group?.name ?? null;
+  const isGroup = groupName !== null;
   const [form, setForm] = useState<EventFormValues>(() => defaultEventForm());
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -46,32 +49,32 @@ export function EventFormDialog() {
     setForm(
       source
         ? {
-            title: source.title,
-            description: source.description,
-            location: source.location,
-            date: source.date,
-            endDate: source.endDate,
-            time: source.time,
-            endTime: source.endTime,
-            category: source.category,
-            color: source.color,
-            imageUrl: source.imageUrl,
-            illustrationIndex: source.illustrationIndex ?? null,
-            visibility: duplicateEvent ? "PERSONAL" : source.visibility,
-            inviteeIds: [],
-          }
-        : defaultEventForm(initialDate),
+          title: source.title,
+          description: source.description,
+          location: source.location,
+          date: source.date,
+          endDate: source.endDate,
+          time: source.time,
+          endTime: source.endTime,
+          category: source.category,
+          color: source.color,
+          imageUrl: source.imageUrl,
+          illustrationIndex: source.illustrationIndex ?? null,
+          visibility: duplicateEvent ? "PERSONAL" : source.visibility,
+          inviteeIds: [],
+        }
+        : { ...defaultEventForm(initialDate), ...(creatingGroup ? { visibility: "GROUP" as const } : {}) },
     );
     setError("");
-  }, [creating, editingEvent?.id, duplicateEvent?.id, initialDate]);
+  }, [creating, editingEvent?.id, duplicateEvent?.id, initialDate, creatingGroup?.id]);
   const conflicts = useMemo(
     () =>
       creating
         ? findOverlaps(
-            form,
-            events.filter((e) => e.owned || e.attending),
-            editingEvent?.id,
-          )
+          form,
+          events.filter((e) => e.owned || e.attending),
+          editingEvent?.id,
+        )
         : [],
     [creating, form, events, editingEvent?.id],
   );
@@ -120,7 +123,7 @@ export function EventFormDialog() {
       >
         <div className="mb-6 flex items-center justify-between gap-4">
           <h2 id="event-form-title" className={sectionTitle}>
-            {editingEvent ? "Editar evento" : "Crear evento"}
+            {editingEvent ? "Editar evento" : isGroup ? `Nuevo evento de ${groupName}` : "Crear evento"}
           </h2>
           <button
             type="button"
@@ -175,9 +178,9 @@ export function EventFormDialog() {
                     date,
                     endDate:
                       date &&
-                      (!old.endDate ||
-                        old.endDate === old.date ||
-                        old.endDate < date)
+                        (!old.endDate ||
+                          old.endDate === old.date ||
+                          old.endDate < date)
                         ? date
                         : old.endDate,
                   }))
@@ -241,25 +244,31 @@ export function EventFormDialog() {
                 ))}
               </select>
             </Field>
-            <Field label="Privacidad">
-              <select
-                className={field}
-                value={form.visibility}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    visibility: e.target.value as Visibility,
-                    inviteeIds:
-                      e.target.value === "PERSONAL" ? [] : form.inviteeIds,
-                  })
-                }
-              >
-                <option value="PUBLIC">Público</option>
-                <option value="SHARED">Solo amigos</option>
-                <option value="PRIVATE">Solo invitados</option>
-                <option value="PERSONAL">Solo yo</option>
-              </select>
-            </Field>
+            {isGroup ? (
+              <Field label="Privacidad">
+                <p className="py-2 text-sm">Solo los miembros de {groupName}</p>
+              </Field>
+            ) : (
+              <Field label="Privacidad">
+                <select
+                  className={field}
+                  value={form.visibility}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      visibility: e.target.value as Visibility,
+                      inviteeIds:
+                        e.target.value === "PERSONAL" ? [] : form.inviteeIds,
+                    })
+                  }
+                >
+                  <option value="PUBLIC">Público</option>
+                  <option value="SHARED">Solo amigos</option>
+                  <option value="PRIVATE">Solo invitados</option>
+                  <option value="PERSONAL">Solo yo</option>
+                </select>
+              </Field>
+            )}
           </div>
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold">Color del evento</legend>
@@ -288,7 +297,7 @@ export function EventFormDialog() {
               setForm((old) => ({ ...old, illustrationIndex }))
             }
           />
-          {form.visibility !== "PERSONAL" && (
+          {form.visibility !== "PERSONAL" && !isGroup && (
             <FriendPicker
               friends={friends.filter(
                 (f) =>

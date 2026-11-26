@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button, Notice } from "../ui/Controls";
 import { http } from "../../services/http";
+import { useConfirm } from "../../app/ConfirmProvider"; // en pages/: "../app/ConfirmProvider"
 export function AdvancedChatPanel({
   peerId,
   peerName,
@@ -8,6 +9,7 @@ export function AdvancedChatPanel({
   peerId: string;
   peerName: string;
 }) {
+  const ask = useConfirm();
   const [blocked, setBlocked] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -35,7 +37,16 @@ export function AdvancedChatPanel({
   }, [peerId]);
   async function toggle() {
     if (!loaded || busy) return;
-    if (!blocked && !window.confirm(`¿Bloquear a ${peerName}?`)) return;
+    if (
+      !blocked &&
+      !(await ask({
+        title: `¿Bloquear a ${peerName}?`,
+        message: "No podrá enviarte mensajes.",
+        confirmLabel: "Bloquear",
+        danger: true,
+      }))
+    )
+      return;
     setBusy(true);
     setError("");
     try {

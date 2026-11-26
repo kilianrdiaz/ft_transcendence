@@ -13,9 +13,11 @@ import { primary, secondary, surface } from "../components/ui/styles";
 import { usersApi, type PublicProfile } from "../services/users";
 import { friendsApi, type FriendRequest } from "../services/friends";
 import { fromApiEvent } from "../services/events";
+import { useConfirm } from "../app/ConfirmProvider";
 import type { EventItem } from "../types";
 
 export function PublicProfilePage() {
+  const ask = useConfirm();
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
   const { version } = useRealtime();
@@ -148,12 +150,14 @@ export function PublicProfilePage() {
                     type="button"
                     className={secondary}
                     disabled={busy}
-                    onClick={() => {
+                    onClick={async() => {
                       if (
                         id &&
-                        window.confirm(
-                          `¿Eliminar a ${profile.displayName} de tus amigos?`,
-                        )
+                        (await ask({
+                          title: `¿Eliminar a ${profile.displayName} de tus amigos?`,
+                          confirmLabel: "Eliminar",
+                          danger: true,
+                        }))
                       )
                         void perform(() => friendsApi.remove(id));
                     }}
