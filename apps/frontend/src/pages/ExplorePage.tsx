@@ -1,8 +1,5 @@
-import { features } from "../config/features";
 import { intersectsDateRange } from "../utils/dates";
-import { searchEvents, fromApiEvent } from "../services/events";
-import { Button, Spinner } from "../components/ui/Controls";
-import type { EventItem } from "../types";
+import { Button } from "../components/ui/Controls";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../app/AppProvider";
@@ -13,23 +10,8 @@ import { PageHeading } from "../components/ui/PageHeading";
 import { EmptyState } from "../components/ui/EmptyState";
 import { field, primary, surface } from "../components/ui/styles";
 import { friendsApi, type SearchUser } from "../services/friends";
-import type { Visibility } from "../types";
-
-function toISODate(value: string): string | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-  if (!match) return null;
-  const day = Number(match[1]);
-  const month = Number(match[2]);
-  const year = Number(match[3]);
-  const parsed = new Date(year, month - 1, day);
-  if (
-    parsed.getFullYear() !== year ||
-    parsed.getMonth() !== month - 1 ||
-    parsed.getDate() !== day
-  )
-    return null;
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
+import type { Visibility, EventItem } from "../types";
+import { SpanishDateInput } from "../components/ui/SpanishDateInput";
 
 export function ExplorePage() {
   const {
@@ -41,19 +23,12 @@ export function ExplorePage() {
     category,
     setCategory,
   } = useApp();
-  const [dateText, setDateText] = useState("");
-  const date = dateText ? toISODate(dateText) : null;
-  const invalidDate = dateText !== "" && date === null;
+  const [date, setDate] = useState("");
+  const [end, setEnd] = useState("");
+  const invalidRange = !!(date && end && date > end);
   const [visibility, setVisibility] = useState<Visibility | "ALL">("ALL");
-  const [endText, setEndText] = useState("");
-  const end = endText ? toISODate(endText) : null;
-  const invalidRange = !!(endText && !end) || !!(date && end && date > end);
   const [sort, setSort] = useState("date_asc");
   const [page, setPage] = useState(1);
-  const [remote, setRemote] = useState<EventItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [eventLoading, setEventLoading] = useState(false);
-  const [eventError, setEventError] = useState("");
   const pageSize = 12;
   const [userQuery, setUserQuery] = useState("");
   const [users, setUsers] = useState<SearchUser[]>([]);
@@ -71,7 +46,6 @@ export function ExplorePage() {
       eligible &&
       (category === "Todos" || e.category === category) &&
       (visibility === "ALL" || e.visibility === visibility) &&
-      !invalidDate &&
       !invalidRange &&
       intersectsDateRange(e, date, end) &&
       `${e.title} ${e.location} ${e.description}`
@@ -81,76 +55,25 @@ export function ExplorePage() {
   });
   useEffect(() => {
     setPage(1);
-  }, [search, category, dateText, endText, visibility, sort]);
-  useEffect(() => {
-    if (!features.advancedSearch || invalidDate || invalidRange) return;
-    const controller = new AbortController();
-    setEventLoading(true);
-    setEventError("");
-    setRemote([]);
-    const timer = window.setTimeout(() => {
-      searchEvents(
-        {
-          q: search.trim(),
-          category: category === "Todos" ? undefined : category,
-          from: date ?? undefined,
-          to: end ?? undefined,
-          visibility: visibility === "ALL" ? undefined : visibility,
-          sort,
-          page,
-          pageSize,
-        },
-        controller.signal,
-      )
-        .then((result) => {
-          if (!controller.signal.aborted) {
-            setRemote(
-              result.items
-                .filter((e) => e.visibility !== "PERSONAL")
-                .map(fromApiEvent),
-            );
-            setTotal(result.total);
-          }
-        })
-        .catch((e) => {
-          if (!controller.signal.aborted)
-            setEventError(e instanceof Error ? e.message : "No se pudo buscar");
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setEventLoading(false);
-        });
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [
-    search,
-    category,
-    date,
-    end,
-    visibility,
-    sort,
-    page,
-    invalidDate,
-    invalidRange,
-    events,
-  ]);
-  const local = [...filtered].sort((a, b) =>
-    sort === "title_asc"
-      ? a.title.localeCompare(b.title, "es")
-      : sort === "date_desc"
-        ? (b.date + b.time).localeCompare(a.date + a.time)
-        : (a.date + a.time).localeCompare(b.date + b.time),
-  );
-  const count = features.advancedSearch ? total : local.length;
-  const displayed = features.advancedSearch
-    ? remote
-    : local.slice((page - 1) * pageSize, page * pageSize);
+  }, [search, category, date, end, visibility, sort]);
+
+  const byDate = (a: EventItem, b: EventItem) =>
+    (a.date + a.time).localeCompare(b.date + b.time);
+  const byTitle = (a: EventItem, b: EventItem) =>
+    a.title.localeCompare(b.title, "es", { sensitivity: "base" });
+  const local = [...filtered].sort((a, b) => {
+    if (sort === "title_asc") return byTitle(a, b) || byDate(a, b);
+    if (sort === "title_desc") return byTitle(b, a) || byDate(a, b);
+    if (sort === "date_desc") return byDate(b, a);
+    return byDate(a, b);
+  });
+
+  const count = local.length;
+  const displayed = local.slice((page - 1) * pageSize, page * pageSize);
   const pages = Math.max(1, Math.ceil(count / pageSize));
   useEffect(() => {
-    if (page > pages && !eventLoading) setPage(pages);
-  }, [page, pages, eventLoading]);
+    if (page > pages) setPage(pages);
+  }, [page, pages]);
   async function findUsers(e: FormEvent) {
     e.preventDefault();
     if (userQuery.trim().length < 2) return;
@@ -160,7 +83,7 @@ export function ExplorePage() {
       setUsers(await friendsApi.search(userQuery.trim()));
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron buscar usuarios",
+        err instanceof Error ? err.message : "No se pudieron buscar usuarios"
       );
     } finally {
       setSearching(false);
@@ -169,6 +92,13 @@ export function ExplorePage() {
   useEffect(() => {
     if (userQuery.trim().length < 2) setUsers([]);
   }, [userQuery]);
+  const hasFilters =
+    search !== "" ||
+    category !== "Todos" ||
+    date !== "" ||
+    end !== "" ||
+    sort !== "date_asc" ||
+    visibility !== "ALL";
   return (
     <>
       <PageHeading
@@ -203,40 +133,18 @@ export function ExplorePage() {
             ))}
           </select>
         </label>
-        <label className="min-w-0 text-sm font-semibold">
-          Desde (DD/MM/AAAA)
-          <input
-            className={`${field} mt-1`}
-            type="text"
-            inputMode="numeric"
-            placeholder="DD/MM/AAAA"
-            maxLength={10}
-            value={dateText}
-            onChange={(e) => setDateText(e.target.value)}
-            aria-invalid={invalidDate}
-            aria-describedby={invalidDate ? "explore-date-error" : undefined}
-          />
-          {invalidDate && (
-            <span
-              id="explore-date-error"
-              role="status"
-              className="mt-1 block text-xs text-rose-600 dark:text-rose-400"
-            >
-              Introduce una fecha válida en formato DD/MM/AAAA.
-            </span>
-          )}
-        </label>
-        <label className="min-w-0 text-sm font-semibold">
-          Hasta (DD/MM/AAAA)
-          <input
-            className={`${field} mt-1`}
-            value={endText}
-            maxLength={10}
-            placeholder="DD/MM/AAAA"
-            onChange={(e) => setEndText(e.target.value)}
-            aria-invalid={invalidRange}
-          />
-        </label>
+        <div className="min-w-0 text-sm font-semibold">
+          <label htmlFor="explore-from">Desde</label>
+          <div className="mt-1">
+            <SpanishDateInput id="explore-from" value={date} onChange={setDate} />
+          </div>
+        </div>
+        <div className="min-w-0 text-sm font-semibold">
+          <label htmlFor="explore-to">Hasta</label>
+          <div className="mt-1">
+            <SpanishDateInput id="explore-to" value={end} onChange={setEnd} />
+          </div>
+        </div>
         <label className="min-w-0 text-sm font-semibold">
           Ordenar
           <select
@@ -247,6 +155,7 @@ export function ExplorePage() {
             <option value="date_asc">Fecha ascendente</option>
             <option value="date_desc">Fecha descendente</option>
             <option value="title_asc">Título A–Z</option>
+            <option value="title_desc">Título Z–A</option>
           </select>
         </label>
         <label className="min-w-0 text-sm font-semibold">
@@ -264,32 +173,23 @@ export function ExplorePage() {
             <option value="PRIVATE">Invitaciones</option>
           </select>
         </label>
-        <button
-          type="button"
-          className="text-sm text-violet-600 underline dark:text-violet-300"
+        <Button
+          className="self-end"
+          disabled={!hasFilters}
           onClick={() => {
             setSearch("");
             setCategory("Todos");
-            setDateText("");
-            setEndText("");
+            setDate("");
+            setEnd("");
             setSort("date_asc");
             setVisibility("ALL");
           }}
         >
           Limpiar filtros
-        </button>
+        </Button>
       </section>
-      {!features.advancedSearch && (
-        <p className="text-xs text-amber-700 dark:text-amber-300">
-          Búsqueda local: falta activar la API paginada.
-        </p>
-      )}
-      {invalidDate || invalidRange ? (
-        <p role="alert">Comprueba el rango de fechas.</p>
-      ) : eventLoading ? (
-        <Spinner />
-      ) : eventError ? (
-        <p role="alert">{eventError}</p>
+      {invalidRange ? (
+                <p role="alert">La fecha "Desde" no puede ser posterior a "Hasta".</p>
       ) : (
         <>
           <p role="status">{count} eventos encontrados</p>

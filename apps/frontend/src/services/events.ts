@@ -1,4 +1,3 @@
-import { features } from "../config/features";
 import { http } from "./http";
 import { eventInterval } from "../utils/dates";
 import type {
@@ -107,29 +106,7 @@ export function toEventRequest(form: EventFormValues): CreateEventRequest {
 }
 const eventUrl = (id: string) => `/events/${encodeURIComponent(id)}`;
 export const eventsApi = {
-  list: async () => {
-    const first = await http<ApiEvent[] | EventSearchResult>(
-      features.advancedSearch
-        ? "/events?sort=date_asc&page=1&pageSize=100"
-        : "/events",
-    );
-    if (Array.isArray(first)) return first;
-    const items = [...first.items];
-    let page = first.page ?? 1;
-    while (items.length < first.total) {
-      const next = await searchEvents({
-        sort: "date_asc",
-        page: ++page,
-        pageSize: first.pageSize ?? 100,
-      });
-      if (!next.items.length) break;
-      const existing = new Set(items.map((e) => e.id));
-      const added = next.items.filter((e) => !existing.has(e.id));
-      if (!added.length) break;
-      items.push(...added);
-    }
-    return items;
-  },
+  list: () => http<ApiEvent[]>("/events"),
   byId: (id: string) => http<ApiEvent>(eventUrl(id)),
   create: (body: CreateEventRequest) =>
     http<ApiEvent>("/events", { method: "POST", body: JSON.stringify(body) }),
@@ -161,32 +138,3 @@ export const eventsApi = {
       { method: "DELETE" },
     ),
 };
-
-export type EventSearchQuery = {
-  q?: string;
-  category?: string;
-  from?: string;
-  to?: string;
-  visibility?: string;
-  sort: string;
-  page: number;
-  pageSize: number;
-};
-export type EventSearchResult = {
-  items: ApiEvent[];
-  total: number;
-  page: number;
-  pageSize?: number;
-};
-export async function searchEvents(
-  query: EventSearchQuery,
-  signal?: AbortSignal,
-): Promise<EventSearchResult> {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query))
-    if (value !== undefined && value !== "") params.set(key, String(value));
-  const result = await http<EventSearchResult>(`/events?${params}`, { signal });
-  if (!Array.isArray(result.items) || typeof result.total !== "number")
-    throw new Error("El backend todavía no devuelve una búsqueda paginada");
-  return result;
-}
