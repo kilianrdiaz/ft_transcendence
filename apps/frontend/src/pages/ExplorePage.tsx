@@ -1,8 +1,5 @@
-import { features } from "../config/features";
 import { intersectsDateRange } from "../utils/dates";
-import { searchEvents, fromApiEvent } from "../services/events";
-import { Button, Spinner } from "../components/ui/Controls";
-import type { EventItem } from "../types";
+import { Button } from "../components/ui/Controls";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../app/AppProvider";
@@ -13,7 +10,7 @@ import { PageHeading } from "../components/ui/PageHeading";
 import { EmptyState } from "../components/ui/EmptyState";
 import { field, primary, surface } from "../components/ui/styles";
 import { friendsApi, type SearchUser } from "../services/friends";
-import type { Visibility } from "../types";
+import type { Visibility, EventItem } from "../types";
 
 function toISODate(value: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
@@ -28,7 +25,10 @@ function toISODate(value: string): string | null {
     parsed.getDate() !== day
   )
     return null;
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(
+    2,
+    "0"
+  )}`;
 }
 
 export function ExplorePage() {
@@ -50,10 +50,6 @@ export function ExplorePage() {
   const invalidRange = !!(endText && !end) || !!(date && end && date > end);
   const [sort, setSort] = useState("date_asc");
   const [page, setPage] = useState(1);
-  const [remote, setRemote] = useState<EventItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [eventLoading, setEventLoading] = useState(false);
-  const [eventError, setEventError] = useState("");
   const pageSize = 12;
   const [userQuery, setUserQuery] = useState("");
   const [users, setUsers] = useState<SearchUser[]>([]);
@@ -82,75 +78,24 @@ export function ExplorePage() {
   useEffect(() => {
     setPage(1);
   }, [search, category, dateText, endText, visibility, sort]);
-  useEffect(() => {
-    if (!features.advancedSearch || invalidDate || invalidRange) return;
-    const controller = new AbortController();
-    setEventLoading(true);
-    setEventError("");
-    setRemote([]);
-    const timer = window.setTimeout(() => {
-      searchEvents(
-        {
-          q: search.trim(),
-          category: category === "Todos" ? undefined : category,
-          from: date ?? undefined,
-          to: end ?? undefined,
-          visibility: visibility === "ALL" ? undefined : visibility,
-          sort,
-          page,
-          pageSize,
-        },
-        controller.signal,
-      )
-        .then((result) => {
-          if (!controller.signal.aborted) {
-            setRemote(
-              result.items
-                .filter((e) => e.visibility !== "PERSONAL")
-                .map(fromApiEvent),
-            );
-            setTotal(result.total);
-          }
-        })
-        .catch((e) => {
-          if (!controller.signal.aborted)
-            setEventError(e instanceof Error ? e.message : "No se pudo buscar");
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setEventLoading(false);
-        });
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [
-    search,
-    category,
-    date,
-    end,
-    visibility,
-    sort,
-    page,
-    invalidDate,
-    invalidRange,
-    events,
-  ]);
-  const local = [...filtered].sort((a, b) =>
-    sort === "title_asc"
-      ? a.title.localeCompare(b.title, "es")
-      : sort === "date_desc"
-        ? (b.date + b.time).localeCompare(a.date + a.time)
-        : (a.date + a.time).localeCompare(b.date + b.time),
-  );
-  const count = features.advancedSearch ? total : local.length;
-  const displayed = features.advancedSearch
-    ? remote
-    : local.slice((page - 1) * pageSize, page * pageSize);
+
+  const byDate = (a: EventItem, b: EventItem) =>
+    (a.date + a.time).localeCompare(b.date + b.time);
+  const byTitle = (a: EventItem, b: EventItem) =>
+    a.title.localeCompare(b.title, "es", { sensitivity: "base" });
+  const local = [...filtered].sort((a, b) => {
+    if (sort === "title_asc") return byTitle(a, b) || byDate(a, b);
+    if (sort === "title_desc") return byTitle(b, a) || byDate(a, b);
+    if (sort === "date_desc") return byDate(b, a);
+    return byDate(a, b);
+  });
+
+  const count = local.length;
+  const displayed = local.slice((page - 1) * pageSize, page * pageSize);
   const pages = Math.max(1, Math.ceil(count / pageSize));
   useEffect(() => {
-    if (page > pages && !eventLoading) setPage(pages);
-  }, [page, pages, eventLoading]);
+    if (page > pages) setPage(pages);
+  }, [page, pages]);
   async function findUsers(e: FormEvent) {
     e.preventDefault();
     if (userQuery.trim().length < 2) return;
@@ -160,7 +105,7 @@ export function ExplorePage() {
       setUsers(await friendsApi.search(userQuery.trim()));
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron buscar usuarios",
+        err instanceof Error ? err.message : "No se pudieron buscar usuarios"
       );
     } finally {
       setSearching(false);
@@ -169,6 +114,13 @@ export function ExplorePage() {
   useEffect(() => {
     if (userQuery.trim().length < 2) setUsers([]);
   }, [userQuery]);
+  const hasFilters =
+    search !== "" ||
+    category !== "Todos" ||
+    dateText !== "" ||
+    endText !== "" ||
+    sort !== "date_asc" ||
+    visibility !== "ALL";
   return (
     <>
       <PageHeading
@@ -247,6 +199,7 @@ export function ExplorePage() {
             <option value="date_asc">Fecha ascendente</option>
             <option value="date_desc">Fecha descendente</option>
             <option value="title_asc">Título A–Z</option>
+            <option value="title_desc">Título Z–A</option>
           </select>
         </label>
         <label className="min-w-0 text-sm font-semibold">
@@ -264,9 +217,9 @@ export function ExplorePage() {
             <option value="PRIVATE">Invitaciones</option>
           </select>
         </label>
-        <button
-          type="button"
-          className="text-sm text-violet-600 underline dark:text-violet-300"
+        <Button
+          className="self-end"
+          disabled={!hasFilters}
           onClick={() => {
             setSearch("");
             setCategory("Todos");
@@ -277,19 +230,10 @@ export function ExplorePage() {
           }}
         >
           Limpiar filtros
-        </button>
+        </Button>
       </section>
-      {!features.advancedSearch && (
-        <p className="text-xs text-amber-700 dark:text-amber-300">
-          Búsqueda local: falta activar la API paginada.
-        </p>
-      )}
       {invalidDate || invalidRange ? (
         <p role="alert">Comprueba el rango de fechas.</p>
-      ) : eventLoading ? (
-        <Spinner />
-      ) : eventError ? (
-        <p role="alert">{eventError}</p>
       ) : (
         <>
           <p role="status">{count} eventos encontrados</p>
