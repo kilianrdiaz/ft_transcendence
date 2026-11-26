@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 function escapeIcalText(text: string){
 
 	  const step1 = text.replaceAll('\\', '\\\\');
@@ -29,7 +27,7 @@ function toIcalEvent(card: Record<string, unknown>){
 
 	return [
 	  'BEGIN:VEVENT',
-	  'UID:' + randomUUID() + '@planly',
+	  'UID:' + String(card.id) + '@planly',
 	  'DTSTAMP:' + toIcalDate(new Date()),
 	  'DTSTART:' + toIcalDate(card.startsAt as Date),
 	  'DTEND:' + toIcalDate(card.endsAt as Date),
