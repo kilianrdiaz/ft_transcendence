@@ -11,25 +11,7 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { field, primary, surface } from "../components/ui/styles";
 import { friendsApi, type SearchUser } from "../services/friends";
 import type { Visibility, EventItem } from "../types";
-
-function toISODate(value: string): string | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-  if (!match) return null;
-  const day = Number(match[1]);
-  const month = Number(match[2]);
-  const year = Number(match[3]);
-  const parsed = new Date(year, month - 1, day);
-  if (
-    parsed.getFullYear() !== year ||
-    parsed.getMonth() !== month - 1 ||
-    parsed.getDate() !== day
-  )
-    return null;
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(
-    2,
-    "0"
-  )}`;
-}
+import { SpanishDateInput } from "../components/ui/SpanishDateInput";
 
 export function ExplorePage() {
   const {
@@ -41,13 +23,10 @@ export function ExplorePage() {
     category,
     setCategory,
   } = useApp();
-  const [dateText, setDateText] = useState("");
-  const date = dateText ? toISODate(dateText) : null;
-  const invalidDate = dateText !== "" && date === null;
+  const [date, setDate] = useState("");
+  const [end, setEnd] = useState("");
+  const invalidRange = !!(date && end && date > end);
   const [visibility, setVisibility] = useState<Visibility | "ALL">("ALL");
-  const [endText, setEndText] = useState("");
-  const end = endText ? toISODate(endText) : null;
-  const invalidRange = !!(endText && !end) || !!(date && end && date > end);
   const [sort, setSort] = useState("date_asc");
   const [page, setPage] = useState(1);
   const pageSize = 12;
@@ -67,7 +46,6 @@ export function ExplorePage() {
       eligible &&
       (category === "Todos" || e.category === category) &&
       (visibility === "ALL" || e.visibility === visibility) &&
-      !invalidDate &&
       !invalidRange &&
       intersectsDateRange(e, date, end) &&
       `${e.title} ${e.location} ${e.description}`
@@ -77,7 +55,7 @@ export function ExplorePage() {
   });
   useEffect(() => {
     setPage(1);
-  }, [search, category, dateText, endText, visibility, sort]);
+  }, [search, category, date, end, visibility, sort]);
 
   const byDate = (a: EventItem, b: EventItem) =>
     (a.date + a.time).localeCompare(b.date + b.time);
@@ -117,8 +95,8 @@ export function ExplorePage() {
   const hasFilters =
     search !== "" ||
     category !== "Todos" ||
-    dateText !== "" ||
-    endText !== "" ||
+    date !== "" ||
+    end !== "" ||
     sort !== "date_asc" ||
     visibility !== "ALL";
   return (
@@ -155,40 +133,18 @@ export function ExplorePage() {
             ))}
           </select>
         </label>
-        <label className="min-w-0 text-sm font-semibold">
-          Desde (DD/MM/AAAA)
-          <input
-            className={`${field} mt-1`}
-            type="text"
-            inputMode="numeric"
-            placeholder="DD/MM/AAAA"
-            maxLength={10}
-            value={dateText}
-            onChange={(e) => setDateText(e.target.value)}
-            aria-invalid={invalidDate}
-            aria-describedby={invalidDate ? "explore-date-error" : undefined}
-          />
-          {invalidDate && (
-            <span
-              id="explore-date-error"
-              role="status"
-              className="mt-1 block text-xs text-rose-600 dark:text-rose-400"
-            >
-              Introduce una fecha válida en formato DD/MM/AAAA.
-            </span>
-          )}
-        </label>
-        <label className="min-w-0 text-sm font-semibold">
-          Hasta (DD/MM/AAAA)
-          <input
-            className={`${field} mt-1`}
-            value={endText}
-            maxLength={10}
-            placeholder="DD/MM/AAAA"
-            onChange={(e) => setEndText(e.target.value)}
-            aria-invalid={invalidRange}
-          />
-        </label>
+        <div className="min-w-0 text-sm font-semibold">
+          <label htmlFor="explore-from">Desde</label>
+          <div className="mt-1">
+            <SpanishDateInput id="explore-from" value={date} onChange={setDate} />
+          </div>
+        </div>
+        <div className="min-w-0 text-sm font-semibold">
+          <label htmlFor="explore-to">Hasta</label>
+          <div className="mt-1">
+            <SpanishDateInput id="explore-to" value={end} onChange={setEnd} />
+          </div>
+        </div>
         <label className="min-w-0 text-sm font-semibold">
           Ordenar
           <select
@@ -223,8 +179,8 @@ export function ExplorePage() {
           onClick={() => {
             setSearch("");
             setCategory("Todos");
-            setDateText("");
-            setEndText("");
+            setDate("");
+            setEnd("");
             setSort("date_asc");
             setVisibility("ALL");
           }}
@@ -232,8 +188,8 @@ export function ExplorePage() {
           Limpiar filtros
         </Button>
       </section>
-      {invalidDate || invalidRange ? (
-        <p role="alert">Comprueba el rango de fechas.</p>
+      {invalidRange ? (
+                <p role="alert">La fecha "Desde" no puede ser posterior a "Hasta".</p>
       ) : (
         <>
           <p role="status">{count} eventos encontrados</p>

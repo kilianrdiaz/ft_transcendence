@@ -59,7 +59,7 @@ export function SpanishDateInput({
   return (
     <div
       ref={wrapper}
-      className="min-w-0 space-y-2"
+      className="relative min-w-0"
       onKeyDown={(e) => {
         if (open && e.key === "Escape") {
           e.preventDefault();
@@ -102,7 +102,7 @@ export function SpanishDateInput({
             e.target.setCustomValidity(
               valid || (!raw && !required)
                 ? ""
-                : "Introduce una fecha válida DD/MM/AAAA",
+                : "Introduce una fecha válida DD/MM/AAAA"
             );
             if (valid) {
               onChange(iso);
@@ -130,7 +130,7 @@ export function SpanishDateInput({
           id={calendarId}
           role="group"
           aria-label="Seleccionar fecha"
-          className="w-full max-w-[22rem] rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-600 dark:bg-slate-900 sm:p-3"
+          className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-600 dark:bg-slate-900 sm:p-3"
         >
           <div className="mb-2 flex items-center justify-between gap-1">
             <button
@@ -177,7 +177,7 @@ export function SpanishDateInput({
                   month.getFullYear(),
                   month.getMonth(),
                   i + 1,
-                  12,
+                  12
                 ),
                 iso = localISO(day);
               return (
@@ -188,7 +188,13 @@ export function SpanishDateInput({
                   aria-pressed={iso === value}
                   aria-current={iso === today ? "date" : undefined}
                   onClick={() => choose(iso)}
-                  className={`min-h-8 rounded-lg text-xs font-medium hover:bg-violet-100 dark:hover:bg-violet-900 ${iso === value ? "bg-violet-600 text-white hover:bg-violet-700 dark:hover:bg-violet-700" : iso === today ? "ring-1 ring-violet-500" : ""}`}
+                  className={`min-h-8 rounded-lg text-xs font-medium hover:bg-violet-100 dark:hover:bg-violet-900 ${
+                    iso === value
+                      ? "bg-violet-600 text-white hover:bg-violet-700 dark:hover:bg-violet-700"
+                      : iso === today
+                      ? "ring-1 ring-violet-500"
+                      : ""
+                  }`}
                 >
                   {i + 1}
                 </button>
