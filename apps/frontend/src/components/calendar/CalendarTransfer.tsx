@@ -3,7 +3,9 @@ import { useApp } from "../../app/AppProvider";
 import { features } from "../../config/features";
 import { modulesApi, download, type Format } from "../../services/modules";
 import { Button, Card, Field, Select, Input, Notice } from "../ui/Controls";
+import { useConfirm } from "../../app/ConfirmProvider";
 export function CalendarTransfer() {
+  const ask = useConfirm();
   const { events, reloadEvents } = useApp();
   const [format, setFormat] = useState<Format>("json");
   const [file, setFile] = useState<File | null>(null);
@@ -108,8 +110,15 @@ export function CalendarTransfer() {
         <Button
           variant="danger"
           disabled={busy || !ids.length}
-          onClick={() => {
-            if (window.confirm(`¿Borrar ${ids.length} eventos?`))
+          onClick={async() => {
+            if (
+              await ask({
+                title: `¿Borrar ${ids.length} eventos?`,
+                message: "Esta acción no se puede deshacer.",
+                confirmLabel: "Borrar",
+                danger: true,
+              })
+            )
               void run(async () => {
                 await modulesApi.deleteEvents(ids);
                 setIds([]);

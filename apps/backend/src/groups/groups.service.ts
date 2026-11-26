@@ -83,6 +83,15 @@ export class GroupsService {
     async update(userId: string, id: string, dto: UpdateGroupDto) {
         await this.assertAdmin(id, userId);
         await this.prisma.group.update({ where: { id }, data: dto });
+        const members = await this.prisma.groupMember.findMany({
+            where: { groupId: id, userId: { not: userId } },
+            select: { userId: true },
+        });
+        await this.notifications.notify(
+            members.map((m) => m.userId),
+            NotificationType.GROUP_UPDATED,
+            await this.groupData(id, userId),
+        );
         return this.findOne(userId, id);
     }
 
@@ -176,21 +185,36 @@ export class GroupsService {
 
     async leave(userId: string, groupId: string) {
         await this.getMembership(groupId, userId);
-        await this.removeMembership(groupId, userId);
+        const promoted = await this.removeMembership(groupId, userId);
+        await this.notifyPromoted(groupId, promoted);
         return { left: true };
     }
 
     async updateRole(actorId: string, groupId: string, targetId: string, role: 'ADMIN' | 'MEMBER') {
         await this.assertAdmin(groupId, actorId);
-        await this.findMember(groupId, targetId);
-        await this.prisma.$transaction(async (tx) => {
+        const member = await this.findMember(groupId, targetId);
+        if (member.role === role) return this.findOne(actorId, groupId);
+
+        const promoted = await this.prisma.$transaction(async (tx) => {
             await tx.groupMember.update({
                 where: { groupId_userId: { groupId, userId: targetId } },
                 data: { role },
             });
             // Si un admin se quita los permisos y era el último, otro pasa a ser admin
-            await this.ensureAdmin(tx, groupId, targetId);
+            return this.ensureAdmin(tx, groupId, targetId);
         });
+
+        // Si era el único miembro, vuelve a ser admin él mismo: no ha cambiado nada
+        if (promoted !== targetId) {
+            if (targetId !== actorId) {
+                await this.notifications.notify(
+                    [targetId],
+                    NotificationType.GROUP_ROLE_CHANGED,
+                    { ...(await this.groupData(groupId, actorId)), role },
+                );
+            }
+            await this.notifyPromoted(groupId, promoted);
+        }
         return this.findOne(actorId, groupId);
     }
 
@@ -204,6 +228,20 @@ export class GroupsService {
         return { groupId, groupName: group.name, from: await this.notifications.actor(actorId) };
     }
 
+    private async notifyPromoted(groupId: string, userId: string | null) {
+        if (!userId) return;
+        const group = await this.prisma.group.findUniqueOrThrow({
+            where: { id: groupId },
+            select: { name: true },
+        });
+        await this.notifications.notify([userId], NotificationType.GROUP_ROLE_CHANGED, {
+            groupId,
+            groupName: group.name,
+            role: 'ADMIN',
+            from: null,
+        });
+    }
+
     // Como getMembership, pero para el usuario sobre el que se actúa
     private async findMember(groupId: string, userId: string) {
         const member = await this.prisma.groupMember.findUnique({
@@ -214,43 +252,49 @@ export class GroupsService {
     }
 
     // Salir o ser expulsado: todo en una transacción
-    private async removeMembership(groupId: string, userId: string) {
+    private async removeMembership(groupId: string, userId: string): Promise<string | null> {
         const joined = await this.prisma.eventParticipant.findMany({
             where: { userId, event: { groupId } },
             select: { eventId: true },
         });
 
-        await this.prisma.$transaction(async (tx) => {
+        const promoted = await this.prisma.$transaction(async (tx) => {
             await tx.eventParticipant.deleteMany({ where: { userId, event: { groupId } } });
             await tx.groupMember.delete({ where: { groupId_userId: { groupId, userId } } });
             const remaining = await tx.groupMember.count({ where: { groupId } });
             if (remaining === 0) {
                 await tx.group.delete({ where: { id: groupId } });
-            } else {
-                await this.ensureAdmin(tx, groupId);
+                return null;
             }
+            return this.ensureAdmin(tx, groupId);
         });
 
         for (const { eventId } of joined) {
             await this.conversations.removeFromEventChat(eventId, userId);
         }
+        return promoted;
     }
 
-    // Si no hay admins, el miembro más antiguo pasa a serlo (evitando a `excludeId` si hay otro)
-    private async ensureAdmin(tx: Prisma.TransactionClient, groupId: string, excludeId?: string) {
+    // Si no hay admins, el miembro más antiguo pasa a serlo (evitando a `excludeId` si hay otro).
+    // Devuelve el id del nuevo admin, o null si no ha hecho falta.
+    private async ensureAdmin(
+        tx: Prisma.TransactionClient,
+        groupId: string,
+        excludeId?: string,
+    ): Promise<string | null> {
         const admins = await tx.groupMember.count({ where: { groupId, role: 'ADMIN' } });
-        if (admins > 0) return;
+        if (admins > 0) return null;
         const oldest =
             (await tx.groupMember.findFirst({
                 where: { groupId, userId: { not: excludeId } },
                 orderBy: { joinedAt: 'asc' },
             })) ??
             (await tx.groupMember.findFirst({ where: { groupId }, orderBy: { joinedAt: 'asc' } }));
-        if (oldest) {
-            await tx.groupMember.update({
-                where: { groupId_userId: { groupId, userId: oldest.userId } },
-                data: { role: 'ADMIN' },
-            });
-        }
+        if (!oldest) return null;
+        await tx.groupMember.update({
+            where: { groupId_userId: { groupId, userId: oldest.userId } },
+            data: { role: 'ADMIN' },
+        });
+        return oldest.userId;
     }
 }

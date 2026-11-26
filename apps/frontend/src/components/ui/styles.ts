@@ -5,3 +5,4 @@ export const field = 'w-full min-w-0 rounded-xl border border-slate-200 bg-white
 export const muted = 'text-sm text-slate-500 dark:text-slate-400'
 export const pageTitle = 'text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl'
 export const sectionTitle = 'text-xl font-bold tracking-tight text-slate-900 dark:text-white'
+export const danger = 'inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-rose-950/40'

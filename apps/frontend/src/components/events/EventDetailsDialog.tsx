@@ -12,8 +12,10 @@ import { findOverlaps } from "../../utils/overlaps";
 import { primary, secondary, muted, pageTitle, surface } from "../ui/styles";
 import { readableTextColor } from "../../utils/eventColors";
 import { Avatar } from "../ui/Avatar";
+import { useConfirm } from "../../app/ConfirmProvider";
 
 function Detail() {
+  const ask = useConfirm();
   const {
     selectedEvent: event,
     closeEvent,
@@ -119,13 +121,21 @@ function Detail() {
         <p className="whitespace-pre-line">{event.description}</p>
         <p className={muted}>
           Organizado por{" "}
-          <button
-            type="button"
-            onClick={() => goToProfile(event.ownerId)}
-            className="font-semibold text-violet-600 underline dark:text-violet-300"
-          >
-            {event.ownerName}
-          </button>{" "}
+          {event.owned && !event.group ? (
+            <strong>ti</strong>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (event.group) {
+                  closeEvent();
+                  navigate("/groups");
+                } else goToProfile(event.ownerId);
+              }}
+              className="font-semibold text-violet-600 underline dark:text-violet-300"
+            >
+              {event.group?.name ?? event.ownerName}
+            </button>)}{" "}
           ·{" "}
           {event.visibility === "PUBLIC"
             ? "Público"
@@ -133,11 +143,15 @@ function Detail() {
               ? "Amigos"
               : event.visibility === "PRIVATE"
                 ? "Invitados"
-                : "Personal"}
+                : event.visibility === "GROUP"
+                  ? "Miembros del grupo"
+                  : "Personal"}
         </p>
         {event.participants.length > 0 && (
           <div>
-            <h3 className="mb-2 text-sm font-bold">Invitados y asistentes</h3>
+            <h3 className="mb-2 text-sm font-bold">
+              {event.group ? "Asistentes" : "Invitados y asistentes"}
+            </h3>
             <ul className="space-y-2">
               {event.participants.map((p) => (
                 <li
@@ -169,16 +183,18 @@ function Detail() {
                           : "Rechazó"}
                     </span>
                   </div>
-                  {event.owned && (
+                  {event.owned && !event.group && (
                     <button
                       type="button"
                       disabled={busy}
                       className="rounded-lg border border-rose-300 px-2 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300"
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          window.confirm(
-                            `¿Quitar a ${p.user.displayName} del evento?`,
-                          )
+                          await ask({
+                            title: `¿Quitar a ${p.user.displayName} del evento?`,
+                            confirmLabel: "Quitar",
+                            danger: true,
+                          })
                         )
                           void perform(() =>
                             removeParticipant(event.id, p.userId),
@@ -194,6 +210,7 @@ function Detail() {
           </div>
         )}
         {event.owned &&
+          !event.group &&
           event.visibility !== "PERSONAL" &&
           available.length > 0 && (
             <div className="space-y-3 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/50">
@@ -269,7 +286,7 @@ function Detail() {
                 evento
               </button>
             )}
-          {!event.owned && (
+          {(!event.owned || event.group) && (
             <button
               type="button"
               disabled={busy}
@@ -308,8 +325,15 @@ function Detail() {
               type="button"
               disabled={busy}
               className="cursor-pointer rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 dark:border-rose-900 dark:text-rose-300"
-              onClick={() => {
-                if (window.confirm("¿Quieres eliminar este evento?"))
+              onClick={async () => {
+                if (
+                  await ask({
+                    title: "¿Eliminar este evento?",
+                    message: "Se avisará a quienes asisten.",
+                    confirmLabel: "Eliminar",
+                    danger: true,
+                  })
+                )
                   void perform(() => deleteEvent(event.id));
               }}
             >

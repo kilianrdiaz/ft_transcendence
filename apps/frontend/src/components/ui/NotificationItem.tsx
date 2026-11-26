@@ -12,6 +12,7 @@ const labels: Record<string, string> = {
   GROUP_REMOVED: "Te han quitado de un grupo",
   GROUP_DELETED: "Grupo eliminado",
   GROUP_EVENT_CREATED: "Nuevo evento en tu grupo",
+  GROUP_UPDATED: "Grupo actualizado",
 };
 export function NotificationItem({
   item,
@@ -38,11 +39,17 @@ export function NotificationItem({
         ? item.data.groupName
         : "";
   const icon: IconName =
-    item.type.startsWith("FRIEND") || item.type.startsWith("GROUP_") && item.type !== "GROUP_EVENT_CREATED"
+    item.type.startsWith("FRIEND") || item.type.startsWith("GROUP")
       ? "users"
       : item.type === "EVENT_UPDATED"
         ? "clock"
         : "calendar";
+  const label =
+    item.type === "GROUP_ROLE_CHANGED"
+      ? item.data?.role === "ADMIN"
+        ? "Ahora eres admin"
+        : "Ya no eres admin"
+      : (labels[item.type] ?? "Notificación");
   return (
     <li
       className={`flex min-w-0 items-start gap-2 border-b border-slate-100 p-3 last:border-0 dark:border-slate-800 ${item.readAt ? "bg-white dark:bg-slate-900" : "bg-violet-50 dark:bg-violet-950/50"}`}
@@ -60,7 +67,7 @@ export function NotificationItem({
           <span
             className={`block text-sm ${item.readAt ? "font-medium" : "font-bold"}`}
           >
-            {labels[item.type] ?? "Notificación"}
+            {label}
           </span>
           {(name || title) && (
             <span className="block text-sm text-slate-600 dark:text-slate-300">

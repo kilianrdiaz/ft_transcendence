@@ -13,6 +13,7 @@ import { eventsApi, fromApiEvent, toEventRequest } from "../services/events";
 import { uploadsApi } from "../services/uploads";
 import { friendsApi, type ApiFriend } from "../services/friends";
 import type { EventFormValues, EventItem, Theme } from "../types";
+import { modulesApi } from "../services/modules";
 
 type AppState = {
   theme: Theme;
@@ -36,6 +37,8 @@ type AppState = {
   openDuplicate: (event: EventItem) => void;
   initialDate: string | undefined;
   openCreate: (date?: string) => void;
+  creatingGroup: { id: string; name: string } | null;
+  openCreateForGroup: (group: { id: string; name: string }) => void;
   openEdit: (id: string) => void;
   closeCreate: () => void;
   saveEvent: (form: EventFormValues) => Promise<void>;
@@ -58,6 +61,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [duplicateEvent, setDuplicateEvent] = useState<EventItem | undefined>();
   const [creating, setCreating] = useState(false);
+  const [creatingGroup, setCreatingGroup] = useState<{ id: string; name: string } | null>(null);
   const [initialDate, setInitialDate] = useState<string | undefined>();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todos");
@@ -109,11 +113,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         : form.imageUrl;
       const data = toEventRequest({ ...form, imageUrl });
       if (editingId) await eventsApi.update(editingId, data);
-      else await eventsApi.create(data);
+      else if (creatingGroup) {
+        // Un evento de grupo no lleva visibilidad ni invitados: participan todos los miembros
+        const { visibility: _visibility, inviteeIds: _inviteeIds, ...groupData } = data;
+        await modulesApi.createGroupEvent(creatingGroup.id, groupData);
+      } else await eventsApi.create(data);
       await reloadEvents();
       setCreating(false);
       setEditingId(null);
       setDuplicateEvent(undefined);
+      setCreatingGroup(null);
       toast("Evento guardado");
     } catch (e) {
       toast(
@@ -238,6 +247,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         },
         closeEvent: () => setSelectedId(null),
         creating,
+        creatingGroup,
+        openCreateForGroup: (group) => {
+          setDuplicateEvent(undefined);
+          setSelectedId(null);
+          setEditingId(null);
+          setInitialDate(undefined);
+          setCreatingGroup(group);
+          setCreating(true);
+        },
         editingEvent,
         initialDate,
         duplicateEvent,
@@ -247,6 +265,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setEditingId(null);
           setDuplicateEvent(event);
           setInitialDate(undefined);
+          setCreatingGroup(null);
           setCreating(true);
         },
         openCreate: (date) => {
@@ -254,6 +273,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setSelectedId(null);
           setEditingId(null);
           setInitialDate(date);
+          setCreatingGroup(null);
           setCreating(true);
         },
         openEdit: (id) => {
@@ -263,11 +283,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setSelectedId(null);
           setEditingId(id);
           setInitialDate(undefined);
+          setCreatingGroup(null);
           setCreating(true);
         },
         closeCreate: () => {
           setDuplicateEvent(undefined);
           setCreating(false);
+          setCreatingGroup(null);
           setEditingId(null);
         },
         saveEvent,

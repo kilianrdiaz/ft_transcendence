@@ -1,35 +1,78 @@
 import { http } from "./http";
-import type { ApiFriend } from "./friends";
-import type { ApiEvent } from "./events";
-export type Group = {
+import type { ApiEvent, CreateEventRequest } from "./events";
+export type GroupRole = "ADMIN" | "MEMBER";
+
+export type GroupUser = {
   id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+};
+
+export type GroupMember = {
+  user: GroupUser;
+  role: GroupRole;
+  joinedAt: string;
+};
+
+export type GroupInput = {
   name: string;
   description: string;
-  canEdit: boolean;
-  members: ApiFriend[];
-  events: ApiEvent[];
+  imageUrl: string | null;
 };
+
+// GET /groups: cada grupo de la lista
+export type GroupSummary = {
+  id: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  memberCount: number;
+  myRole: GroupRole;
+};
+
+// GET /groups/:id: el detalle, con los miembros
+export type Group = Omit<GroupSummary, "memberCount"> & {
+  members: GroupMember[];
+};
+
+export type GroupEventInput = Omit<CreateEventRequest, "visibility" | "inviteeIds">;
 export type Slot = { startsAt: string; endsAt: string };
 export type Format = "json" | "csv" | "ics";
 const group = (id: string) => `/groups/${encodeURIComponent(id)}`;
+const member = (id: string, userId: string) =>
+  `${group(id)}/members/${encodeURIComponent(userId)}`;
 export const modulesApi = {
-  groups: () => http<Group[]>("/groups"),
+  // ---------- grupos ----------
+  groups: () => http<GroupSummary[]>("/groups"),
   group: (id: string) => http<Group>(group(id)),
-  saveGroup: (name: string, description: string, id?: string) =>
+  saveGroup: (data: GroupInput, id?: string) =>
     http<Group>(id ? group(id) : "/groups", {
       method: id ? "PATCH" : "POST",
-      body: JSON.stringify({ name, description }),
+      body: JSON.stringify({ ...data, description: data.description || null }),
     }),
-  deleteGroup: (id: string) => http<void>(group(id), { method: "DELETE" }),
-  member: (id: string, userId: string, remove = false) =>
-    http<void>(
-      `${group(id)}/members${remove ? "/" + encodeURIComponent(userId) : ""}`,
-      {
-        method: remove ? "DELETE" : "POST",
-        ...(remove ? {} : { body: JSON.stringify({ userId }) }),
-      },
-    ),
-  groupEvent: (id: string, body: object) =>
+  deleteGroup: (id: string) =>
+    http<{ deleted: true }>(group(id), { method: "DELETE" }),
+
+  // ---------- miembros ----------
+  addMembers: (id: string, userIds: string[]) =>
+    http<Group>(`${group(id)}/members`, {
+      method: "POST",
+      body: JSON.stringify({ userIds }),
+    }),
+  removeMember: (id: string, userId: string) =>
+    http<Group>(member(id, userId), { method: "DELETE" }),
+  leaveGroup: (id: string) =>
+    http<{ left: true }>(`${group(id)}/members/me`, { method: "DELETE" }),
+  setRole: (id: string, userId: string, role: GroupRole) =>
+    http<Group>(member(id, userId), {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+
+  // ---------- eventos del grupo ----------
+  groupEvents: (id: string) => http<ApiEvent[]>(`${group(id)}/events`),
+  createGroupEvent: (id: string, body: GroupEventInput) =>
     http<ApiEvent>(`${group(id)}/events`, {
       method: "POST",
       body: JSON.stringify(body),
