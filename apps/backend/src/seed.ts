@@ -27,16 +27,15 @@ async function main() {
   // Repetible: borra los usuarios del seed (en cascada, sus eventos, amistades, etc.)
   await prisma.user.deleteMany({ where: { username: { in: USERNAMES } } });
 
-  const passwordHash = await bcrypt.hash(PASSWORD, 10);
   const [ana, ben, carla, dani] = await Promise.all(
-    USERNAMES.map((username) =>
+    USERNAMES.map(async (username) =>
       prisma.user.create({
         data: {
+	  passwordHash: await bcrypt.hash(PASSWORD, 10),
           username,
           email: `${username}@test.com`,
           displayName: username[0].toUpperCase() + username.slice(1),
           bio: `Hola, soy ${username}`,
-          passwordHash,
         },
       }),
     ),
