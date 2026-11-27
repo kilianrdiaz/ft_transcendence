@@ -239,9 +239,9 @@ export function GroupsPage() {
           </button>
           <Avatar name={group.name} imageUrl={group.imageUrl} />
           <div className="min-w-0 flex-1">
-            <h2 className="break-words text-xl font-bold">{group.name}</h2>
+            <h2 className="[overflow-wrap:anywhere] text-xl font-bold">{group.name}</h2>
             {group.description && (
-              <p className={`mt-1 break-words ${muted}`}>{group.description}</p>
+              <p className={`mt-1 [overflow-wrap:anywhere] ${muted}`}>{group.description}</p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
