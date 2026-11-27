@@ -5,5 +5,4 @@ export const features = {
   availabilityApi: import.meta.env.VITE_AVAILABILITY_API === "true",
   gdprApi: import.meta.env.VITE_GDPR_API === "true",
   i18nPreview: import.meta.env.VITE_I18N_PREVIEW === "true",
-  advancedChat: import.meta.env.VITE_ADVANCED_CHAT_API === "true",
 } as const;

@@ -1,8 +1,6 @@
 import { EmojiPicker } from "../components/chat/EmojiPicker";
 import { useChat } from "../app/ChatProvider";
 import { Icon } from "../components/ui/Icon";
-import { features } from "../config/features";
-import { AdvancedChatPanel } from "../components/chat/AdvancedChatPanel";
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../app/AuthProvider";
@@ -56,9 +54,6 @@ export function MessagesPage() {
   const [messages, setMessages] = useState<ApiMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
-  const [typing, setTyping] = useState(false);
-  const [readAt, setReadAt] = useState<string | null>(null);
-  const typingTimer = useRef<number | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const socketRef = useRef(socket);
   socketRef.current = socket;
@@ -97,70 +92,14 @@ export function MessagesPage() {
     };
   }, [user?.id, socket]);
 
-  useEffect(() => {
-    if (!user || !socket || !features.advancedChat) return;
-    const handleTyping = (data: {
-      conversationId: string;
-      userId: string;
-      typing: boolean;
-    }) => {
-      if (
-        data.conversationId !== currentConversationRef.current ||
-        data.userId === user.id
-      )
-        return;
-      setTyping(data.typing);
-      clearTimeout(typingTimer.current);
-      if (data.typing)
-        typingTimer.current = window.setTimeout(() => setTyping(false), 3000);
-    };
-    const handleRead = (data: {
-      conversationId: string;
-      userId: string;
-      readAt: string;
-    }) => {
-      if (
-        data.conversationId === currentConversationRef.current &&
-        data.userId !== user.id
-      )
-        setReadAt(data.readAt);
-    };
-    socket.on("typing:update", handleTyping);
-    socket.on("message:read", handleRead);
-    return () => {
-      clearTimeout(typingTimer.current);
-      socket.off("typing:update", handleTyping);
-      socket.off("message:read", handleRead);
-    };
-  }, [user?.id, socket]);
-
   const active = chats.find((c) => c.id === chatId);
   const activeId = active?.id;
   currentConversationRef.current = activeId;
   useEffect(() => {
     setMessages((old) => old.filter((m) => m.conversationId === activeId));
-    setTyping(false);
-    setReadAt(null);
     setLoadedId(undefined);
     readRef.current = "";
   }, [activeId]);
-  useEffect(() => {
-    if (
-      !features.advancedChat ||
-      !activeId ||
-      !online ||
-      document.visibilityState !== "visible"
-    )
-      return;
-    const last = messages
-      .filter((m) => m.conversationId === activeId && m.senderId !== user?.id)
-      .at(-1);
-    if (last)
-      socketRef.current?.emit("message:read", {
-        conversationId: activeId,
-        messageId: last.id,
-      });
-  }, [messages, activeId, online, user?.id]);
   useEffect(() => {
     if (!user || !activeId) return;
     let cancelled = false;
@@ -386,13 +325,6 @@ export function MessagesPage() {
                   </Link>
                 )}
               </div>
-              {features.advancedChat && active?.type !== "EVENT" && peer && (
-                <AdvancedChatPanel
-                  key={peer.userId}
-                  peerId={peer.userId}
-                  peerName={peer.displayName}
-                />
-              )}
             </div>
             <div
               ref={historyRef}
@@ -477,23 +409,12 @@ export function MessagesPage() {
                         >
                           {chatTime(m.createdAt)}
                         </time>
-                        {features.advancedChat &&
-                          own &&
-                          readAt &&
-                          new Date(m.createdAt) <= new Date(readAt) && (
-                            <small className="block text-white/90">Leído</small>
-                          )}
                       </div>
                     </div>
                   </Fragment>
                 );
               })}
             </div>
-            {features.advancedChat && typing && (
-              <p role="status" className="px-4 text-sm">
-                Escribiendo…
-              </p>
-            )}
             <form
               onSubmit={submit}
               className="flex min-w-0 shrink-0 gap-2 border-t border-slate-200 p-3 dark:border-slate-700"
@@ -511,14 +432,7 @@ export function MessagesPage() {
                 aria-label="Mensaje"
                 value={draft}
                 maxLength={2000}
-                onChange={(e) => {
-                  setDraft(e.target.value);
-                  if (features.advancedChat && online && activeId)
-                    socketRef.current?.emit("typing:update", {
-                      conversationId: activeId,
-                      typing: !!e.target.value.trim(),
-                    });
-                }}
+                onChange={(e) => setDraft(e.target.value)}
                 className={`${field} !w-0 min-w-0 flex-1`}
                 placeholder="Escribe un mensaje…"
                 disabled={!activeId}
