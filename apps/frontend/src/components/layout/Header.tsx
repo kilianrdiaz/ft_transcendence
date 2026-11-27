@@ -1,5 +1,4 @@
 import { PlanlyLogo } from "../ui/PlanlyLogo";
-import { useLocale } from "../../i18n/LocaleProvider";
 import { LanguageSelector } from "../ui/LanguageSelector";
 import { useApp } from "../../app/AppProvider";
 import { useAuth } from "../../app/AuthProvider";
@@ -18,7 +17,6 @@ export function Header({
   menuOpen: boolean;
   onLogout: () => void;
 }) {
-  const { t } = useLocale();
   const {
     theme,
     toggleTheme,
@@ -71,12 +69,12 @@ export function Header({
         className="relative order-last flex w-full min-w-0 items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800 lg:order-none lg:flex-1 lg:max-w-md"
       >
         <Icon name="search" className="shrink-0 text-slate-400" />
-        <span className="sr-only">{t("search")}</span>
+        <span className="sr-only">Buscar eventos o lugares...</span>
         <input
           className="w-full min-w-0 bg-transparent text-sm outline-none"
-          placeholder={t("search")}
+          placeholder= "Buscar eventos o lugares..."
           value={search}
-          aria-label={t("search")}
+          aria-label="Buscar eventos o lugares..."
           onFocus={() => setSuggest(true)}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -140,11 +138,11 @@ export function Header({
               onClick={onLogout}
               className="hidden text-xs text-violet-600 lg:block dark:text-violet-300"
             >
-              {t("logout")}
+              Salir
             </button>
           </>
         ) : (
-          <Link to="/login">{t("login")}</Link>
+          <Link to="/login">Entrar</Link>
         )}
         <button
           type="button"

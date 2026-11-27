@@ -1,6 +1,5 @@
 import { LogoutDialog } from "../components/layout/LogoutDialog";
 import { useCallback, useState } from "react";
-import { useLocale } from "../i18n/LocaleProvider";
 import { Link, Outlet } from "react-router-dom";
 import { useApp } from "./AppProvider";
 import { Header } from "../components/layout/Header";
@@ -8,7 +7,6 @@ import { Sidebar, MobileMenu } from "../components/layout/Sidebar";
 import { EventDetailsDialog } from "../components/events/EventDetailsDialog";
 import { EventFormDialog } from "../components/events/EventFormDialog";
 export function AppLayout() {
-  const { t } = useLocale();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const askLogout = () => setLogoutOpen(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,15 +52,15 @@ export function AppLayout() {
           <Outlet />
           <footer className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-500 dark:border-slate-700">
             <Link to="/privacy" className="underline">
-              {t("privacy")}
+              Privacidad
             </Link>
             <span className="mx-3">·</span>
             <Link to="/terms" className="underline">
-              {t("terms")}
+              Términos de servicio
             </Link>{" "}
             ·{" "}
             <Link className="underline" to="/status">
-              {t("status")}
+              Estado del sistema
             </Link>
           </footer>
         </div>

@@ -4,7 +4,6 @@ import { LocaleProvider } from "./i18n/LocaleProvider";
 import type { ReactNode } from "react";
 import { StatusPage } from "./pages/StatusPage";
 import { GroupsPage } from "./pages/GroupsPage";
-import { AvailabilityPage } from "./pages/AvailabilityPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "./app/ToastProvider";
 import { RealtimeProvider } from "./app/RealtimeProvider";
@@ -69,7 +68,6 @@ export default function App() {
                     <Route path="/explore" element={<ExplorePage />} />
                     <Route path="/my-events" element={<MyEventsPage />} />
                     <Route path="/groups" element={<GroupsPage />} />
-                    <Route path="/availability" element={<AvailabilityPage />} />
                     <Route path="/friends" element={<FriendsPage />} />
                     <Route
                       path="/notifications"

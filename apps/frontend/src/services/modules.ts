@@ -37,7 +37,6 @@ export type Group = Omit<GroupSummary, "memberCount"> & {
 };
 
 export type GroupEventInput = Omit<CreateEventRequest, "visibility" | "inviteeIds">;
-export type Slot = { startsAt: string; endsAt: string };
 export type Format = "json" | "csv" | "ics";
 const group = (id: string) => `/groups/${encodeURIComponent(id)}`;
 const member = (id: string, userId: string) =>
@@ -76,16 +75,6 @@ export const modulesApi = {
     http<ApiEvent>(`${group(id)}/events`, {
       method: "POST",
       body: JSON.stringify(body),
-    }),
-  slots: (
-    userIds: string[],
-    from: string,
-    to: string,
-    durationMinutes: number,
-  ) =>
-    http<Slot[]>("/availability/search", {
-      method: "POST",
-      body: JSON.stringify({ userIds, from, to, durationMinutes }),
     }),
   requestData: () => http<void>("/users/me/data-request", { method: "POST" }),
   deleteAccount: (password: string) =>
