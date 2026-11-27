@@ -6,7 +6,6 @@ services:
         VITE_2FA_API: ${VITE_2FA_API:-false}
         VITE_GDPR_API: ${VITE_GDPR_API:-false}
         VITE_I18N_PREVIEW: ${VITE_I18N_PREVIEW:-false}
-        VITE_PWA_PREVIEW: ${VITE_PWA_PREVIEW:-false}
     ports:
       - "8080:443"
     volumes:

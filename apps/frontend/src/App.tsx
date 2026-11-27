@@ -1,6 +1,5 @@
 import { ChatProvider } from "./app/ChatProvider";
 import { NotificationsPage } from "./pages/NotificationsPage";
-import { LocaleProvider } from "./i18n/LocaleProvider";
 import type { ReactNode } from "react";
 import { StatusPage } from "./pages/StatusPage";
 import { GroupsPage } from "./pages/GroupsPage";
@@ -46,7 +45,6 @@ function SessionProviders({ children }: { children: ReactNode }) {
 }
 export default function App() {
   return (
-    <LocaleProvider>
       <BrowserRouter>
         <ToastProvider>
           <ConfirmProvider>
@@ -85,6 +83,5 @@ export default function App() {
           </ConfirmProvider>
         </ToastProvider>
       </BrowserRouter>
-    </LocaleProvider>
   );
 }

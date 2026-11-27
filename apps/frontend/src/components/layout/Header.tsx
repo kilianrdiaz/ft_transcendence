@@ -1,5 +1,4 @@
 import { PlanlyLogo } from "../ui/PlanlyLogo";
-import { LanguageSelector } from "../ui/LanguageSelector";
 import { useApp } from "../../app/AppProvider";
 import { useAuth } from "../../app/AuthProvider";
 import { Link, useNavigate } from "react-router-dom";
@@ -110,7 +109,6 @@ export function Header({
       </form>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <span className="hidden lg:inline-flex">
-          <LanguageSelector />
         </span>
         <button
           type="button"
