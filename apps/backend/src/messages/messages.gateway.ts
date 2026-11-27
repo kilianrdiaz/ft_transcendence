@@ -100,14 +100,6 @@ export class MessagesGateway implements OnGatewayConnection {
     await client.leave(`conversation:${dto.conversationId}`);
   }
 
-  @SubscribeMessage('findAllMessages')
-  findAll(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() conversationId: string,
-  ) {
-    return this.messagesService.findAll(client.data.userId, conversationId);
-  }
-
   async broadcastNewMessage(message: Message) {
     const participantIds = await this.messagesService.getParticipantsIds(
       message.conversationId,
