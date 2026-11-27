@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useApp } from "../../app/AppProvider";
-import { categories, defaultEventForm, eventColors } from "../../data/mockData";
+import { categories, defaultEventForm, eventColors } from "../../data/eventOptions";
 import { findOverlaps } from "../../utils/overlaps";
 import { eventDateLabel, eventInterval } from "../../utils/dates";
 import type { EventFormValues, Visibility } from "../../types";
