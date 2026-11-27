@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef, ty
 import { io } from 'socket.io-client'
 import { useAuth } from './AuthProvider'
 import { useApp } from './AppProvider'
-import { features } from '../config/features'
 import { notificationsApi, type ApiNotification } from '../services/notifications'
 
 type State = {
@@ -30,7 +29,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const id = user?.id
 
   const reload = useCallback(async () => {
-    if (!id || !features.notificationsApi) return
+    if (!id) return
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
@@ -45,7 +44,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setPresence({}); setConnected(false); setNotifications([]); setUnreadCount(0)
-    if (!id || !features.notificationsApi) return
+    if (!id) return
     const socket = io('/notifications', { path: '/socket.io', withCredentials: true, autoConnect: false })
     function sync() {
       setVersion(v => v + 1)

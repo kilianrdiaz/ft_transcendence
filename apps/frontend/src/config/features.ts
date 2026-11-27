@@ -1,7 +1,5 @@
 export const features = {
-  notificationsApi: import.meta.env.VITE_NOTIFICATIONS_API !== "false",
   twoFactorApi: import.meta.env.VITE_2FA_API === "true",
-  healthApi: import.meta.env.VITE_HEALTH_API === "true",
   availabilityApi: import.meta.env.VITE_AVAILABILITY_API === "true",
   gdprApi: import.meta.env.VITE_GDPR_API === "true",
   i18nPreview: import.meta.env.VITE_I18N_PREVIEW === "true",

@@ -8,7 +8,6 @@ import { NotificationItem } from "../components/ui/NotificationItem";
 import { useNotificationActions } from "../hooks/useNotificationActions";
 import { secondary, surface } from "../components/ui/styles";
 import { PageHeading } from "../components/ui/PageHeading";
-import { features } from "../config/features";
 export function NotificationsPage() {
   const { version, unreadCount } = useRealtime();
   const [filter, setFilter] = useState("all");
@@ -20,10 +19,6 @@ export function NotificationsPage() {
   const [error, setError] = useState("");
   const actions = useNotificationActions(() => setRevision((n) => n + 1));
   useEffect(() => {
-    if (!features.notificationsApi) {
-      setLoading(false);
-      return;
-    }
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -111,9 +106,7 @@ export function NotificationsPage() {
           </ul>
         ) : (
           <p className="p-5 text-slate-500">
-            {features.notificationsApi
-              ? "No hay notificaciones en esta página."
-              : "Notificaciones desactivadas."}
+            No hay notificaciones en esta página.
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 p-4 dark:border-slate-700">
