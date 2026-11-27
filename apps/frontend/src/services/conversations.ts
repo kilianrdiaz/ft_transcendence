@@ -20,14 +20,12 @@ export type ApiMessage = {
   content: string;
   createdAt: string;
 };
-export type ChatContact = { id: string; displayName: string; email: string };
 export const conversationsApi = {
   read: (conversationId: string, messageId: string) =>
     http<{ read: boolean }>(
       `/conversations/${encodeURIComponent(conversationId)}/read/${encodeURIComponent(messageId)}`,
       { method: "POST" },
     ),
-  contacts: () => http<ChatContact[]>("/conversations/contacts"),
   list: () => http<ApiConversation[]>("/conversations"),
   openEvent: (eventId: string) =>
     http<ApiConversation>(

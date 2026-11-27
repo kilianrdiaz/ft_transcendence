@@ -3,7 +3,7 @@ import { Button } from "../components/ui/Controls";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../app/AppProvider";
-import { categories } from "../data/mockData";
+import { categories } from "../data/eventOptions";
 import { EventCard } from "../components/events/EventCard";
 import { Avatar } from "../components/ui/Avatar";
 import { PageHeading } from "../components/ui/PageHeading";

@@ -1,10 +1,8 @@
 import { ChatProvider } from "./app/ChatProvider";
 import { NotificationsPage } from "./pages/NotificationsPage";
-import { LocaleProvider } from "./i18n/LocaleProvider";
 import type { ReactNode } from "react";
 import { StatusPage } from "./pages/StatusPage";
 import { GroupsPage } from "./pages/GroupsPage";
-import { AvailabilityPage } from "./pages/AvailabilityPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "./app/ToastProvider";
 import { RealtimeProvider } from "./app/RealtimeProvider";
@@ -47,7 +45,6 @@ function SessionProviders({ children }: { children: ReactNode }) {
 }
 export default function App() {
   return (
-    <LocaleProvider>
       <BrowserRouter>
         <ToastProvider>
           <ConfirmProvider>
@@ -69,7 +66,6 @@ export default function App() {
                     <Route path="/explore" element={<ExplorePage />} />
                     <Route path="/my-events" element={<MyEventsPage />} />
                     <Route path="/groups" element={<GroupsPage />} />
-                    <Route path="/availability" element={<AvailabilityPage />} />
                     <Route path="/friends" element={<FriendsPage />} />
                     <Route
                       path="/notifications"
@@ -87,6 +83,5 @@ export default function App() {
           </ConfirmProvider>
         </ToastProvider>
       </BrowserRouter>
-    </LocaleProvider>
   );
 }

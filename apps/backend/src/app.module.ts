@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { FriendsModule } from './friends/friends.module';
@@ -22,7 +20,6 @@ import { DataTransferModule } from './data-transfer/data-transfer.module';
 @Module({
   imports: [DataTransferModule, PrismaModule, UsersModule, EventsModule, FriendsModule, AuthModule, ConversationsModule,
 	  UploadsModule, MessagesModule, NotificationsModule, HealthModule, GroupsModule],
-  controllers: [AppController],
-  providers: [AppService, { provide: APP_FILTER, useClass: PrismaExceptionFilter },],
+  providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter },],
 })
 export class AppModule {}

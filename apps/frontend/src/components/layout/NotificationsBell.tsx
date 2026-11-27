@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useRealtime } from "../../app/RealtimeProvider";
-import { features } from "../../config/features";
 import { Icon } from "../ui/Icon";
 import { NotificationItem } from "../ui/NotificationItem";
 import { useNotificationActions } from "../../hooks/useNotificationActions";
@@ -81,11 +80,7 @@ export function NotificationsBell() {
               className="text-xs text-slate-500 dark:text-slate-400"
               role="status"
             >
-              {!features.notificationsApi
-                ? "Notificaciones desactivadas"
-                : connected
-                  ? "En tiempo real"
-                  : "Reconectando"}
+              {connected ? "En tiempo real" : "Reconectando"}
             </p>
             <div className="flex gap-2">
               {["all", "unread"].map((v) => (
@@ -93,7 +88,11 @@ export function NotificationsBell() {
                   type="button"
                   key={v}
                   aria-pressed={filter === v}
-                  className={`rounded-lg px-3 py-2 text-sm ${filter === v ? "bg-violet-100 font-semibold text-violet-800 dark:bg-violet-900 dark:text-violet-200" : ""}`}
+                  className={`rounded-lg px-3 py-2 text-sm ${
+                    filter === v
+                      ? "bg-violet-100 font-semibold text-violet-800 dark:bg-violet-900 dark:text-violet-200"
+                      : ""
+                  }`}
                   onClick={() => setFilter(v)}
                 >
                   {v === "all" ? "Todas" : `Sin leer (${unreadCount})`}

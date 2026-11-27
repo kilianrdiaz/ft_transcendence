@@ -54,8 +54,6 @@ model User {
   eventParticipants         EventParticipant[]
   sentFriendRequests        Friendship[]               @relation("FriendshipRequester")
   receivedFriendRequests    Friendship[]               @relation("FriendshipAddressee")
-  blocksMade                Block[]                    @relation("BlockBlocker")
-  blocksReceived            Block[]                    @relation("BlockBlocked")
   conversationParticipants  ConversationParticipant[]
   messages                  Message[]
   notifications             Notification[]
@@ -96,15 +94,6 @@ model GroupMember {
 
   @@id([groupId, userId])
   @@index([userId])
-}
-
-model Block {
-  blocker   User   @relation("BlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
-  blockerId String
-  blocked   User   @relation("BlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
-  blockedId String
-
-  @@id([blockerId, blockedId])
 }
 
 model Event {

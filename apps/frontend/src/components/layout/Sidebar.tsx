@@ -1,37 +1,25 @@
 import { PlanlyLogo } from "../ui/PlanlyLogo";
-import { useLocale, type Translation } from "../../i18n/LocaleProvider";
-import { features } from "../../config/features";
 import { NavLink, useLocation } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { useAuth } from "../../app/AuthProvider";
 import { useChat } from "../../app/ChatProvider";
 import { Avatar } from "../ui/Avatar";
 import { Icon, type IconName } from "../ui/Icon";
-import { LanguageSelector } from "../ui/LanguageSelector";
 import { useEffect, useRef } from "react";
 const navigation: {
   to: string;
-  name: Translation;
+  label: string;
   icon: IconName;
   end?: boolean;
 }[] = [
-  { to: "/home", name: "home", icon: "home", end: true },
-  { to: "/calendar", name: "calendar", icon: "calendar" },
-  { to: "/explore", name: "explore", icon: "compass" },
-  { to: "/my-events", name: "myEvents", icon: "events" },
-  { to: "/friends", name: "friends", icon: "users" },
-  { to: "/messages", name: "messages", icon: "mail" },
-  { to: "/profile", name: "profile", icon: "user" },
-  { to: "/groups", name: "groups", icon: "users" },
-  ...(features.availabilityApi
-    ? [
-        {
-          to: "/availability",
-          name: "availability" as const,
-          icon: "clock" as const,
-        },
-      ]
-    : []),
+  { to: "/home", label: "Inicio", icon: "home", end: true },
+  { to: "/calendar", label: "Calendario", icon: "calendar" },
+  { to: "/explore", label: "Explorar", icon: "compass" },
+  { to: "/my-events", label: "Mis eventos", icon: "events" },
+  { to: "/friends", label: "Amigos", icon: "users" },
+  { to: "/messages", label: "Mensajes", icon: "mail" },
+  { to: "/profile", label: "Perfil", icon: "user" },
+  { to: "/groups", label: "Grupos", icon: "users" },
 ];
 function Content({
   close,
@@ -41,7 +29,6 @@ function Content({
   onLogout: () => void;
 }) {
   const { theme, toggleTheme } = useApp();
-  const { t } = useLocale();
   const { user } = useAuth();
   const { unread } = useChat();
   return (
@@ -68,7 +55,7 @@ function Content({
           </button>
         )}
       </div>
-      <nav className="grid gap-1" aria-label={t("nav")}>
+      <nav className="grid gap-1" aria-label="Navegación principal">
         {navigation.map((n) => (
           <NavLink
             key={n.to}
@@ -80,7 +67,7 @@ function Content({
             }
           >
             <Icon name={n.icon} className="shrink-0" />
-            <span className="flex-1">{t(n.name)}</span>
+            <span className="flex-1">{n.label}</span>
             {n.to === "/messages" && unread > 0 && (
               <span className="rounded-full bg-rose-600 px-2 text-xs text-white">
                 {unread > 99 ? "99+" : unread}
@@ -106,10 +93,9 @@ function Content({
           className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300"
         >
           <Icon name={theme === "dark" ? "sun" : "moon"} />
-          {t(theme === "dark" ? "light" : "dark")}
+          {theme === "dark" ? "Modo claro" : "Modo oscuro"}
         </button>
         <div className="px-3 lg:hidden">
-          <LanguageSelector />
         </div>
         <div className="mt-4 flex items-center gap-3 border-t border-slate-700 px-2 pt-4">
           <Avatar
@@ -126,7 +112,7 @@ function Content({
                 onLogout();
               }}
             >
-              {t("logout")}
+              Salir
             </button>
           </div>
         </div>

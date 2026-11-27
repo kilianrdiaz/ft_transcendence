@@ -86,7 +86,7 @@ export function EventCard({
           </div>
         </div>
       </button>
-      <div className="px-4 pb-4 text-xs">
+      <div className="px-4 pb-4 text-xs [overflow-wrap:anywhere]">
         <span>Organizado por </span>
         {event.owned && !event.group ? (
           <strong>ti</strong>

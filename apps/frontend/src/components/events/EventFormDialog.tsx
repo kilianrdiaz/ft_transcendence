@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useApp } from "../../app/AppProvider";
-import { categories, defaultEventForm, eventColors } from "../../data/mockData";
+import { categories, defaultEventForm, eventColors } from "../../data/eventOptions";
 import { findOverlaps } from "../../utils/overlaps";
 import { eventDateLabel, eventInterval } from "../../utils/dates";
 import type { EventFormValues, Visibility } from "../../types";
@@ -49,34 +49,43 @@ export function EventFormDialog() {
     setForm(
       source
         ? {
-          title: source.title,
-          description: source.description,
-          location: source.location,
-          date: source.date,
-          endDate: source.endDate,
-          time: source.time,
-          endTime: source.endTime,
-          category: source.category,
-          color: source.color,
-          imageUrl: source.imageUrl,
-          illustrationIndex: source.illustrationIndex ?? null,
-          visibility: duplicateEvent ? "PERSONAL" : source.visibility,
-          inviteeIds: [],
-        }
-        : { ...defaultEventForm(initialDate), ...(creatingGroup ? { visibility: "GROUP" as const } : {}) },
+            title: source.title,
+            description: source.description,
+            location: source.location,
+            date: source.date,
+            endDate: source.endDate,
+            time: source.time,
+            endTime: source.endTime,
+            category: source.category,
+            color: source.color,
+            imageUrl: source.imageUrl,
+            illustrationIndex: source.illustrationIndex ?? null,
+            visibility: duplicateEvent ? "PERSONAL" : source.visibility,
+            inviteeIds: [],
+          }
+        : {
+            ...defaultEventForm(initialDate),
+            ...(creatingGroup ? { visibility: "GROUP" as const } : {}),
+          }
     );
     setError("");
-  }, [creating, editingEvent?.id, duplicateEvent?.id, initialDate, creatingGroup?.id]);
+  }, [
+    creating,
+    editingEvent?.id,
+    duplicateEvent?.id,
+    initialDate,
+    creatingGroup?.id,
+  ]);
   const conflicts = useMemo(
     () =>
       creating
         ? findOverlaps(
-          form,
-          events.filter((e) => e.owned || e.attending),
-          editingEvent?.id,
-        )
+            form,
+            events.filter((e) => e.owned || e.attending),
+            editingEvent?.id
+          )
         : [],
-    [creating, form, events, editingEvent?.id],
+    [creating, form, events, editingEvent?.id]
   );
   const dialogRef = useDialogFocus(creating, () => {
     if (!busy) closeCreate();
@@ -100,7 +109,7 @@ export function EventFormDialog() {
       await saveEvent(form);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Error al guardar el evento",
+        err instanceof Error ? err.message : "Error al guardar el evento"
       );
     } finally {
       setBusy(false);
@@ -122,15 +131,23 @@ export function EventFormDialog() {
         className={`${surface} max-h-[92dvh] w-full max-w-xl overflow-y-auto p-5 sm:p-7`}
       >
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 id="event-form-title" className={sectionTitle}>
-            {editingEvent ? "Editar evento" : isGroup ? `Nuevo evento de ${groupName}` : "Crear evento"}
+          <h2
+            id="event-form-title"
+            className={`${sectionTitle} min-w-0 [overflow-wrap:anywhere]`}
+          >
+            {editingEvent
+              ? "Editar evento"
+              : isGroup
+              ? `Nuevo evento de ${groupName}`
+              : "Crear evento"}
           </h2>
           <button
             type="button"
             disabled={busy}
-            className={secondary}
+            className={`${secondary} shrink-0`}
             aria-label="Cerrar formulario"
             onClick={closeCreate}
+            
           >
             <Icon name="close" />
           </button>
@@ -178,9 +195,9 @@ export function EventFormDialog() {
                     date,
                     endDate:
                       date &&
-                        (!old.endDate ||
-                          old.endDate === old.date ||
-                          old.endDate < date)
+                      (!old.endDate ||
+                        old.endDate === old.date ||
+                        old.endDate < date)
                         ? date
                         : old.endDate,
                   }))
@@ -281,7 +298,11 @@ export function EventFormDialog() {
                   aria-label={`Color ${c.label}`}
                   aria-pressed={form.color === c.value}
                   onClick={() => setForm({ ...form, color: c.value })}
-                  className={`size-9 cursor-pointer rounded-full border-4 shadow-sm ${form.color === c.value ? "border-slate-900 dark:border-white" : "border-white dark:border-slate-800"}`}
+                  className={`size-9 cursor-pointer rounded-full border-4 shadow-sm ${
+                    form.color === c.value
+                      ? "border-slate-900 dark:border-white"
+                      : "border-white dark:border-slate-800"
+                  }`}
                   style={{ backgroundColor: c.value }}
                 />
               ))}
@@ -301,7 +322,7 @@ export function EventFormDialog() {
             <FriendPicker
               friends={friends.filter(
                 (f) =>
-                  !editingEvent?.participants.some((p) => p.userId === f.id),
+                  !editingEvent?.participants.some((p) => p.userId === f.id)
               )}
               selected={form.inviteeIds}
               onChange={(inviteeIds) => setForm({ ...form, inviteeIds })}
@@ -347,10 +368,10 @@ export function EventFormDialog() {
               {busy
                 ? "Guardando…"
                 : editingEvent
-                  ? "Guardar cambios"
-                  : conflicts.length
-                    ? "Crear igualmente"
-                    : "Crear evento"}
+                ? "Guardar cambios"
+                : conflicts.length
+                ? "Crear igualmente"
+                : "Crear evento"}
             </button>
           </div>
         </form>
