@@ -65,6 +65,8 @@ export function SocialCalendar({
           center: "title",
           right: "dayGridMonth,timeGridWeek,timeGridDay",
         }}
+        toolbarClass="planly-toolbar"
+        toolbarTitleClass="planly-toolbar-title"
         height="auto"
         fixedWeekCount={false}
         dayMaxEvents={3}
