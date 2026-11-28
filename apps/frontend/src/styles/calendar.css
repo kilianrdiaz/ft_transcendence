@@ -1,66 +1,57 @@
-/* FullCalendar 7 (monarch theme + purple palette) styles the calendar.
-   Dark mode comes from colorScheme in SocialCalendar.
-   This file only lays out the toolbar, using the classes passed through
-   toolbarClass / toolbarTitleClass. */
+.social-calendar {
+  container-type: inline-size;
+}
+.social-calendar .planly-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.social-calendar .planly-toolbar > :nth-child(1) {
+  justify-self: start;
+}
+.social-calendar .planly-toolbar > :nth-child(2) {
+  justify-self: center;
+}
+.social-calendar .planly-toolbar > :nth-child(3) {
+  justify-self: end;
+}
+.social-calendar .planly-toolbar-title {
+  font-size: 1.25rem;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
 
-/* Toolbar: 3 fixed slots instead of the theme's wrapping flex.
-   Container queries follow the calendar width, not the window. */
-   .social-calendar {
-    container-type: inline-size;
-  }
+@container (max-width: 760px) {
   .social-calendar .planly-toolbar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 12px;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      "title title"
+      "nav views";
   }
   .social-calendar .planly-toolbar > :nth-child(1) {
-    justify-self: start;
+    grid-area: nav;
   }
   .social-calendar .planly-toolbar > :nth-child(2) {
-    justify-self: center;
+    grid-area: title;
   }
   .social-calendar .planly-toolbar > :nth-child(3) {
-    justify-self: end;
+    grid-area: views;
+  }
+}
+
+@container (max-width: 480px) {
+  .social-calendar .planly-toolbar {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "title"
+      "nav"
+      "views";
+  }
+  .social-calendar .planly-toolbar > * {
+    justify-self: center !important;
   }
   .social-calendar .planly-toolbar-title {
-    font-size: 1.25rem;
-    white-space: nowrap;
-    text-transform: capitalize;
+    font-size: 1.05rem;
   }
-  
-  /* Medium: title on top, navigation and views below */
-  @container (max-width: 760px) {
-    .social-calendar .planly-toolbar {
-      grid-template-columns: auto auto;
-      grid-template-areas:
-        "title title"
-        "nav views";
-    }
-    .social-calendar .planly-toolbar > :nth-child(1) {
-      grid-area: nav;
-    }
-    .social-calendar .planly-toolbar > :nth-child(2) {
-      grid-area: title;
-    }
-    .social-calendar .planly-toolbar > :nth-child(3) {
-      grid-area: views;
-    }
-  }
-  
-  /* Narrow: everything stacked and centered */
-  @container (max-width: 480px) {
-    .social-calendar .planly-toolbar {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "title"
-        "nav"
-        "views";
-    }
-    .social-calendar .planly-toolbar > * {
-      justify-self: center !important;
-    }
-    .social-calendar .planly-toolbar-title {
-      font-size: 1.05rem;
-    }
-  }
+}
