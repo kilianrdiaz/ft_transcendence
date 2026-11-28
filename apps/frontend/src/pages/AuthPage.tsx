@@ -2,7 +2,6 @@ import { PlanlyLogo } from "../components/ui/PlanlyLogo";
 import { TermsPage } from "./TermsPage";
 import { PrivacyPage } from "./PrivacyPage";
 import { Button } from "../components/ui/Controls";
-import { features } from "../config/features";
 import {
   useEffect,
   useRef,
@@ -86,7 +85,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   useEffect(() => {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const challenge = fragment.get("challengeId");
-    if (features.twoFactorApi && challenge) {
+    if (challenge) {
       beginTwoFactor(challenge);
       window.history.replaceState(
         null,

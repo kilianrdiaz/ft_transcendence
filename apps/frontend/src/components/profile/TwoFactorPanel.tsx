@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authApi, type TwoFactorSetup } from "../../services/auth";
 import { ApiError } from "../../services/http";
 import { field, primary, secondary, surface } from "../ui/styles";
-import { features } from "../../config/features";
 /** Backend B integration: see docs/BACKEND_2FA_NOTIFICATIONS.md for exact contract. */
 export function TwoFactorPanel() {
   const [enabled, setEnabled] = useState(false);
@@ -15,11 +14,6 @@ export function TwoFactorPanel() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
-    if (!features.twoFactorApi) {
-      setAvailable(false);
-      setLoading(false);
-      return;
-    }
     authApi
       .twoFactorStatus()
       .then((result) => {

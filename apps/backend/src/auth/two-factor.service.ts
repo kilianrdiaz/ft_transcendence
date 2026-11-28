@@ -15,10 +15,12 @@ export class TwoFactorService {
     });
   }
 
+  // Random 160-bit secret, encoded in base32 (what authenticator apps expect)
   generateSecret(): string {
     return new Secret({ size: 20 }).base32;
   }
 
+  // otpauth://totp/Planly:username?secret=...&issuer=Planly
   otpauthUrl(secret: string, username: string): string {
     return this.totp(secret, username).toString();
   }
