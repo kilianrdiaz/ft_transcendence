@@ -1,15 +1,12 @@
 @import "tailwindcss";
 
-/* Modo oscuro manual: la clase .dark la controla React en App.tsx. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Solo estilos globales que no dependen del diseño de componentes. */
 :root {
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -24,7 +21,6 @@ textarea {
   font: inherit;
 }
 
-/* Visible keyboard focus across components. */
 :where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid #7c3aed;
   outline-offset: 3px;
@@ -42,7 +38,6 @@ textarea {
   }
 }
 
-/* Layout and controls T20–T24 */
 .header-icon {
   display: inline-flex;
   align-items: center;
@@ -149,7 +144,6 @@ textarea {
   }
 }
 
-/* T40: unlayered header-icon display must not override responsive utilities. */
 .header-icon.desktop-theme-trigger {
   display: none;
 }
