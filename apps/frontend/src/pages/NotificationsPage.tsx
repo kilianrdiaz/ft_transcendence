@@ -8,6 +8,7 @@ import { NotificationItem } from "../components/ui/NotificationItem";
 import { useNotificationActions } from "../hooks/useNotificationActions";
 import { secondary, surface } from "../components/ui/styles";
 import { PageHeading } from "../components/ui/PageHeading";
+
 export function NotificationsPage() {
   const { version, unreadCount } = useRealtime();
   const [filter, setFilter] = useState("all");
@@ -18,6 +19,7 @@ export function NotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const actions = useNotificationActions(() => setRevision((n) => n + 1));
+
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -36,6 +38,7 @@ export function NotificationsPage() {
       });
     return () => controller.abort();
   }, [page, filter, kind, revision, version]);
+  
   return (
     <>
       <PageHeading
