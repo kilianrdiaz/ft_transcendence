@@ -1,6 +1,6 @@
 import { field } from "./styles";
 const pad = (n: number) => String(n).padStart(2, "0");
-/** Explicit numeric hour/minute selects, independent of OS/browser locale. */
+
 export function TimeInput24({
   value,
   onChange,
