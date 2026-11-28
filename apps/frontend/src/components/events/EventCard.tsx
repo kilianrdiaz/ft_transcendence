@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import type { EventItem } from "../../types";
 import { eventDateLabel } from "../../utils/dates";
 import { readableTextColor } from "../../utils/eventColors";
-/** Keep the selected color, consistent media area, and aligned actions. */
+
 export function EventCard({
   event,
   onClick,
@@ -92,7 +92,11 @@ export function EventCard({
           <strong>ti</strong>
         ) : (
           <Link
-            to={event.group ? "/groups" : `/profile/${encodeURIComponent(event.ownerId)}`}
+            to={
+              event.group
+                ? "/groups"
+                : `/profile/${encodeURIComponent(event.ownerId)}`
+            }
             className="font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ color: foreground }}
           >
