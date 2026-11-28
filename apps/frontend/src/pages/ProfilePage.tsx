@@ -1,5 +1,4 @@
 import { AvatarPicker } from "../components/profile/AvatarPicker";
-import { DataPanel } from "../components/profile/DataPanel";
 import { useToast } from "../app/ToastProvider";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../app/AuthProvider";
@@ -9,6 +8,7 @@ import { PageHeading } from "../components/ui/PageHeading";
 import { TwoFactorPanel } from "../components/profile/TwoFactorPanel";
 import { danger, field, primary, surface } from "../components/ui/styles";
 import { useConfirm } from "../app/ConfirmProvider";
+
 export function ProfilePage() {
   const toast = useToast();
   const { user, updateProfile, logout } = useAuth();
@@ -168,7 +168,6 @@ export function ProfilePage() {
             </button>
           </form>
           <TwoFactorPanel />
-          <DataPanel />
           <button
             type="button"
             className={`${danger} justify-self-start`}
