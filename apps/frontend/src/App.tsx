@@ -22,6 +22,7 @@ import { PublicProfilePage } from "./pages/PublicProfilePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { TermsPage } from "./pages/TermsPage";
 import { ConfirmProvider } from "./app/ConfirmProvider";
+
 function PrivateLayout() {
   const { user, loading } = useAuth();
   if (loading)
@@ -33,6 +34,7 @@ function PrivateLayout() {
   if (!user) return <Navigate to="/login" replace />;
   return <AppLayout />;
 }
+
 function SessionProviders({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   return (
@@ -43,45 +45,46 @@ function SessionProviders({ children }: { children: ReactNode }) {
     </AppProvider>
   );
 }
+
 export default function App() {
   return (
-      <BrowserRouter>
-        <ToastProvider>
-          <ConfirmProvider>
-            <AuthProvider>
-              <SessionProviders>
-                <Routes>
-                  <Route path="/" element={<WelcomePage />} />
-                  <Route path="/login" element={<AuthPage mode="login" />} />
+    <BrowserRouter>
+      <ToastProvider>
+        <ConfirmProvider>
+          <AuthProvider>
+            <SessionProviders>
+              <Routes>
+                <Route path="/" element={<WelcomePage />} />
+                <Route path="/login" element={<AuthPage mode="login" />} />
+                <Route
+                  path="/register"
+                  element={<AuthPage mode="register" />}
+                />
+                <Route path="/status" element={<StatusPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route element={<PrivateLayout />}>
+                  <Route path="/home" element={<HomePage />} />
+                  <Route path="/calendar" element={<CalendarPage />} />
+                  <Route path="/explore" element={<ExplorePage />} />
+                  <Route path="/my-events" element={<MyEventsPage />} />
+                  <Route path="/groups" element={<GroupsPage />} />
+                  <Route path="/friends" element={<FriendsPage />} />
                   <Route
-                    path="/register"
-                    element={<AuthPage mode="register" />}
+                    path="/notifications"
+                    element={<NotificationsPage />}
                   />
-                  <Route path="/status" element={<StatusPage />} />
-                  <Route path="/privacy" element={<PrivacyPage />} />
-                  <Route path="/terms" element={<TermsPage />} />
-                  <Route element={<PrivateLayout />}>
-                    <Route path="/home" element={<HomePage />} />
-                    <Route path="/calendar" element={<CalendarPage />} />
-                    <Route path="/explore" element={<ExplorePage />} />
-                    <Route path="/my-events" element={<MyEventsPage />} />
-                    <Route path="/groups" element={<GroupsPage />} />
-                    <Route path="/friends" element={<FriendsPage />} />
-                    <Route
-                      path="/notifications"
-                      element={<NotificationsPage />}
-                    />
-                    <Route path="/messages" element={<MessagesPage />} />
-                    <Route path="/messages/:chatId" element={<MessagesPage />} />
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/profile/:id" element={<PublicProfilePage />} />
-                  </Route>
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </SessionProviders>
-            </AuthProvider>
-          </ConfirmProvider>
-        </ToastProvider>
-      </BrowserRouter>
+                  <Route path="/messages" element={<MessagesPage />} />
+                  <Route path="/messages/:chatId" element={<MessagesPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/profile/:id" element={<PublicProfilePage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </SessionProviders>
+          </AuthProvider>
+        </ConfirmProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }
