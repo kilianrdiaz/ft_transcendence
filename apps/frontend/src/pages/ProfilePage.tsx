@@ -7,15 +7,17 @@ import { useApp } from "../app/AppProvider";
 import { Avatar } from "../components/ui/Avatar";
 import { PageHeading } from "../components/ui/PageHeading";
 import { TwoFactorPanel } from "../components/profile/TwoFactorPanel";
-import { field, primary, surface } from "../components/ui/styles";
+import { danger, field, primary, surface } from "../components/ui/styles";
+import { useConfirm } from "../app/ConfirmProvider";
 export function ProfilePage() {
   const toast = useToast();
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, logout } = useAuth();
+  const ask = useConfirm();
   const { reloadEvents } = useApp();
   const [name, setName] = useState(user?.displayName ?? "");
   const [bio, setBio] = useState(user?.bio ?? "");
   const [avatar, setAvatar] = useState<string | undefined>(
-    user?.avatarUrl ?? undefined,
+    user?.avatarUrl ?? undefined
   );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,13 +45,25 @@ export function ProfilePage() {
     } catch (err) {
       toast(
         err instanceof Error ? err.message : "No se pudo guardar el perfil",
-        true,
+        true
       );
       setNotice(
-        err instanceof Error ? err.message : "No se pudo guardar el perfil",
+        err instanceof Error ? err.message : "No se pudo guardar el perfil"
       );
     } finally {
       setBusy(false);
+    }
+  }
+  async function confirmLogout() {
+    const ok = await ask({
+      title: "¿Cerrar sesión?",
+      confirmLabel: "Cerrar sesión",
+    });
+    if (!ok) return;
+    try {
+      await logout();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "No se pudo cerrar sesión", true);
     }
   }
   return (
@@ -155,6 +169,13 @@ export function ProfilePage() {
           </form>
           <TwoFactorPanel />
           <DataPanel />
+          <button
+            type="button"
+            className={`${danger} justify-self-start`}
+            onClick={() => void confirmLogout()}
+          >
+            Cerrar sesión
+          </button>
         </div>
       </section>
     </>
