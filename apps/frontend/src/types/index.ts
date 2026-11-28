@@ -1,6 +1,7 @@
 export type Theme = "light" | "dark";
 export type Visibility = "PUBLIC" | "PRIVATE" | "SHARED" | "PERSONAL" | "GROUP";
 export type ParticipantStatus = "INVITED" | "ACCEPTED" | "DECLINED";
+
 export type EventParticipant = {
   eventId: string;
   userId: string;
@@ -12,6 +13,7 @@ export type EventParticipant = {
     avatarUrl: string | null;
   };
 };
+
 export type EventItem = {
   id: string;
   ownerId: string;
@@ -34,6 +36,7 @@ export type EventItem = {
   participants: EventParticipant[];
   group: { id: string; name: string } | null;
 };
+
 export type EventFormValues = {
   title: string;
   date: string;
