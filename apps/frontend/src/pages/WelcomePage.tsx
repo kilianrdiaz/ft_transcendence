@@ -4,6 +4,7 @@ import { useApp } from "../app/AppProvider";
 import { Icon } from "../components/ui/Icon";
 import { PlanlyLogo } from "../components/ui/PlanlyLogo";
 import friendsHero from "../assets/hero-friends.webp";
+
 export function WelcomePage() {
   const { user, loading } = useAuth();
   const { theme, toggleTheme } = useApp();
@@ -11,6 +12,7 @@ export function WelcomePage() {
     return (
       <div className="grid min-h-screen place-items-center">Cargando…</div>
     );
+
   if (user) return <Navigate to="/home" replace />;
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f4ff] text-slate-900 dark:bg-slate-950 dark:text-white">
