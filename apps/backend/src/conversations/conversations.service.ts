@@ -14,7 +14,7 @@ const chatInclude = {
     include: { user: { select: { displayName: true, avatarUrl: true } } },
   },
   messages: { orderBy: { createdAt: 'desc' }, take: 1 },
-  event: { select: { title: true } },
+  event: { select: { title: true, groupId: true } },
 } satisfies Prisma.ConversationInclude;
 
 type ChatWithRelations = Prisma.ConversationGetPayload<{
@@ -53,17 +53,21 @@ export class ConversationsService {
         avatarUrl: p.user.avatarUrl,
       })),
       lastMessage: c.messages[0] ?? null,
+      groupId: c.event?.groupId ?? null,
     };
   }
 
   async findAll(userId: string) {
     const conversations = await this.prisma.conversation.findMany({
       where: {
-        participants: {
-          some: {
-            userId,
-          },
-        },
+        participants: { some: { userId } },
+        // Event chats only show up once they have messages
+        // or the user opened them (lastReadAt is set in openEventChat)
+        OR: [
+          { type: 'DIRECT' },
+          { messages: { some: {} } },
+          { participants: { some: { userId, lastReadAt: { not: null } } } },
+        ],
       },
       include: chatInclude,
     });
@@ -154,6 +158,11 @@ export class ConversationsService {
       update: {},
     });
     await this.addParticipantIfMissing(chat.id, userId);
+    // Opening the chat on purpose makes it visible in the list (see findAll)
+    await this.prisma.conversationParticipant.updateMany({
+      where: { conversationId: chat.id, userId, lastReadAt: null },
+      data: { lastReadAt: new Date() },
+    });
     this.gateway.notifyConversationUpdated(
       chat.id,
       await this.findParticipantIds(chat.id),

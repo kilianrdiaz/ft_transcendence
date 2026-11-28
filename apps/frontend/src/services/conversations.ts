@@ -4,6 +4,7 @@ export type ApiConversation = {
   type: "DIRECT" | "EVENT";
   eventId?: string | null;
   title?: string | null;
+  groupId?: string | null;
   unreadCount?: number;
   participants: {
     userId: string;

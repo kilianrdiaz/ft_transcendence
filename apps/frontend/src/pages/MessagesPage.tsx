@@ -79,8 +79,8 @@ export function MessagesPage() {
               setMessages((old) =>
                 data.reduce(
                   merge,
-                  old.filter((m) => m.conversationId === current),
-                ),
+                  old.filter((m) => m.conversationId === current)
+                )
               );
           })
           .catch(() => {});
@@ -111,7 +111,7 @@ export function MessagesPage() {
         (ack: ChatAck) => {
           if (!ack?.ok && !cancelled)
             setError(ack?.error ?? "No se pudo abrir el chat");
-        },
+        }
       );
     };
     if (socket?.connected) join();
@@ -123,8 +123,8 @@ export function MessagesPage() {
           setMessages((old) =>
             data.reduce(
               merge,
-              old.filter((m) => m.conversationId === activeId),
-            ),
+              old.filter((m) => m.conversationId === activeId)
+            )
           );
           setLoadedId(activeId);
         }
@@ -132,7 +132,7 @@ export function MessagesPage() {
       .catch((err) => {
         if (!cancelled)
           setError(
-            err instanceof Error ? err.message : "Error en el historial",
+            err instanceof Error ? err.message : "Error en el historial"
           );
       });
     return () => {
@@ -159,7 +159,7 @@ export function MessagesPage() {
       void markRead(activeId, latest.id).catch((e) => {
         readRef.current = "";
         setError(
-          e instanceof Error ? e.message : "No se pudo marcar como leído",
+          e instanceof Error ? e.message : "No se pudo marcar como leído"
         );
       });
     };
@@ -186,12 +186,10 @@ export function MessagesPage() {
     try {
       const socket = socketRef.current;
       if (socket?.connected) {
-        const ack = (await socket
-          .timeout(7000)
-          .emitWithAck("message:send", {
-            conversationId: activeId,
-            content,
-          })) as ChatAck;
+        const ack = (await socket.timeout(7000).emitWithAck("message:send", {
+          conversationId: activeId,
+          content,
+        })) as ChatAck;
         if (!ack.ok) throw new Error(ack.error ?? "No se pudo enviar");
         if (ack.message) setMessages((old) => merge(old, ack.message!));
       } else {
@@ -220,7 +218,9 @@ export function MessagesPage() {
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className={pageTitle}>Mensajes</h1>
         <span
-          className={`text-xs font-semibold ${online ? "text-emerald-600" : "text-amber-600"}`}
+          className={`text-xs font-semibold ${
+            online ? "text-emerald-600" : "text-amber-600"
+          }`}
         >
           {online ? "● En tiempo real" : "● Reconectando / REST"}
         </span>
@@ -242,7 +242,9 @@ export function MessagesPage() {
           className={`${surface} grid min-w-0 min-h-[260px] h-[min(65dvh,650px)] md:h-[min(72dvh,650px)] overflow-hidden md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]`}
         >
           <div
-            className={`${activeId ? "hidden md:block" : "block"} min-w-0 overflow-y-auto border-r border-slate-200 dark:border-slate-700`}
+            className={`${
+              activeId ? "hidden md:block" : "block"
+            } min-w-0 overflow-y-auto border-r border-slate-200 dark:border-slate-700`}
           >
             {chats.map((c) => {
               const other = c.participants.find((p) => p.userId !== user.id);
@@ -256,11 +258,26 @@ export function MessagesPage() {
                     setMessages([]);
                     navigate(`/messages/${c.id}`);
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-3 px-2 py-4 text-left sm:px-4 ${c.id === activeId ? "bg-violet-100 dark:bg-violet-900/40" : "hover:bg-slate-50 dark:hover:bg-slate-800"}`}
+                  className={`flex w-full cursor-pointer items-center gap-3 px-2 py-4 text-left sm:px-4 ${
+                    c.id === activeId
+                      ? "bg-violet-100 dark:bg-violet-900/40"
+                      : "hover:bg-slate-50 dark:hover:bg-slate-800"
+                  }`}
                 >
                   <Avatar
                     name={c.title ?? other?.displayName ?? "Amigo"}
-                    imageUrl={avatarFor(other?.userId, other?.avatarUrl)}
+                    imageUrl={
+                      c.type === "EVENT"
+                        ? null
+                        : avatarFor(other?.userId, other?.avatarUrl)
+                    }
+                    icon={
+                      c.type === "EVENT"
+                        ? c.groupId
+                          ? "users"
+                          : "calendar"
+                        : undefined
+                    }
                   />
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate text-sm">
@@ -283,7 +300,9 @@ export function MessagesPage() {
             })}
           </div>
           <section
-            className={`${activeId ? "flex" : "hidden md:flex"} min-h-0 min-w-0 flex-col`}
+            className={`${
+              activeId ? "flex" : "hidden md:flex"
+            } min-h-0 min-w-0 flex-col`}
           >
             <div className="flex items-center gap-3 border-b border-slate-200 p-3 dark:border-slate-700">
               <button
@@ -294,6 +313,12 @@ export function MessagesPage() {
               >
                 <Icon name="back" />
               </button>
+              {active?.type === "EVENT" && (
+                <Avatar
+                  name={active.title ?? "Evento"}
+                  icon={active.groupId ? "users" : "calendar"}
+                />
+              )}
               {active?.type !== "EVENT" && peer && (
                 <Link
                   to={`/profile/${encodeURIComponent(peer.userId)}`}
@@ -312,8 +337,8 @@ export function MessagesPage() {
                     {active?.type === "EVENT"
                       ? "Evento"
                       : active
-                        ? "1 a 1"
-                        : ""}
+                      ? "1 a 1"
+                      : ""}
                   </span>
                 </h2>
                 {active?.type !== "EVENT" && peer && (
@@ -344,13 +369,13 @@ export function MessagesPage() {
               {visibleMessages.map((m, index) => {
                 const own = m.senderId === user.id;
                 const participant = active?.participants.find(
-                  (p) => p.userId === m.senderId,
+                  (p) => p.userId === m.senderId
                 );
                 const name = own
                   ? "Tú"
-                  : (m.sender?.displayName ??
+                  : m.sender?.displayName ??
                     participant?.displayName ??
-                    "Usuario anterior");
+                    "Usuario anterior";
                 const group = active?.type === "EVENT";
                 const newDay =
                   index === 0 ||
@@ -364,7 +389,7 @@ export function MessagesPage() {
                         role="separator"
                         aria-label={chatDayLabel(
                           m.createdAt,
-                          new Date(`${today}T12:00:00`),
+                          new Date(`${today}T12:00:00`)
                         )}
                       >
                         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
@@ -374,37 +399,49 @@ export function MessagesPage() {
                         >
                           {chatDayLabel(
                             m.createdAt,
-                            new Date(`${today}T12:00:00`),
+                            new Date(`${today}T12:00:00`)
                           )}
                         </time>
                         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
                       </div>
                     )}
                     <div
-                      className={`flex min-w-0 max-w-[85%] items-end gap-2 ${own ? "self-end" : "self-start"}`}
+                      className={`flex min-w-0 max-w-[85%] items-end gap-2 ${
+                        own ? "self-end" : "self-start"
+                      }`}
                     >
                       {group && !own && (
                         <Avatar
                           name={name}
                           imageUrl={avatarFor(
                             m.senderId,
-                            m.sender?.avatarUrl ?? participant?.avatarUrl,
+                            m.sender?.avatarUrl ?? participant?.avatarUrl
                           )}
                         />
                       )}
                       <div
-                        className={`min-w-0 max-w-[min(70vw,560px)] [overflow-wrap:anywhere] rounded-2xl px-4 py-3 text-sm ${own ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"}`}
+                        className={`min-w-0 max-w-[min(70vw,560px)] [overflow-wrap:anywhere] rounded-2xl px-4 py-3 text-sm ${
+                          own
+                            ? "bg-violet-600 text-white"
+                            : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
+                        }`}
                       >
                         {group && (
                           <p
-                            className={`mb-1 text-xs font-bold ${own ? "text-white" : senderColor(m.senderId)}`}
+                            className={`mb-1 text-xs font-bold ${
+                              own ? "text-white" : senderColor(m.senderId)
+                            }`}
                           >
                             {name}
                           </p>
                         )}
                         <p className="whitespace-pre-wrap">{m.content}</p>
                         <time
-                          className={`mt-1 block text-right text-xs ${own ? "text-white" : "text-slate-600 dark:text-slate-300"}`}
+                          className={`mt-1 block text-right text-xs ${
+                            own
+                              ? "text-white"
+                              : "text-slate-600 dark:text-slate-300"
+                          }`}
                           dateTime={m.createdAt}
                         >
                           {chatTime(m.createdAt)}
@@ -424,7 +461,7 @@ export function MessagesPage() {
                 disabled={!activeId || busy}
                 onSelect={(emoji) =>
                   setDraft((old) =>
-                    old.length + emoji.length <= 2000 ? old + emoji : old,
+                    old.length + emoji.length <= 2000 ? old + emoji : old
                   )
                 }
               />
