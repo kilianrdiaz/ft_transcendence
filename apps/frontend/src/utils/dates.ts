@@ -5,22 +5,25 @@ export function localToday(): string {
     "0"
   )}-${String(now.getDate()).padStart(2, "0")}`;
 }
+
 export function shortDate(value: string): string {
   return new Date(`${value}T12:00:00`).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "short",
   });
 }
+
 export function longDate(value: string): string {
   return new Date(`${value}T12:00:00`).toLocaleDateString("es-ES", {
     dateStyle: "full",
   });
 }
+
 export function localDateTime(date: string, time: string): Date {
   return new Date(`${date}T${time}:00`);
 }
 
-/** Local calendar day (not UTC): messages near midnight belong to the user's day. */
+
 export function chatDayKey(timestamp: string | Date): string {
   const d = new Date(timestamp);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
@@ -28,6 +31,7 @@ export function chatDayKey(timestamp: string | Date): string {
     "0"
   )}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
 export function chatDayLabel(timestamp: string, now = new Date()): string {
   const key = chatDayKey(timestamp);
   if (key === chatDayKey(now)) return "Hoy";
@@ -40,6 +44,7 @@ export function chatDayLabel(timestamp: string, now = new Date()): string {
     year: "numeric",
   });
 }
+
 export function chatTime(timestamp: string): string {
   return new Date(timestamp).toLocaleTimeString("es-ES", {
     hour: "2-digit",
@@ -48,13 +53,13 @@ export function chatTime(timestamp: string): string {
   });
 }
 
-/** Dates and times are local to the viewer, as in the existing event form. */
 export type EventInterval = {
   date: string;
   endDate: string;
   time: string;
   endTime: string;
 };
+
 export function eventInterval(event: EventInterval): [Date, Date] {
   return [
     localDateTime(event.date, event.time),
@@ -62,7 +67,6 @@ export function eventInterval(event: EventInterval): [Date, Date] {
   ];
 }
 
-/** Compact labels for cards; full labels for details and sharing. */
 export function eventDateLabel(event: EventInterval, detailed = false): string {
   const { date, endDate, time, endTime } = event;
   if (date === endDate)
@@ -83,7 +87,6 @@ export function eventDateLabel(event: EventInterval, detailed = false): string {
   return `${label(date)} · ${time} — ${label(endDate)} · ${endTime}`;
 }
 
-/** The filter includes every event that intersects the selected calendar days. */
 export function intersectsDateRange(
   event: EventInterval,
   from: string | null,
