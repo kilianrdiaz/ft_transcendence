@@ -10,6 +10,7 @@ import { field, primary, pageTitle, surface } from "../components/ui/styles";
 import { conversationsApi, type ApiMessage } from "../services/conversations";
 import { chatDayKey, chatDayLabel, chatTime } from "../utils/dates";
 import { type ChatAck } from "../services/socket";
+
 const senderColors = [
   "text-violet-700 dark:text-violet-300",
   "text-blue-700 dark:text-blue-300",
@@ -17,12 +18,14 @@ const senderColors = [
   "text-rose-700 dark:text-rose-300",
   "text-amber-800 dark:text-amber-300",
 ];
+
 function senderColor(id: string) {
   return senderColors[
     Array.from(id).reduce((sum, c) => sum + c.charCodeAt(0), 0) %
       senderColors.length
   ];
 }
+
 const merge = (old: ApiMessage[], incoming: ApiMessage) =>
   old.some((m) => m.id === incoming.id)
     ? old
@@ -42,6 +45,7 @@ export function MessagesPage() {
     error: chatError,
   } = useChat();
   const [today, setToday] = useState(() => chatDayKey(new Date()));
+
   useEffect(() => {
     const refresh = () => setToday(chatDayKey(new Date()));
     const timer = window.setInterval(refresh, 30000);
@@ -51,6 +55,7 @@ export function MessagesPage() {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, []);
+
   const [messages, setMessages] = useState<ApiMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -95,11 +100,13 @@ export function MessagesPage() {
   const active = chats.find((c) => c.id === chatId);
   const activeId = active?.id;
   currentConversationRef.current = activeId;
+
   useEffect(() => {
     setMessages((old) => old.filter((m) => m.conversationId === activeId));
     setLoadedId(undefined);
     readRef.current = "";
   }, [activeId]);
+
   useEffect(() => {
     if (!user || !activeId) return;
     let cancelled = false;
@@ -173,6 +180,7 @@ export function MessagesPage() {
       document.removeEventListener("visibilitychange", read);
     };
   }, [messages, activeId, loadedId, user?.id, markRead]);
+
   useEffect(() => {
     const el = historyRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -204,15 +212,19 @@ export function MessagesPage() {
       setBusy(false);
     }
   }
+
   if (authLoading) return <p>Comprobando sesión…</p>;
   if (!user) return <p>Inicia sesión para ver tus mensajes.</p>;
+
   const visibleMessages = messages.filter((m) => m.conversationId === activeId);
   const peer = active?.participants.find((p) => p.userId !== user.id);
+
   function avatarFor(id?: string, apiUrl?: string | null) {
     return (
       apiUrl ?? friends.find((friend) => friend.id === id)?.avatarUrl ?? null
     );
   }
+  
   return (
     <>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
