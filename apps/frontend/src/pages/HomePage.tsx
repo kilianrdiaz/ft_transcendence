@@ -5,6 +5,7 @@ import { useAuth } from "../app/AuthProvider";
 import { EventCard } from "../components/events/EventCard";
 import { EmptyState } from "../components/ui/EmptyState";
 import { primary, sectionTitle } from "../components/ui/styles";
+
 export function HomePage() {
   const { events, openEvent, openCreate } = useApp();
   const { user } = useAuth();
@@ -12,6 +13,7 @@ export function HomePage() {
     .slice()
     .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
     .slice(0, 4);
+    
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
