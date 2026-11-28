@@ -7,6 +7,7 @@ import { Avatar } from "../ui/Avatar";
 import { NotificationsBell } from "./NotificationsBell";
 import { MessagesBell } from "./MessagesBell";
 import { Icon } from "../ui/Icon";
+
 export function Header({
   onMenu,
   menuOpen,
@@ -35,7 +36,7 @@ export function Header({
             e.visibility !== "PERSONAL" &&
             `${e.title} ${e.location} ${e.description}`
               .toLowerCase()
-              .includes(search.trim().toLowerCase()),
+              .includes(search.trim().toLowerCase())
         )
         .slice(0, 5)
     : [];
@@ -71,7 +72,7 @@ export function Header({
         <span className="sr-only">Buscar eventos o lugares...</span>
         <input
           className="w-full min-w-0 bg-transparent text-sm outline-none"
-          placeholder= "Buscar eventos o lugares..."
+          placeholder="Buscar eventos o lugares..."
           value={search}
           aria-label="Buscar eventos o lugares..."
           onFocus={() => setSuggest(true)}
@@ -108,8 +109,7 @@ export function Header({
         )}
       </form>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <span className="hidden lg:inline-flex">
-        </span>
+        <span className="hidden lg:inline-flex"></span>
         <button
           type="button"
           className="header-icon desktop-theme-trigger"

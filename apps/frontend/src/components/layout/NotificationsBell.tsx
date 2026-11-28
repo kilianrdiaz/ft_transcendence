@@ -4,6 +4,7 @@ import { useRealtime } from "../../app/RealtimeProvider";
 import { Icon } from "../ui/Icon";
 import { NotificationItem } from "../ui/NotificationItem";
 import { useNotificationActions } from "../../hooks/useNotificationActions";
+
 export function NotificationsBell() {
   const { notifications, unreadCount, error, reload, connected } =
     useRealtime();
@@ -13,12 +14,14 @@ export function NotificationsBell() {
   const location = useLocation();
   const actions = useNotificationActions();
   const previousPath = useRef(location.pathname);
+
   useEffect(() => {
     if (previousPath.current !== location.pathname) {
       previousPath.current = location.pathname;
       setOpen(false);
     }
   }, [location.pathname]);
+
   useEffect(() => {
     if (!open) return;
     const close = (e: KeyboardEvent) => {
@@ -38,9 +41,11 @@ export function NotificationsBell() {
       document.removeEventListener("click", outside, true);
     };
   }, [open]);
+
   useEffect(() => {
     if (open) void reload();
   }, [open, reload]);
+  
   const items = notifications
     .filter((n) => filter === "all" || !n.readAt)
     .slice(0, 6);

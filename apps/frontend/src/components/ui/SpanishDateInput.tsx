@@ -1,20 +1,26 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { field } from "./styles";
 import { Icon } from "./Icon";
+
 const display = (iso: string) => iso.split("-").reverse().join("/");
 const pad = (n: number) => String(n).padStart(2, "0");
+
 const localISO = (d: Date) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
 const firstMonth = (iso: string) => {
   const d = iso ? new Date(`${iso}T12:00:00`) : new Date();
   const safe = Number.isNaN(d.getTime()) ? new Date() : d;
   return new Date(safe.getFullYear(), safe.getMonth(), 1);
 };
+
 const fullDate = new Intl.DateTimeFormat("es-ES", { dateStyle: "full" });
+
 const monthName = new Intl.DateTimeFormat("es-ES", {
   month: "long",
   year: "numeric",
 });
+
 export function SpanishDateInput({
   value,
   onChange,

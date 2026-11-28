@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { primary, secondary, field, surface } from "./styles";
+
 export function Button({
   variant = "primary",
   className = "",
@@ -11,22 +12,31 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`${variant === "primary" ? primary : variant === "secondary" ? secondary : "rounded-xl bg-rose-700 px-4 py-2 text-white"} disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`${
+        variant === "primary"
+          ? primary
+          : variant === "secondary"
+          ? secondary
+          : "rounded-xl bg-rose-700 px-4 py-2 text-white"
+      } disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     />
   );
 }
+
 export function Input({
   className = "",
   ...props
 }: ComponentPropsWithoutRef<"input">) {
   return <input {...props} className={`${field} ${className}`} />;
 }
+
 export function Select({
   className = "",
   ...props
 }: ComponentPropsWithoutRef<"select">) {
   return <select {...props} className={`${field} ${className}`} />;
 }
+
 export function Card({
   children,
   className = "",
@@ -38,6 +48,7 @@ export function Card({
     <section className={`${surface} p-5 ${className}`}>{children}</section>
   );
 }
+
 export function Badge({ children }: { children: ReactNode }) {
   return (
     <span className="rounded-full bg-violet-100 px-2 py-1 text-xs font-semibold text-violet-900 dark:bg-violet-950 dark:text-violet-200">
@@ -45,6 +56,7 @@ export function Badge({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
 export function Spinner({ label = "Cargando…" }: { label?: string }) {
   return (
     <p role="status" className="flex items-center gap-2 text-sm">
@@ -56,6 +68,7 @@ export function Spinner({ label = "Cargando…" }: { label?: string }) {
     </p>
   );
 }
+
 export function Field({
   label,
   children,
@@ -70,6 +83,7 @@ export function Field({
     </label>
   );
 }
+
 export function Notice({
   children,
   error = false,
@@ -80,7 +94,11 @@ export function Notice({
   return (
     <p
       role={error ? "alert" : "status"}
-      className={`rounded-xl p-3 text-sm ${error ? "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-100" : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"}`}
+      className={`rounded-xl p-3 text-sm ${
+        error
+          ? "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-100"
+          : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+      }`}
     >
       {children}
     </p>
