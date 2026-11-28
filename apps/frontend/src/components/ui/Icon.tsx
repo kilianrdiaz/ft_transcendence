@@ -33,7 +33,9 @@ const paths = {
   racket:
     "M8 16L3 21 M8 16C2 10 10 2 16 3c6 1 6 8 1 12-3 3-6 4-9 1z M8 9l7 7 M11 6l7 7 M7 13l9-8",
 } as const;
+
 export type IconName = keyof typeof paths;
+
 export function Icon({
   name,
   ...props
@@ -55,6 +57,7 @@ export function Icon({
     </svg>
   );
 }
+
 export function eventIcon(category: string, title = ""): IconName {
   if (category === "Deporte") {
     if (/running|correr|carrera/i.test(title)) return "running";
