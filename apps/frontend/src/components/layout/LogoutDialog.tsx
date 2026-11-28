@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../app/AuthProvider";
 import { useToast } from "../../app/ToastProvider";
+
 export function LogoutDialog({
   open,
   close,
@@ -55,8 +56,8 @@ export function LogoutDialog({
               .catch((e) =>
                 toast(
                   e instanceof Error ? e.message : "No se pudo cerrar sesión",
-                  true,
-                ),
+                  true
+                )
               )
               .finally(() => setBusy(false));
           }}
