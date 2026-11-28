@@ -7,6 +7,7 @@ import type {
   ParticipantStatus,
   Visibility,
 } from "../types";
+
 export type ApiEvent = {
   id: string;
   ownerId: string;
@@ -31,8 +32,9 @@ export type ApiEvent = {
   attending: boolean;
   participantStatus: ParticipantStatus | null;
   participants: EventParticipant[];
-  group : {id: string; name: string} | null;
+  group: { id: string; name: string } | null;
 };
+
 export type CreateEventRequest = {
   title: string;
   description: string | null;
@@ -47,6 +49,7 @@ export type CreateEventRequest = {
   illustrationIndex?: number | null;
   inviteeIds: string[];
 };
+
 function localDateTime(iso: string) {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -55,6 +58,7 @@ function localDateTime(iso: string) {
     time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
   };
 }
+
 export function fromApiEvent(dto: ApiEvent): EventItem {
   const start = localDateTime(dto.startsAt),
     end = localDateTime(dto.endsAt);
@@ -81,6 +85,7 @@ export function fromApiEvent(dto: ApiEvent): EventItem {
     group: dto.group ?? null,
   };
 }
+
 export function toEventRequest(form: EventFormValues): CreateEventRequest {
   const [start, end] = eventInterval(form);
   if (
@@ -104,7 +109,9 @@ export function toEventRequest(form: EventFormValues): CreateEventRequest {
     inviteeIds: form.inviteeIds,
   };
 }
+
 const eventUrl = (id: string) => `/events/${encodeURIComponent(id)}`;
+
 export const eventsApi = {
   list: () => http<ApiEvent[]>("/events"),
   byId: (id: string) => http<ApiEvent>(eventUrl(id)),
@@ -135,6 +142,6 @@ export const eventsApi = {
   removeParticipant: (eventId: string, userId: string) =>
     http<ApiEvent>(
       `${eventUrl(eventId)}/participants/${encodeURIComponent(userId)}`,
-      { method: "DELETE" },
+      { method: "DELETE" }
     ),
 };

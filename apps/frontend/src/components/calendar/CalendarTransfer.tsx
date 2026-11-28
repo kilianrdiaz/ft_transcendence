@@ -9,7 +9,6 @@ import { danger, muted } from "../ui/styles";
 
 const MAX_FILE = 2_000_000;
 
-/** Export, import (JSON) and bulk delete of the user's own personal events. */
 export function CalendarTransfer({ onClose }: { onClose: () => void }) {
   const { events, reloadEvents } = useApp();
   const toast = useToast();
@@ -20,7 +19,6 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
   const [ids, setIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [inputKey, setInputKey] = useState(0);
-  // Same rule as the backend: only own events that are not group events
   const own = events.filter((e) => e.owned && !e.group);
 
   async function run(work: () => Promise<void>) {
@@ -50,7 +48,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
       setErrors(result.errors ?? []);
       toast(
         `${result.imported} eventos importados`,
-        result.imported === 0 && (result.errors?.length ?? 0) > 0,
+        result.imported === 0 && (result.errors?.length ?? 0) > 0
       );
     });
 
@@ -120,10 +118,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
               }
             }}
           />
-          <Button
-            disabled={busy || !file}
-            onClick={() => void importEvents()}
-          >
+          <Button disabled={busy || !file} onClick={() => void importEvents()}>
             Importar
           </Button>
           {errors.length > 0 && (
@@ -170,7 +165,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
                         setIds((old) =>
                           e.target.checked
                             ? [...old, ev.id]
-                            : old.filter((id) => id !== ev.id),
+                            : old.filter((id) => id !== ev.id)
                         )
                       }
                     />

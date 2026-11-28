@@ -25,6 +25,7 @@ type AuthContextValue = {
   logout: () => Promise<void>;
   updateProfile: (changes: UpdateProfileInput) => Promise<void>;
 };
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -56,16 +57,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPendingChallenge(result.challengeId);
       return false;
     }
-    // Always hydrate from /me, which includes email (login does not).
     setUser(await authApi.me());
     return true;
   };
+
   const verifyTwoFactor = async (code: string) => {
     if (!pendingChallenge) throw new Error("No hay verificación pendiente");
     await authApi.twoFactorVerify(pendingChallenge, code);
     setUser(await authApi.me());
     setPendingChallenge(null);
   };
+
   const register = async (input: RegisterInput, avatarDataUrl?: string) => {
     await authApi.register(input);
     let account = await authApi.me();
@@ -84,11 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
   };
+
   const logout = async () => {
     await authApi.logout();
     setUser(null);
     setPendingChallenge(null);
   };
+
   const updateProfile = async (changes: UpdateProfileInput) => {
     if (!user) throw new Error("Inicia sesión");
     const avatarUrl = changes.avatarUrl?.startsWith("data:")
@@ -100,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     setUser({ ...user, ...updated });
   };
+
   return (
     <AuthContext.Provider
       value={{
@@ -119,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     </AuthContext.Provider>
   );
 }
+
 export function useAuth() {
   const value = useContext(AuthContext);
   if (!value) throw new Error("AuthProvider no disponible");

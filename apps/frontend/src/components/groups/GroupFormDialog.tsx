@@ -13,7 +13,6 @@ export type GroupFormValues = {
   memberIds: string[];
 };
 
-/** Create (no initial values, with friend picker) or edit a group. */
 export function GroupFormDialog({
   initial,
   friends = [],
@@ -21,7 +20,11 @@ export function GroupFormDialog({
   onSave,
   onClose,
 }: {
-  initial?: { name: string; description: string | null; imageUrl: string | null };
+  initial?: {
+    name: string;
+    description: string | null;
+    imageUrl: string | null;
+  };
   friends?: ApiFriend[];
   busy: boolean;
   onSave: (data: GroupFormValues) => void;

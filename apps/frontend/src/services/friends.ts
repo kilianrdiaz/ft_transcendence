@@ -1,4 +1,5 @@
 import { http } from "./http";
+
 export type ApiFriend = {
   id: string;
   username: string;
@@ -6,10 +7,12 @@ export type ApiFriend = {
   avatarUrl: string | null;
   online?: boolean | null;
 };
+
 export type SearchUser = ApiFriend & {
   friendshipStatus: "PENDING" | "ACCEPTED" | null;
   requestDirection: "OUTGOING" | "INCOMING" | null;
 };
+
 export type FriendRequest = {
   id: string;
   requesterId: string;
@@ -19,6 +22,7 @@ export type FriendRequest = {
   requester: ApiFriend;
   addressee: ApiFriend;
 };
+
 export const friendsApi = {
   list: () => http<ApiFriend[]>("/friends"),
   search: (query: string) =>

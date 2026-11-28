@@ -2,7 +2,6 @@ import type { ApiFriend } from "../../services/friends";
 import { Avatar } from "../ui/Avatar";
 import { muted } from "../ui/styles";
 
-/** Checkbox list of friends, shared by the group dialogs. */
 export function FriendChecklist({
   friends,
   selected,
@@ -18,7 +17,7 @@ export function FriendChecklist({
     onChange(
       selected.includes(id)
         ? selected.filter((x) => x !== id)
-        : [...selected, id],
+        : [...selected, id]
     );
   if (friends.length === 0) return <p className={muted}>{empty}</p>;
   return (

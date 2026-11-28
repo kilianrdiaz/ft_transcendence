@@ -11,7 +11,11 @@ import {
   type ReactNode,
 } from "react";
 import { useApp } from "../../app/AppProvider";
-import { categories, defaultEventForm, eventColors } from "../../data/eventOptions";
+import {
+  categories,
+  defaultEventForm,
+  eventColors,
+} from "../../data/eventOptions";
 import { findOverlaps } from "../../utils/overlaps";
 import { eventDateLabel, eventInterval } from "../../utils/dates";
 import type { EventFormValues, Visibility } from "../../types";
@@ -26,6 +30,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     </label>
   );
 }
+
 export function EventFormDialog() {
   const {
     creating,
@@ -43,6 +48,7 @@ export function EventFormDialog() {
   const [form, setForm] = useState<EventFormValues>(() => defaultEventForm());
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+
   useEffect(() => {
     if (!creating) return;
     const source = editingEvent ?? duplicateEvent;
@@ -76,6 +82,7 @@ export function EventFormDialog() {
     initialDate,
     creatingGroup?.id,
   ]);
+
   const conflicts = useMemo(
     () =>
       creating
@@ -87,9 +94,11 @@ export function EventFormDialog() {
         : [],
     [creating, form, events, editingEvent?.id]
   );
+
   const dialogRef = useDialogFocus(creating, () => {
     if (!busy) closeCreate();
   });
+  
   if (!creating) return null;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -147,7 +156,6 @@ export function EventFormDialog() {
             className={`${secondary} shrink-0`}
             aria-label="Cerrar formulario"
             onClick={closeCreate}
-            
           >
             <Icon name="close" />
           </button>

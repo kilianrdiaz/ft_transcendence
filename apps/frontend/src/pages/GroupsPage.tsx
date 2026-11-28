@@ -48,10 +48,9 @@ export function GroupsPage() {
 
   const loadGroups = useCallback(
     async () => setGroups(await modulesApi.groups()),
-    [],
+    []
   );
 
-  // Initial list.
   useEffect(() => {
     loadGroups().catch(() => {
       setGroups([]);
@@ -59,7 +58,6 @@ export function GroupsPage() {
     });
   }, [loadGroups, toast]);
 
-  // Detail of the selected group.
   useEffect(() => {
     if (!selectedId) return;
     let live = true;
@@ -106,8 +104,6 @@ export function GroupsPage() {
     ? friends.filter((f) => !group.members.some((m) => m.user.id === f.id))
     : [];
 
-  // ---------- Actions ----------
-  // Upload a newly picked photo (data URL) and keep existing URLs as they are.
   async function toInput(d: GroupFormValues) {
     const imageUrl = d.imageUrl?.startsWith("data:")
       ? await uploadsApi.image(d.imageUrl)
@@ -149,8 +145,9 @@ export function GroupsPage() {
             message: "Dejarás de ver y asistir a sus eventos.",
             confirmLabel: "Salir del grupo",
             danger: true,
-          },
+          }
     );
+
     if (!ok) return;
     await run(
       async () => {
@@ -160,7 +157,7 @@ export function GroupsPage() {
         await loadGroups();
         await reloadEvents();
       },
-      remove ? "Grupo eliminado" : "Has salido del grupo",
+      remove ? "Grupo eliminado" : "Has salido del grupo"
     );
   }
 
@@ -178,7 +175,7 @@ export function GroupsPage() {
       await modulesApi.setRole(
         selectedId,
         m.user.id,
-        m.role === "ADMIN" ? "MEMBER" : "ADMIN",
+        m.role === "ADMIN" ? "MEMBER" : "ADMIN"
       );
       await refresh(selectedId);
     }, "Rol actualizado");
@@ -197,7 +194,6 @@ export function GroupsPage() {
     }, `${m.user.displayName} ha sido expulsado`);
   }
 
-  // ---------- Content panel ----------
   function content() {
     if (groups && groups.length === 0)
       return (
@@ -239,9 +235,13 @@ export function GroupsPage() {
           </button>
           <Avatar name={group.name} imageUrl={group.imageUrl} />
           <div className="min-w-0 flex-1">
-            <h2 className="[overflow-wrap:anywhere] text-xl font-bold">{group.name}</h2>
+            <h2 className="[overflow-wrap:anywhere] text-xl font-bold">
+              {group.name}
+            </h2>
             {group.description && (
-              <p className={`mt-1 [overflow-wrap:anywhere] ${muted}`}>{group.description}</p>
+              <p className={`mt-1 [overflow-wrap:anywhere] ${muted}`}>
+                {group.description}
+              </p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -294,7 +294,9 @@ export function GroupsPage() {
                   : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
               }`}
             >
-              {t === "events" ? "Eventos" : `Miembros (${group.members.length})`}
+              {t === "events"
+                ? "Eventos"
+                : `Miembros (${group.members.length})`}
             </button>
           ))}
         </div>
@@ -335,7 +337,10 @@ export function GroupsPage() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-bold">Miembros</h3>
                 {isAdmin && (
-                  <Button className={small} onClick={() => setDialog("members")}>
+                  <Button
+                    className={small}
+                    onClick={() => setDialog("members")}
+                  >
                     + Añadir miembros
                   </Button>
                 )}
@@ -373,7 +378,9 @@ export function GroupsPage() {
                             disabled={busy}
                             onClick={() => void toggleRole(m)}
                           >
-                            {m.role === "ADMIN" ? "Quitar admin" : "Hacer admin"}
+                            {m.role === "ADMIN"
+                              ? "Quitar admin"
+                              : "Hacer admin"}
                           </button>
                           <button
                             type="button"
@@ -396,7 +403,6 @@ export function GroupsPage() {
     );
   }
 
-  // ---------- Layout ----------
   return (
     <>
       <h1 className={`mb-4 ${pageTitle}`}>Grupos</h1>
@@ -405,7 +411,9 @@ export function GroupsPage() {
       >
         {/* Group list */}
         <aside
-          className={`${selectedId ? "hidden md:flex" : "flex"} min-h-0 min-w-0 flex-col border-slate-200 md:border-r dark:border-slate-700`}
+          className={`${
+            selectedId ? "hidden md:flex" : "flex"
+          } min-h-0 min-w-0 flex-col border-slate-200 md:border-r dark:border-slate-700`}
         >
           <div className="border-b border-slate-200 p-3 dark:border-slate-700">
             <Button
@@ -453,7 +461,9 @@ export function GroupsPage() {
 
         {/* Selected group */}
         <section
-          className={`${selectedId ? "flex" : "hidden md:flex"} min-h-0 min-w-0 flex-col`}
+          className={`${
+            selectedId ? "flex" : "hidden md:flex"
+          } min-h-0 min-w-0 flex-col`}
         >
           {content()}
         </section>

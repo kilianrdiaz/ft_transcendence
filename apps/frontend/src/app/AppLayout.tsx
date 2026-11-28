@@ -6,6 +6,7 @@ import { Header } from "../components/layout/Header";
 import { Sidebar, MobileMenu } from "../components/layout/Sidebar";
 import { EventDetailsDialog } from "../components/events/EventDetailsDialog";
 import { EventFormDialog } from "../components/events/EventFormDialog";
+
 export function AppLayout() {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const askLogout = () => setLogoutOpen(true);
@@ -57,8 +58,8 @@ export function AppLayout() {
             <span className="mx-3">·</span>
             <Link to="/terms" className="underline">
               Términos de servicio
-            </Link>{" "}
-            ·{" "}
+            </Link>
+            <span className="mx-3">·</span>
             <Link className="underline" to="/status">
               Estado del sistema
             </Link>

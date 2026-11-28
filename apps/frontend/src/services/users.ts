@@ -1,5 +1,6 @@
 import { http } from "./http";
 import type { ApiEvent } from "./events";
+
 export type PublicProfile = {
   id: string;
   displayName: string;
@@ -10,6 +11,7 @@ export type PublicProfile = {
   friendshipStatus: "PENDING" | "ACCEPTED" | null;
   requestDirection: "OUTGOING" | "INCOMING" | null;
 };
+
 export const usersApi = {
   profile: (id: string) =>
     http<PublicProfile>(`/users/${encodeURIComponent(id)}`),

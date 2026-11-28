@@ -48,7 +48,9 @@ type AppState = {
   inviteFriends: (id: string, ids: string[]) => Promise<void>;
   removeParticipant: (eventId: string, userId: string) => Promise<void>;
 };
+
 const Context = createContext<AppState | null>(null);
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const toast = useToast();
@@ -61,7 +63,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [duplicateEvent, setDuplicateEvent] = useState<EventItem | undefined>();
   const [creating, setCreating] = useState(false);
-  const [creatingGroup, setCreatingGroup] = useState<{ id: string; name: string } | null>(null);
+  const [creatingGroup, setCreatingGroup] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [initialDate, setInitialDate] = useState<string | undefined>();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todos");
@@ -83,12 +88,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setEventsError(
         error instanceof Error
           ? error.message
-          : "No se pudieron cargar los eventos",
+          : "No se pudieron cargar los eventos"
       );
     } finally {
       setEventsLoading(false);
     }
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id]);
   const reloadFriends = useCallback(async () => {
     if (!user) {
       setFriends([]);
@@ -99,7 +104,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {
       setFriends([]);
     }
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id]);
   useEffect(() => {
     void reloadEvents();
     void reloadFriends();
@@ -114,8 +119,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const data = toEventRequest({ ...form, imageUrl });
       if (editingId) await eventsApi.update(editingId, data);
       else if (creatingGroup) {
-        // Un evento de grupo no lleva visibilidad ni invitados: participan todos los miembros
-        const { visibility: _visibility, inviteeIds: _inviteeIds, ...groupData } = data;
+        const {
+          visibility: _visibility,
+          inviteeIds: _inviteeIds,
+          ...groupData
+        } = data;
         await modulesApi.createGroupEvent(creatingGroup.id, groupData);
       } else await eventsApi.create(data);
       await reloadEvents();
@@ -127,11 +135,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       throw e;
     }
   };
+
   const deleteEvent = async (id: string) => {
     try {
       if (!user) throw new Error("Debes iniciar sesión");
@@ -142,11 +151,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       throw e;
     }
   };
+
   const toggleAttendance = async (id: string) => {
     try {
       if (!user) throw new Error("Debes iniciar sesión");
@@ -159,11 +169,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       throw e;
     }
   };
+
   const declineInvitation = async (id: string) => {
     try {
       if (!user) throw new Error("Inicia sesión");
@@ -173,11 +184,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       throw e;
     }
   };
+
   const inviteFriends = async (id: string, ids: string[]) => {
     try {
       if (!user) throw new Error("Inicia sesión");
@@ -187,11 +199,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       throw e;
     }
   };
+
   const removeParticipant = async (eventId: string, userId: string) => {
     try {
       if (!user) throw new Error("Inicia sesión");
@@ -201,13 +214,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       throw e;
     }
   };
+
   const selectedEvent = events.find((e) => e.id === selectedId);
   const editingEvent = events.find((e) => e.id === editingId);
+
   return (
     <Context.Provider
       value={{
@@ -241,8 +256,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             .catch((e) =>
               toast(
                 e instanceof Error ? e.message : "Evento no disponible",
-                true,
-              ),
+                true
+              )
             );
         },
         closeEvent: () => setSelectedId(null),
@@ -304,6 +319,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
+
 export function useApp(): AppState {
   const ctx = useContext(Context);
   if (!ctx) throw new Error("useApp requiere AppProvider");

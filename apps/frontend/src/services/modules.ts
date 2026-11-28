@@ -21,7 +21,6 @@ export type GroupInput = {
   imageUrl: string | null;
 };
 
-// GET /groups: cada grupo de la lista
 export type GroupSummary = {
   id: string;
   name: string;
@@ -31,18 +30,20 @@ export type GroupSummary = {
   myRole: GroupRole;
 };
 
-// GET /groups/:id: el detalle, con los miembros
 export type Group = Omit<GroupSummary, "memberCount"> & {
   members: GroupMember[];
 };
 
-export type GroupEventInput = Omit<CreateEventRequest, "visibility" | "inviteeIds">;
+export type GroupEventInput = Omit<
+  CreateEventRequest,
+  "visibility" | "inviteeIds"
+>;
+
 export type Format = "json" | "csv" | "ics";
 const group = (id: string) => `/groups/${encodeURIComponent(id)}`;
 const member = (id: string, userId: string) =>
   `${group(id)}/members/${encodeURIComponent(userId)}`;
 export const modulesApi = {
-  // ---------- grupos ----------
   groups: () => http<GroupSummary[]>("/groups"),
   group: (id: string) => http<Group>(group(id)),
   saveGroup: (data: GroupInput, id?: string) =>
@@ -53,7 +54,6 @@ export const modulesApi = {
   deleteGroup: (id: string) =>
     http<{ deleted: true }>(group(id), { method: "DELETE" }),
 
-  // ---------- miembros ----------
   addMembers: (id: string, userIds: string[]) =>
     http<Group>(`${group(id)}/members`, {
       method: "POST",
@@ -69,7 +69,6 @@ export const modulesApi = {
       body: JSON.stringify({ role }),
     }),
 
-  // ---------- eventos del grupo ----------
   groupEvents: (id: string) => http<ApiEvent[]>(`${group(id)}/events`),
   createGroupEvent: (id: string, body: GroupEventInput) =>
     http<ApiEvent>(`${group(id)}/events`, {
@@ -93,10 +92,11 @@ export const modulesApi = {
       body: JSON.stringify({ ids }),
     }),
 };
+
 export async function download(path: string, filename: string, method = "GET") {
   const response = await fetch(
     `${import.meta.env.VITE_API_URL ?? "/api"}${path}`,
-    { method, credentials: "include" },
+    { method, credentials: "include" }
   );
   if (!response.ok)
     throw new Error(`No se pudo descargar (${response.status})`);
