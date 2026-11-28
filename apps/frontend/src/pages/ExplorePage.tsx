@@ -8,7 +8,7 @@ import { EventCard } from "../components/events/EventCard";
 import { Avatar } from "../components/ui/Avatar";
 import { PageHeading } from "../components/ui/PageHeading";
 import { EmptyState } from "../components/ui/EmptyState";
-import { field, primary, surface } from "../components/ui/styles";
+import { field, primary, surface, muted } from "../components/ui/styles";
 import { friendsApi, type SearchUser } from "../services/friends";
 import type { Visibility, EventItem } from "../types";
 import { SpanishDateInput } from "../components/ui/SpanishDateInput";
@@ -31,6 +31,7 @@ export function ExplorePage() {
   const [page, setPage] = useState(1);
   const pageSize = 12;
   const [userQuery, setUserQuery] = useState("");
+  const [searched, setSearched] = useState("");
   const [users, setUsers] = useState<SearchUser[]>([]);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
@@ -81,6 +82,7 @@ export function ExplorePage() {
     setError("");
     try {
       setUsers(await friendsApi.search(userQuery.trim()));
+      setSearched(userQuery.trim());
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "No se pudieron buscar usuarios"
@@ -136,7 +138,11 @@ export function ExplorePage() {
         <div className="min-w-0 text-sm font-semibold">
           <label htmlFor="explore-from">Desde</label>
           <div className="mt-1">
-            <SpanishDateInput id="explore-from" value={date} onChange={setDate} />
+            <SpanishDateInput
+              id="explore-from"
+              value={date}
+              onChange={setDate}
+            />
           </div>
         </div>
         <div className="min-w-0 text-sm font-semibold">
@@ -189,7 +195,7 @@ export function ExplorePage() {
         </Button>
       </section>
       {invalidRange ? (
-                <p role="alert">La fecha "Desde" no puede ser posterior a "Hasta".</p>
+        <p role="alert">La fecha "Desde" no puede ser posterior a "Hasta".</p>
       ) : (
         <>
           <p role="status">{count} eventos encontrados</p>
@@ -238,7 +244,10 @@ export function ExplorePage() {
             className={`${field} max-w-sm`}
             minLength={2}
             value={userQuery}
-            onChange={(e) => setUserQuery(e.target.value)}
+            onChange={(e) => {
+              setUserQuery(e.target.value);
+              setSearched("");
+            }}
             placeholder="Nombre o username…"
           />
           <button
@@ -268,6 +277,13 @@ export function ExplorePage() {
             </Link>
           ))}
         </div>
+        {users.length === 0 && !searching && !error && (
+          <p className={`mt-3 ${muted}`}>
+            {searched
+              ? `No se han encontrado usuarios para "${searched}".`
+              : "Escribe al menos dos caracteres para buscar usuarios registrados."}
+          </p>
+        )}
       </section>
     </>
   );

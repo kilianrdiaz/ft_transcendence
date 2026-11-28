@@ -36,6 +36,7 @@ export function FriendsPage() {
   const [results, setResults] = useState<SearchUser[]>([]);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [searched, setSearched] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const refresh = useCallback(async () => {
@@ -62,6 +63,7 @@ export function FriendsPage() {
     setSearching(true);
     try {
       setResults(await friendsApi.search(query.trim()));
+      setSearched(query.trim());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error en la búsqueda");
     } finally {
@@ -83,10 +85,10 @@ export function FriendsPage() {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       setError(
-        e instanceof Error ? e.message : "No se pudo completar la acción",
+        e instanceof Error ? e.message : "No se pudo completar la acción"
       );
     } finally {
       setBusy(null);
@@ -100,7 +102,7 @@ export function FriendsPage() {
       navigate(`/messages/${chat.id}`);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "No se pudo abrir la conversación",
+        e instanceof Error ? e.message : "No se pudo abrir la conversación"
       );
     } finally {
       setBusy(null);
@@ -136,7 +138,10 @@ export function FriendsPage() {
               className={field}
               value={query}
               minLength={2}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearched("");
+              }}
               placeholder="Nombre o usuario…"
               aria-label="Buscar usuarios"
             />
@@ -150,8 +155,9 @@ export function FriendsPage() {
           <div className="mt-4 space-y-1">
             {results.length === 0 ? (
               <p className={muted}>
-                Escribe al menos dos caracteres para buscar usuarios
-                registrados.
+                {searched
+                  ? `No se han encontrado usuarios para "${searched}".`
+                  : "Escribe al menos dos caracteres para buscar usuarios registrados."}
               </p>
             ) : (
               results.map((result) => (
@@ -192,7 +198,7 @@ export function FriendsPage() {
                       className={primary}
                       onClick={() =>
                         void update(`send-${result.id}`, () =>
-                          friendsApi.request(result.id),
+                          friendsApi.request(result.id)
                         )
                       }
                     >
@@ -234,7 +240,7 @@ export function FriendsPage() {
                   className={primary}
                   onClick={() =>
                     void update(`accept-${r.id}`, () =>
-                      friendsApi.respond(r.id, "ACCEPTED"),
+                      friendsApi.respond(r.id, "ACCEPTED")
                     )
                   }
                 >
@@ -246,7 +252,7 @@ export function FriendsPage() {
                   className={secondary}
                   onClick={() =>
                     void update(`decline-${r.id}`, () =>
-                      friendsApi.respond(r.id, "DECLINED"),
+                      friendsApi.respond(r.id, "DECLINED")
                     )
                   }
                 >
@@ -276,7 +282,7 @@ export function FriendsPage() {
                     disabled={busy !== null}
                     onClick={() =>
                       void update(`cancel-${r.id}`, () =>
-                        friendsApi.cancelRequest(r.id),
+                        friendsApi.cancelRequest(r.id)
                       )
                     }
                   >
@@ -338,7 +344,7 @@ export function FriendsPage() {
                       })
                     )
                       void update(`remove-${friend.id}`, () =>
-                        friendsApi.remove(friend.id),
+                        friendsApi.remove(friend.id)
                       );
                   }}
                 >

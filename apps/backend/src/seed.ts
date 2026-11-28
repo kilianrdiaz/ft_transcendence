@@ -36,14 +36,22 @@ const at = (days: number, hour: number) => {
 
 async function main() {
   const allSeedUsers = [...USERNAMES, ...OLD_USERNAMES];
+  // A seed account can clash by username or by email (someone may have
+  // registered "kilian@test.com" with another username)
+  const isSeedUser = {
+    OR: [
+      { username: { in: allSeedUsers } },
+      { email: { in: allSeedUsers.map((u) => `${u}@test.com`) } },
+    ],
+  };
 
   // Groups made only of seed users (and empty groups left from before)
   await prisma.group.deleteMany({
-    where: { members: { every: { user: { username: { in: allSeedUsers } } } } },
+    where: { members: { every: { user: isSeedUser } } },
   });
 
   // Repeatable: delete the seed users (cascade: their events, friendships, etc.)
-  await prisma.user.deleteMany({ where: { username: { in: allSeedUsers } } });
+  await prisma.user.deleteMany({ where: isSeedUser });
 
   // Avatars: copied to uploads as if each user had uploaded one
   await mkdir(UPLOADS_DIR, { recursive: true });
@@ -245,7 +253,10 @@ async function main() {
           groupId: group.id,
           visibility: 'GROUP',
           participants: {
-            create: all.map((u) => ({ userId: u.id, status: 'ACCEPTED' as const })),
+            create: all.map((u) => ({
+              userId: u.id,
+              status: 'ACCEPTED' as const,
+            })),
           },
         },
       });
@@ -313,7 +324,9 @@ async function main() {
   console.log('\nTodos son amigos entre sí.');
   console.log('Grupo "Transcendence": Kilian (admin) y los demás (miembros).');
   console.log('Grupo "Familia": Genís y Noemi (admins).');
-  console.log('Invitación pendiente: Pau a "Escapada a la montaña" de Kilian.\n');
+  console.log(
+    'Invitación pendiente: Pau a "Escapada a la montaña" de Kilian.\n',
+  );
 }
 
 main()
