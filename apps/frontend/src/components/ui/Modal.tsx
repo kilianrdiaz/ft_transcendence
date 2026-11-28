@@ -3,7 +3,6 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { Icon } from "./Icon";
 import { secondary, sectionTitle, surface } from "./styles";
 
-/** Generic modal: dark backdrop, focus trap, Escape and close button. */
 export function Modal({
   title,
   onClose,
@@ -19,6 +18,7 @@ export function Modal({
     if (!busy) onClose();
   };
   const ref = useDialogFocus(true, close);
+
   return (
     <div
       className="fixed inset-0 z-40 grid place-items-center bg-slate-950/70 p-4"
