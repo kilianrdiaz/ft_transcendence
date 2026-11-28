@@ -54,6 +54,7 @@ export function ProfilePage() {
       setBusy(false);
     }
   }
+
   async function confirmLogout() {
     const ok = await ask({
       title: "¿Cerrar sesión?",
@@ -66,6 +67,7 @@ export function ProfilePage() {
       toast(e instanceof Error ? e.message : "No se pudo cerrar sesión", true);
     }
   }
+
   return (
     <>
       <PageHeading
