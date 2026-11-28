@@ -14,6 +14,7 @@ const labels: Record<string, string> = {
   GROUP_EVENT_CREATED: "Nuevo evento en tu grupo",
   GROUP_UPDATED: "Grupo actualizado",
 };
+
 export function NotificationItem({
   item,
   onOpen,
@@ -30,29 +31,34 @@ export function NotificationItem({
     typeof from === "string"
       ? from
       : from && typeof from === "object" && "displayName" in from
-        ? String(from.displayName)
-        : "";
+      ? String(from.displayName)
+      : "";
   const title =
     typeof item.data?.eventTitle === "string"
       ? item.data.eventTitle
       : typeof item.data?.groupName === "string"
-        ? item.data.groupName
-        : "";
+      ? item.data.groupName
+      : "";
   const icon: IconName =
     item.type.startsWith("FRIEND") || item.type.startsWith("GROUP")
       ? "users"
       : item.type === "EVENT_UPDATED"
-        ? "clock"
-        : "calendar";
+      ? "clock"
+      : "calendar";
   const label =
     item.type === "GROUP_ROLE_CHANGED"
       ? item.data?.role === "ADMIN"
         ? "Ahora eres admin"
         : "Ya no eres admin"
-      : (labels[item.type] ?? "Notificación");
+      : labels[item.type] ?? "Notificación";
+      
   return (
     <li
-      className={`flex min-w-0 items-start gap-2 border-b border-slate-100 p-3 last:border-0 dark:border-slate-800 ${item.readAt ? "bg-white dark:bg-slate-900" : "bg-violet-50 dark:bg-violet-950/50"}`}
+      className={`flex min-w-0 items-start gap-2 border-b border-slate-100 p-3 last:border-0 dark:border-slate-800 ${
+        item.readAt
+          ? "bg-white dark:bg-slate-900"
+          : "bg-violet-50 dark:bg-violet-950/50"
+      }`}
     >
       <button
         type="button"
@@ -65,7 +71,9 @@ export function NotificationItem({
         </span>
         <span className="min-w-0 flex-1 break-words">
           <span
-            className={`block text-sm ${item.readAt ? "font-medium" : "font-bold"}`}
+            className={`block text-sm ${
+              item.readAt ? "font-medium" : "font-bold"
+            }`}
           >
             {label}
           </span>
