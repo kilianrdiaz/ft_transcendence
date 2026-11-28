@@ -1,5 +1,6 @@
 import type { EventFormValues } from "../types";
 import { localToday } from "../utils/dates";
+
 export const categories = [
   "Todos",
   "Comida",
@@ -10,6 +11,7 @@ export const categories = [
   "Viajes",
   "Otros",
 ] as const;
+
 export const eventColors = [
   { label: "Violeta", value: "#8B5CF6" },
   { label: "Azul cielo", value: "#38BDF8" },
@@ -20,6 +22,7 @@ export const eventColors = [
   { label: "Amarillo sol", value: "#FACC15" },
   { label: "Coral", value: "#FB7185" },
 ] as const;
+
 export const defaultEventForm = (date = localToday()): EventFormValues => ({
   title: "",
   description: "",
