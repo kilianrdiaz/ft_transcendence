@@ -11,9 +11,11 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
+
 body {
   margin: 0;
 }
+
 button,
 input,
 select,
@@ -25,9 +27,11 @@ textarea {
   outline: 2px solid #7c3aed;
   outline-offset: 3px;
 }
+
 .dark :where(a, button, input, select, textarea, summary):focus-visible {
   outline-color: #c4b5fd;
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -49,17 +53,21 @@ textarea {
   color: inherit;
   flex-shrink: 0;
 }
+
 .header-icon:hover {
   background: #ede9fe;
   color: #5b21b6;
 }
+
 .dark .header-icon {
   border-color: #475569;
 }
+
 .dark .header-icon:hover {
   background: #312e81;
   color: white;
 }
+
 .count-badge {
   position: absolute;
   top: -5px;
@@ -74,6 +82,7 @@ textarea {
   line-height: 16px;
   text-align: center;
 }
+
 .notification-popover {
   position: absolute;
   right: 0;
@@ -81,22 +90,26 @@ textarea {
   z-index: 60;
   width: min(360px, calc(100vw - 24px));
 }
+
 .event-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   min-width: 0;
 }
+
 @media (min-width: 1024px) {
   .event-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
 @media (min-width: 1400px) {
   .event-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
 .mobile-drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -111,12 +124,15 @@ textarea {
   overflow-y: auto;
   color: white;
 }
+
 .mobile-drawer[open] {
   animation: drawer-in 0.22s ease-out;
 }
+
 .mobile-drawer::backdrop {
   background: rgb(15 23 42 / 0.6);
 }
+
 @keyframes drawer-in {
   from {
     transform: translateX(100%);
@@ -125,6 +141,7 @@ textarea {
     transform: translateX(0);
   }
 }
+
 @media (max-width: 639px) {
   .notification-popover {
     position: fixed;
@@ -138,6 +155,7 @@ textarea {
     grid-auto-rows: auto;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-drawer[open] {
     animation: none;
@@ -147,11 +165,13 @@ textarea {
 .header-icon.desktop-theme-trigger {
   display: none;
 }
+
 @media (min-width: 640px) {
   .header-icon.desktop-theme-trigger {
     display: inline-flex;
   }
 }
+
 @media (min-width: 1024px) {
   .header-icon.mobile-menu-trigger {
     display: none;
