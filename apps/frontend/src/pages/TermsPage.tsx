@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../app/AuthProvider";
 import { surface } from "../components/ui/styles";
 export function TermsPage({ onClose }: { onClose?: () => void } = {}) {
+  const { user } = useAuth();
   const content = (
     <article className={`${surface} mx-auto max-w-3xl space-y-5 p-7 sm:p-10`}>
       {onClose ? (
@@ -14,14 +16,14 @@ export function TermsPage({ onClose }: { onClose?: () => void } = {}) {
       ) : (
         <Link
           className="text-sm font-semibold text-violet-600 dark:text-violet-300"
-          to="/"
+          to={user ? "/home" : "/"}
         >
-          ← Volver a Planly
+          {user ? "← Volver a mi cuenta" : "← Volver a Planly"}
         </Link>
       )}
       <h1 className="text-3xl font-bold">Términos de servicio</h1>
       <p className="text-sm text-slate-500">
-        Versión académica · 10 de noviembre de 2026.
+        Versión académica · 28 de noviembre de 2026.
       </p>
       <h2 className="text-xl font-bold">Objeto del servicio</h2>
       <p>
@@ -33,23 +35,23 @@ export function TermsPage({ onClose }: { onClose?: () => void } = {}) {
       <h2 className="text-xl font-bold">Cuenta y seguridad</h2>
       <p>
         Debes utilizar datos válidos, mantener tus credenciales privadas y no
-        acceder a cuentas ajenas. No compartas códigos 2FA ni introduzcas datos
-        especialmente sensibles en mensajes o eventos de prueba.
+        acceder a cuentas ajenas. No compartas tus credenciales ni introduzcas
+        información especialmente sensible en mensajes o eventos de prueba.
       </p>
       <h2 className="text-xl font-bold">Uso aceptable</h2>
       <p>
-        No se permite el acoso, la suplantación de identidad, la difusión de
-        contenidos ilícitos, vulnerar cuentas o publicar fotos de otras personas
-        sin autorización. El organizador debe contar con permiso para compartir
-        los detalles de cada evento y respetar la privacidad de sus invitados.
+        No se permiten el acoso, la suplantación de identidad, la difusión de
+        contenidos ilícitos, los accesos no autorizados a cuentas ni la
+        publicación de fotos de otras personas sin su autorización. El
+        organizador debe respetar la privacidad de sus invitados y contar con
+        permiso para compartir los detalles de cada evento.
       </p>
       <h2 className="text-xl font-bold">Eventos y asistentes</h2>
       <p>
         El organizador controla la edición de un evento y sus invitaciones. Los
-        usuarios pueden aceptar o declinar invitaciones; participar no
-        constituye un compromiso comercial ni garantiza que el evento se
-        celebre. Los permisos de visibilidad deben respetarse tanto en la
-        interfaz como en el servidor.
+        usuarios pueden aceptar o rechazar invitaciones. Aceptar una invitación
+        no garantiza que el evento se celebre. Respeta la visibilidad de los
+        eventos y no compartas información privada sin autorización.
       </p>
       <h2 className="text-xl font-bold">Contenido y comunicaciones</h2>
       <p>
@@ -59,10 +61,9 @@ export function TermsPage({ onClose }: { onClose?: () => void } = {}) {
       </p>
       <h2 className="text-xl font-bold">Cambios y disponibilidad</h2>
       <p>
-        La instancia académica puede actualizarse o reinicializarse para
-        realizar pruebas. Para un uso público, la entidad responsable deberá
-        definir condiciones finales, vías de contacto, asistencia y aviso de
-        cambios.
+        Planly puede interrumpirse temporalmente durante las tareas de
+        mantenimiento o las pruebas. Los datos de prueba pueden perderse si se
+        reinicializa el servicio.
       </p>
       {!onClose && (
         <nav className="flex gap-4 text-sm">
@@ -71,12 +72,6 @@ export function TermsPage({ onClose }: { onClose?: () => void } = {}) {
             to="/privacy"
           >
             Política de privacidad
-          </Link>
-          <Link
-            className="text-violet-600 underline dark:text-violet-300"
-            to="/register"
-          >
-            Crear cuenta
           </Link>
         </nav>
       )}
