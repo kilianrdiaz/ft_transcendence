@@ -88,8 +88,8 @@ export function StatusPage() {
     checkedAt === null
       ? null
       : report
-        ? overall[report.status]
-        : overall.unreachable;
+      ? overall[report.status]
+      : overall.unreachable;
   const { database, storage, backups } = report?.checks ?? {};
 
   return (
@@ -116,7 +116,9 @@ export function StatusPage() {
             <Row
               name="Servidor"
               status="ok"
-              detail={`En marcha desde hace ${formatUptime(report.uptimeSeconds)}`}
+              detail={`En marcha desde hace ${formatUptime(
+                report.uptimeSeconds
+              )}`}
             />
             <Row
               name="Base de datos"
@@ -137,7 +139,9 @@ export function StatusPage() {
               status={backups.status}
               detail={
                 backups.lastBackupAt
-                  ? `Última: ${new Date(backups.lastBackupAt).toLocaleString("es-ES")} · ${backups.count} guardadas`
+                  ? `Última: ${new Date(backups.lastBackupAt).toLocaleString(
+                      "es-ES"
+                    )} · ${backups.count} guardadas`
                   : "Ninguna copia encontrada"
               }
             />
@@ -160,7 +164,10 @@ export function StatusPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className={muted}>
             {checkedAt
-              ? `Comprobado a las ${checkedAt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} · se actualiza cada 15 s`
+              ? `Comprobado a las ${checkedAt.toLocaleTimeString("es-ES", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })} · se actualiza cada 15 s`
               : ""}
           </p>
           <button

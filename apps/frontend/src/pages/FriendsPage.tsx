@@ -47,6 +47,7 @@ export function FriendsPage() {
     setFriends(list);
     setRequests(inbox);
   }, []);
+
   useEffect(() => {
     let live = true;
     refresh().catch((e) => {
@@ -70,6 +71,7 @@ export function FriendsPage() {
       setSearching(false);
     }
   }
+
   async function update(action: string, work: () => Promise<unknown>) {
     setBusy(action);
     setError("");
@@ -94,6 +96,7 @@ export function FriendsPage() {
       setBusy(null);
     }
   }
+
   async function open(id: string) {
     setBusy(`chat-${id}`);
     setError("");
@@ -108,9 +111,11 @@ export function FriendsPage() {
       setBusy(null);
     }
   }
+
   const received = requests.filter((r) => r.addresseeId === user?.id);
   const sent = requests.filter((r) => r.requesterId === user?.id);
   const friendLink = (id: string) => `/profile/${encodeURIComponent(id)}`;
+  
   return (
     <>
       <PageHeading

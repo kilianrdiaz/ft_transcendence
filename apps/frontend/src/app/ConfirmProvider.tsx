@@ -6,6 +6,7 @@ type ConfirmOptions = {
   confirmLabel?: string;
   danger?: boolean;
 };
+
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
 
 const Context = createContext<(options: ConfirmOptions) => Promise<boolean>>(

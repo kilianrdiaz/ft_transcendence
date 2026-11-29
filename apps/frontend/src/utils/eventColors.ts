@@ -1,4 +1,3 @@
-/** Contrast ratio compliant for normal text on a solid event color. */
 export function readableTextColor(hex: string): "#111827" | "#ffffff" {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
   if (!match) return "#ffffff";

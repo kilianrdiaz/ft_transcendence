@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useChat } from "../../app/ChatProvider";
 import { Icon } from "../ui/Icon";
+
 export function MessagesBell() {
   const { unread } = useChat();
   return (

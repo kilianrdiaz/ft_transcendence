@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-/** Trap focus while a modal is mounted and return it on close. */
+
 export function useDialogFocus(active: boolean, close: () => void) {
   const ref = useRef<HTMLElement>(null);
   const closeRef = useRef(close);
   closeRef.current = close;
+
   useEffect(() => {
     if (!active) return;
     const node = ref.current;
@@ -16,7 +17,7 @@ export function useDialogFocus(active: boolean, close: () => void) {
       'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex="0"]';
     const items = () =>
       Array.from(node.querySelectorAll<HTMLElement>(selector)).filter(
-        (el) => el.getClientRects().length > 0,
+        (el) => el.getClientRects().length > 0
       );
     (items()[0] ?? node).focus();
     function key(e: KeyboardEvent) {

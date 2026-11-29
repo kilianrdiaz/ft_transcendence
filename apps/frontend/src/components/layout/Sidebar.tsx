@@ -6,6 +6,7 @@ import { useChat } from "../../app/ChatProvider";
 import { Avatar } from "../ui/Avatar";
 import { Icon, type IconName } from "../ui/Icon";
 import { useEffect, useRef } from "react";
+
 const navigation: {
   to: string;
   label: string;
@@ -21,6 +22,7 @@ const navigation: {
   { to: "/profile", label: "Perfil", icon: "user" },
   { to: "/groups", label: "Grupos", icon: "users" },
 ];
+
 function Content({
   close,
   onLogout,
@@ -63,7 +65,11 @@ function Content({
             end={n.end}
             onClick={close}
             className={({ isActive }) =>
-              `flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${isActive ? "bg-violet-600 text-white" : "text-slate-300 hover:bg-slate-800"}`
+              `flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${
+                isActive
+                  ? "bg-violet-600 text-white"
+                  : "text-slate-300 hover:bg-slate-800"
+              }`
             }
           >
             <Icon name={n.icon} className="shrink-0" />
@@ -79,7 +85,9 @@ function Content({
           to="/notifications"
           onClick={close}
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${isActive ? "bg-violet-600" : "text-slate-300 hover:bg-slate-800"}`
+            `flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${
+              isActive ? "bg-violet-600" : "text-slate-300 hover:bg-slate-800"
+            }`
           }
         >
           <Icon name="bell" />
@@ -95,8 +103,7 @@ function Content({
           <Icon name={theme === "dark" ? "sun" : "moon"} />
           {theme === "dark" ? "Modo claro" : "Modo oscuro"}
         </button>
-        <div className="px-3 lg:hidden">
-        </div>
+        <div className="px-3 lg:hidden"></div>
         <div className="mt-4 flex items-center gap-3 border-t border-slate-700 px-2 pt-4">
           <Avatar
             name={user?.displayName ?? "Invitado"}
@@ -120,6 +127,7 @@ function Content({
     </>
   );
 }
+
 export function Sidebar({ onLogout }: { onLogout: () => void }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto bg-slate-900 px-3 py-5 text-white lg:flex">
@@ -127,6 +135,7 @@ export function Sidebar({ onLogout }: { onLogout: () => void }) {
     </aside>
   );
 }
+
 export function MobileMenu({
   open,
   close,

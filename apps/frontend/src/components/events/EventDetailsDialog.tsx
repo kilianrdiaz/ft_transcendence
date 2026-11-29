@@ -383,6 +383,7 @@ function Detail() {
     </section>
   );
 }
+
 export function EventDetailsDialog() {
   const { selectedEvent, closeEvent } = useApp();
   if (!selectedEvent) return null;

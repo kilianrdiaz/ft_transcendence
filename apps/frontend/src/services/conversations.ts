@@ -1,4 +1,5 @@
 import { http } from "./http";
+
 export type ApiConversation = {
   id: string;
   type: "DIRECT" | "EVENT";
@@ -13,6 +14,7 @@ export type ApiConversation = {
   }[];
   lastMessage?: ApiMessage | null;
 };
+
 export type ApiMessage = {
   id: string;
   conversationId: string;
@@ -21,17 +23,20 @@ export type ApiMessage = {
   content: string;
   createdAt: string;
 };
+
 export const conversationsApi = {
   read: (conversationId: string, messageId: string) =>
     http<{ read: boolean }>(
-      `/conversations/${encodeURIComponent(conversationId)}/read/${encodeURIComponent(messageId)}`,
-      { method: "POST" },
+      `/conversations/${encodeURIComponent(
+        conversationId
+      )}/read/${encodeURIComponent(messageId)}`,
+      { method: "POST" }
     ),
   list: () => http<ApiConversation[]>("/conversations"),
   openEvent: (eventId: string) =>
     http<ApiConversation>(
       `/conversations/event/${encodeURIComponent(eventId)}`,
-      { method: "POST" },
+      { method: "POST" }
     ),
   startDirect: (otherUserId: string) =>
     http<ApiConversation>("/conversations/direct", {
@@ -40,11 +45,11 @@ export const conversationsApi = {
     }),
   messages: (conversationId: string) =>
     http<ApiMessage[]>(
-      `/conversations/${encodeURIComponent(conversationId)}/messages`,
+      `/conversations/${encodeURIComponent(conversationId)}/messages`
     ),
   send: (conversationId: string, content: string) =>
     http<ApiMessage>(
       `/conversations/${encodeURIComponent(conversationId)}/messages`,
-      { method: "POST", body: JSON.stringify({ content }) },
+      { method: "POST", body: JSON.stringify({ content }) }
     ),
 };

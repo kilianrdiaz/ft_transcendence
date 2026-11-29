@@ -10,6 +10,7 @@ import {
 } from "../../data/avatars";
 import { ImagePicker } from "../ui/ImagePicker";
 import { primary, secondary } from "../ui/styles";
+
 const groups = [
   "Todos",
   "Animales",
@@ -18,18 +19,22 @@ const groups = [
   "Naturaleza",
   "Otros",
 ];
+
 const modes = [
   ["photo", "Subir foto"],
   ["gallery", "Elegir avatar"],
   ["custom", "Personalizar"],
 ] as const;
+
 const sections = [
   ["base", "Personaje"],
   ["frame", "Marco"],
   ["badge", "Insignia"],
 ] as const;
+
 type Mode = (typeof modes)[number][0];
 type Section = (typeof sections)[number][0];
+
 const choice =
   "relative min-w-0 rounded-xl border border-slate-200 p-1 transition hover:border-violet-400 aria-pressed:border-violet-600 aria-pressed:ring-2 aria-pressed:ring-violet-500 dark:border-slate-700";
 function Preview({
@@ -48,6 +53,7 @@ function Preview({
     />
   );
 }
+
 export function AvatarPicker({
   value,
   onChange,
@@ -69,6 +75,7 @@ export function AvatarPicker({
     setNotice("");
     setError("");
   };
+
   async function apply() {
     setBusy(true);
     onBusy(true);
@@ -83,6 +90,7 @@ export function AvatarPicker({
       onBusy(false);
     }
   }
+
   function random() {
     setConfig({
       base: Math.floor(Math.random() * avatarBases.length),
@@ -92,6 +100,7 @@ export function AvatarPicker({
     setNotice("");
     setError("");
   }
+  
   const gallery = (custom = false) => (
     <div className="grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 xl:grid-cols-6">
       {avatarBases.map((base, i) =>
@@ -124,7 +133,7 @@ export function AvatarPicker({
               </span>
             )}
           </button>
-        ) : null,
+        ) : null
       )}
     </div>
   );

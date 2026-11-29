@@ -30,6 +30,7 @@ export function PublicProfilePage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
   const refresh = useCallback(async () => {
     if (!id) return;
     const [p, events, requests] = await Promise.all([
@@ -41,6 +42,7 @@ export function PublicProfilePage() {
     setPlans(events.map(fromApiEvent));
     setPending(requests);
   }, [id]);
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -64,7 +66,7 @@ export function PublicProfilePage() {
       .catch((err) => {
         if (live)
           setError(
-            err instanceof Error ? err.message : "No se pudo cargar el perfil",
+            err instanceof Error ? err.message : "No se pudo cargar el perfil"
           );
       })
       .finally(() => {
@@ -74,6 +76,7 @@ export function PublicProfilePage() {
       live = false;
     };
   }, [id, version]);
+
   if (user?.id === id)
     return (
       <div className={`${surface} p-7`}>
@@ -83,6 +86,7 @@ export function PublicProfilePage() {
         </Link>
       </div>
     );
+
   async function perform(action: () => Promise<unknown>) {
     if (busy) return;
     setBusy(true);
@@ -96,21 +100,24 @@ export function PublicProfilePage() {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true,
+        true
       );
       setError(
-        e instanceof Error ? e.message : "No se pudo completar la acción",
+        e instanceof Error ? e.message : "No se pudo completar la acción"
       );
     } finally {
       setBusy(false);
     }
   }
+
   const activeRequest = pending.find(
     (r) =>
       (r.requesterId === user?.id && r.addresseeId === id) ||
-      (r.requesterId === id && r.addresseeId === user?.id),
+      (r.requesterId === id && r.addresseeId === user?.id)
   );
+
   const sent = profile?.requestDirection === "OUTGOING";
+
   return (
     <>
       <PageHeading
@@ -150,7 +157,7 @@ export function PublicProfilePage() {
                     type="button"
                     className={secondary}
                     disabled={busy}
-                    onClick={async() => {
+                    onClick={async () => {
                       if (
                         id &&
                         (await ask({
@@ -173,7 +180,7 @@ export function PublicProfilePage() {
                       onClick={() => {
                         if (activeRequest)
                           void perform(() =>
-                            friendsApi.cancelRequest(activeRequest.id),
+                            friendsApi.cancelRequest(activeRequest.id)
                           );
                       }}
                     >
@@ -187,7 +194,7 @@ export function PublicProfilePage() {
                       onClick={() => {
                         if (activeRequest)
                           void perform(() =>
-                            friendsApi.respond(activeRequest.id, "ACCEPTED"),
+                            friendsApi.respond(activeRequest.id, "ACCEPTED")
                           );
                       }}
                     >

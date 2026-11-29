@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authApi, type TwoFactorSetup } from "../../services/auth";
 import { ApiError } from "../../services/http";
 import { field, primary, secondary, surface } from "../ui/styles";
-/** Backend B integration: see docs/BACKEND_2FA_NOTIFICATIONS.md for exact contract. */
 export function TwoFactorPanel() {
   const [enabled, setEnabled] = useState(false);
   const [available, setAvailable] = useState(true);
@@ -12,6 +11,7 @@ export function TwoFactorPanel() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+
   useEffect(() => {
     let live = true;
     authApi
@@ -33,6 +33,7 @@ export function TwoFactorPanel() {
       live = false;
     };
   }, []);
+  
   async function start() {
     setBusy(true);
     setError("");
@@ -140,8 +141,8 @@ export function TwoFactorPanel() {
                 {busy
                   ? "Comprobando…"
                   : enabled
-                    ? "Desactivar 2FA"
-                    : "Confirmar y activar"}
+                  ? "Desactivar 2FA"
+                  : "Confirmar y activar"}
               </button>
             </form>
           )}

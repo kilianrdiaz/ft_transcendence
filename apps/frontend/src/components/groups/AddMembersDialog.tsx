@@ -4,7 +4,6 @@ import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Controls";
 import { FriendChecklist } from "./FriendChecklist";
 
-/** Pick friends that are not in the group yet. */
 export function AddMembersDialog({
   friends,
   busy,

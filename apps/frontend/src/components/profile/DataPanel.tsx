@@ -4,7 +4,8 @@ import { modulesApi, download } from "../../services/modules";
 import { features } from "../../config/features";
 import { Button, Field, Input, Notice } from "../ui/Controls";
 import { surface } from "../ui/styles";
-import { useConfirm } from "../../app/ConfirmProvider"; // en pages/: "../app/ConfirmProvider"
+import { useConfirm } from "../../app/ConfirmProvider";
+
 export function DataPanel() {
   const ask = useConfirm();
   const { logout } = useAuth();
@@ -47,7 +48,7 @@ export function DataPanel() {
             onClick={() =>
               void run(
                 () => download("/users/me/export", "planly-datos.json", "POST"),
-                "Descarga preparada",
+                "Descarga preparada"
               )
             }
           >
@@ -70,7 +71,8 @@ export function DataPanel() {
                 if (
                   await ask({
                     title: "¿Eliminar tu cuenta?",
-                    message: "Se borrarán definitivamente tu cuenta y todos tus datos.",
+                    message:
+                      "Se borrarán definitivamente tu cuenta y todos tus datos.",
                     confirmLabel: "Eliminar cuenta",
                     danger: true,
                   })

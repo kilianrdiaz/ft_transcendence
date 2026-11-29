@@ -54,6 +54,7 @@ export function ExplorePage() {
         .includes(search.trim().toLowerCase())
     );
   });
+
   useEffect(() => {
     setPage(1);
   }, [search, category, date, end, visibility, sort]);
@@ -72,6 +73,7 @@ export function ExplorePage() {
   const count = local.length;
   const displayed = local.slice((page - 1) * pageSize, page * pageSize);
   const pages = Math.max(1, Math.ceil(count / pageSize));
+
   useEffect(() => {
     if (page > pages) setPage(pages);
   }, [page, pages]);
@@ -91,6 +93,7 @@ export function ExplorePage() {
       setSearching(false);
     }
   }
+
   useEffect(() => {
     if (userQuery.trim().length < 2) setUsers([]);
   }, [userQuery]);
@@ -101,6 +104,7 @@ export function ExplorePage() {
     end !== "" ||
     sort !== "date_asc" ||
     visibility !== "ALL";
+    
   return (
     <>
       <PageHeading

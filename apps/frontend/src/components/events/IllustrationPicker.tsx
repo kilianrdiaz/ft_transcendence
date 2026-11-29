@@ -35,7 +35,11 @@ export function IllustrationPicker({
             type="button"
             aria-pressed={value === index}
             onClick={() => onChange(index)}
-            className={`min-w-0 overflow-hidden rounded-xl border text-left ${value === index ? "border-violet-600 ring-2 ring-violet-500" : "border-slate-300 dark:border-slate-700"}`}
+            className={`min-w-0 overflow-hidden rounded-xl border text-left ${
+              value === index
+                ? "border-violet-600 ring-2 ring-violet-500"
+                : "border-slate-300 dark:border-slate-700"
+            }`}
           >
             <div
               className="relative h-28 w-full overflow-hidden"
@@ -52,8 +56,8 @@ export function IllustrationPicker({
               {value === index
                 ? " · Elegida"
                 : value == null && selected === index
-                  ? " · Automática"
-                  : ""}
+                ? " · Automática"
+                : ""}
             </span>
           </button>
         ))}

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../app/AuthProvider";
 import { surface } from "../components/ui/styles";
+
 export function PrivacyPage({ onClose }: { onClose?: () => void } = {}) {
   const { user } = useAuth();
   const content = (

@@ -17,6 +17,7 @@ import {
 } from "../services/conversations";
 import { createChatSocket } from "../services/socket";
 import type { Socket } from "socket.io-client";
+
 type ChatState = {
   chats: ApiConversation[];
   unread: number;
@@ -26,13 +27,16 @@ type ChatState = {
   reload: () => Promise<void>;
   markRead: (conversationId: string, messageId: string) => Promise<void>;
 };
+
 const Context = createContext<ChatState | null>(null);
+
 export function ChatProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const id = user?.id;
   const toast = useToast();
   const location = useLocation();
   const activeRoute = useRef<string | undefined>(undefined);
+
   activeRoute.current = matchPath(
     "/messages/:chatId",
     location.pathname
@@ -40,17 +44,19 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(
     () => document.visibilityState === "visible"
   );
+
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === "visible");
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
-  // Toast suppression is independent of REST unread counts: a delayed
-  // response must not re-arm an alert while the user is outside the chat.
+
   const notified = useRef(new Set<string>());
+
   useEffect(() => {
     notified.current.clear();
   }, [id]);
+
   useEffect(() => {
     const conversationId = activeRoute.current;
     if (visible && conversationId) notified.current.delete(conversationId);
@@ -84,6 +90,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         );
     }
   }, [id]);
+
   useEffect(() => {
     if (!id) return;
     const connection = createChatSocket();
@@ -95,9 +102,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       if (firstConnect) firstConnect = false;
       else void reload();
     });
+
     connection.on("disconnect", () => setOnline(false));
     connection.on("connect_error", () => setOnline(false));
     connection.on("conversation:updated", () => void reload());
+
     connection.on("message:new", (m: ApiMessage) => {
       if (!m?.id || seen.has(m.id)) return;
       seen.add(m.id);
@@ -117,10 +126,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       }
       void reload();
     });
+
     const focus = () => void reload();
     window.addEventListener("focus", focus);
     void reload();
     connection.connect();
+
     return () => {
       sequence.current++;
       window.removeEventListener("focus", focus);
@@ -128,6 +139,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       connection.disconnect();
     };
   }, [id, reload, toast]);
+
   useEffect(() => {
     if (location.pathname.startsWith("/messages")) void reload();
   }, [location.pathname, reload]);
@@ -138,8 +150,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     },
     [reload]
   );
-  // The visible conversation is being read; do not flash its pending counter
-  // while the persistent read request and the subsequent refresh are in flight.
+
   const displayedChats = visible
     ? chats.map((c) =>
         c.id === activeRoute.current ? { ...c, unreadCount: 0 } : c
@@ -161,6 +172,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
+
 export function useChat() {
   const c = useContext(Context);
   if (!c) throw new Error("ChatProvider no disponible");

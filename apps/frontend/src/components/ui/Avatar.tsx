@@ -12,7 +12,6 @@ export function Avatar({
   size?: "normal" | "large";
   icon?: IconName;
 }) {
-  // If the image fails to load, fall back to the initial instead of a broken image.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const showImage = imageUrl && imageUrl !== failedUrl;
 

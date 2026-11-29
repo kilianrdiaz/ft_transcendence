@@ -22,6 +22,7 @@ import other1 from "../assets/event-illustrations/other-1.webp";
 import other2 from "../assets/event-illustrations/other-2.webp";
 
 type Illustration = { src: string; label: string };
+
 const catalog: Record<string, readonly Illustration[]> = {
   Comida: [
     { src: food0, label: "Pasta" },
@@ -59,12 +60,13 @@ const catalog: Record<string, readonly Illustration[]> = {
     { src: other2, label: "Regalo y confeti" },
   ],
 };
+
 export function illustrationsFor(category: string) {
   return Object.prototype.hasOwnProperty.call(catalog, category)
     ? catalog[category]
     : catalog.Otros;
 }
-// Legacy events and new events without an explicit choice use a suitable default.
+
 export function defaultIllustration(category: string, title = ""): number {
   const text = title
     .toLowerCase()
@@ -87,6 +89,7 @@ export function defaultIllustration(category: string, title = ""): number {
   if (category === "Otros" && /regalo/.test(text)) return 2;
   return 0;
 }
+
 export function eventIllustration(
   category: string,
   title: string,
