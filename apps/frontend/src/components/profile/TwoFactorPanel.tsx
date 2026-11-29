@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authApi, type TwoFactorSetup } from "../../services/auth";
 import { ApiError } from "../../services/http";
 import { field, primary, secondary, surface } from "../ui/styles";
+
 export function TwoFactorPanel() {
   const [enabled, setEnabled] = useState(false);
   const [available, setAvailable] = useState(true);
@@ -33,7 +34,7 @@ export function TwoFactorPanel() {
       live = false;
     };
   }, []);
-  
+
   async function start() {
     setBusy(true);
     setError("");
@@ -46,6 +47,7 @@ export function TwoFactorPanel() {
       setBusy(false);
     }
   }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!/^\d{6}$/.test(code)) {
@@ -73,6 +75,7 @@ export function TwoFactorPanel() {
       setBusy(false);
     }
   }
+
   return (
     <section className={`${surface} w-full min-w-0 p-4 sm:p-7`}>
       <h2 className="text-xl font-bold">Autenticación en dos pasos (2FA)</h2>
@@ -82,15 +85,15 @@ export function TwoFactorPanel() {
         </p>
       ) : !available ? (
         <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
-          Pendiente del backend B: todavía no están disponibles los endpoints
-          2FA. La interfaz está preparada y se activará cuando estén
-          implementados.
+          No se ha podido comprobar el estado del 2FA. Recarga la página para
+          intentarlo de nuevo.
         </p>
       ) : (
         <>
           <p className="mt-2 text-sm text-slate-500">
             Estado: <strong>{enabled ? "Activada" : "Desactivada"}</strong>.
-            Utiliza una aplicación compatible con códigos TOTP.
+            Utiliza una aplicación compatible con códigos TOTP como FreeOTP o
+            Google Authenticator.
           </p>
           {!enabled && !setup && (
             <button
@@ -141,8 +144,8 @@ export function TwoFactorPanel() {
                 {busy
                   ? "Comprobando…"
                   : enabled
-                  ? "Desactivar 2FA"
-                  : "Confirmar y activar"}
+                    ? "Desactivar 2FA"
+                    : "Confirmar y activar"}
               </button>
             </form>
           )}

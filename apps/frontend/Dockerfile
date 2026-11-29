@@ -2,10 +2,6 @@ FROM node:24-alpine AS build
 WORKDIR /app
 RUN npm install -g pnpm@12.9.1
 COPY package.json pnpm-lock.yaml ./
-ARG VITE_GDPR_API=false
-ARG VITE_I18N_PREVIEW=false
-ENV VITE_GDPR_API=$VITE_GDPR_API
-ENV VITE_I18N_PREVIEW=$VITE_I18N_PREVIEW
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build

@@ -75,12 +75,6 @@ export const modulesApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  requestData: () => http<void>("/users/me/data-request", { method: "POST" }),
-  deleteAccount: (password: string) =>
-    http<void>("/users/me", {
-      method: "DELETE",
-      body: JSON.stringify({ password, confirm: true }),
-    }),
   importEvents: async (file: File, format: Format) =>
     http<{ imported: number; errors: string[] }>("/events/import", {
       method: "POST",
