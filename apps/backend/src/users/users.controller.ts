@@ -18,11 +18,6 @@ export class UsersController {
     private readonly eventsService: EventsService
   ) {}
 
-  @Get()
-  findAll() {
-    return this.usersService.findAll();
-  }
-
   @Patch('me')
   updateMe(@CurrentUser() userId: string, @Body() dto: UpdateUserDto) {
     return this.usersService.update(userId, dto);

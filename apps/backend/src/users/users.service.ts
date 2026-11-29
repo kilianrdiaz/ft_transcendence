@@ -14,8 +14,6 @@ export class UsersService {
     private readonly presence: PresenceService,
   ) {}
 
-  // --- Creation (used by AuthService) ---
-
   async create(dto: CreateUserDto) {
     const { password, ...data } = dto;
     const passwordHash = await bcrypt.hash(password, 10);
@@ -30,12 +28,6 @@ export class UsersService {
     avatarUrl: string | null;
   }) {
     return this.prisma.user.create({ data });
-  }
-
-  // --- Public queries (safe to send to the client) ---
-
-  findAll() {
-    return this.prisma.user.findMany({ select: publicUserSelect });
   }
 
   async findPublicById(id: string, viewerId: string) {
@@ -69,8 +61,6 @@ export class UsersService {
     };
   }
 
-  // --- Internal queries (return the full user, including passwordHash) ---
-
   findOne(id: string) {
     return this.prisma.user.findUnique({ where: { id } });
   }
@@ -97,8 +87,6 @@ export class UsersService {
     return (await this.prisma.user.count({ where: { username } })) > 0;
   }
 
-  // --- Updates ---
-
   linkFortyTwo(id: string, fortyTwoId: number) {
     return this.prisma.user.update({ where: { id }, data: { fortyTwoId } });
   }
@@ -114,16 +102,6 @@ export class UsersService {
       this.handlePrismaError(e);
     }
   }
-
-  async remove(id: string) {
-    try {
-      await this.prisma.user.delete({ where: { id } });
-    } catch (e) {
-      this.handlePrismaError(e);
-    }
-  }
-
-  // --- Helpers ---
 
   private handlePrismaError(e: unknown): never {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {

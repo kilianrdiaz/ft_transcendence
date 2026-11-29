@@ -6,11 +6,13 @@ import { FriendChecklist } from "./FriendChecklist";
 
 export function AddMembersDialog({
   friends,
+  hasFriends,
   busy,
   onAdd,
   onClose,
 }: {
   friends: ApiFriend[];
+  hasFriends: boolean;
   busy: boolean;
   onAdd: (userIds: string[]) => void;
   onClose: () => void;
@@ -22,7 +24,11 @@ export function AddMembersDialog({
         friends={friends}
         selected={selected}
         onChange={setSelected}
-        empty="Todos tus amigos ya están en el grupo."
+        empty={
+          hasFriends
+            ? "Todos tus amigos ya están en el grupo."
+            : "Aún no tienes amigos. Añádelos desde la página Amigos."
+        }
       />
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose} disabled={busy}>

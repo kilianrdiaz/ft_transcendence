@@ -488,6 +488,7 @@ export function GroupsPage() {
       {dialog === "members" && (
         <AddMembersDialog
           friends={addable}
+          hasFriends={friends.length > 0}
           busy={busy}
           onAdd={(ids) => void addMembers(ids)}
           onClose={() => setDialog(null)}

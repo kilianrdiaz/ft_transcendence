@@ -72,7 +72,7 @@ export function EventFormDialog() {
         : {
             ...defaultEventForm(initialDate),
             ...(creatingGroup ? { visibility: "GROUP" as const } : {}),
-          }
+          },
     );
     setError("");
   }, [
@@ -89,16 +89,16 @@ export function EventFormDialog() {
         ? findOverlaps(
             form,
             events.filter((e) => e.owned || e.attending),
-            editingEvent?.id
+            editingEvent?.id,
           )
         : [],
-    [creating, form, events, editingEvent?.id]
+    [creating, form, events, editingEvent?.id],
   );
 
   const dialogRef = useDialogFocus(creating, () => {
     if (!busy) closeCreate();
   });
-  
+
   if (!creating) return null;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -118,7 +118,7 @@ export function EventFormDialog() {
       await saveEvent(form);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Error al guardar el evento"
+        err instanceof Error ? err.message : "Error al guardar el evento",
       );
     } finally {
       setBusy(false);
@@ -147,8 +147,8 @@ export function EventFormDialog() {
             {editingEvent
               ? "Editar evento"
               : isGroup
-              ? `Nuevo evento de ${groupName}`
-              : "Crear evento"}
+                ? `Nuevo evento de ${groupName}`
+                : "Crear evento"}
           </h2>
           <button
             type="button"
@@ -271,7 +271,9 @@ export function EventFormDialog() {
             </Field>
             {isGroup ? (
               <Field label="Privacidad">
-                <p className="py-2 text-sm">Solo los miembros de {groupName}</p>
+                <p className="min-w-0 py-2 text-sm [overflow-wrap:anywhere]">
+                  Solo los miembros de {groupName}
+                </p>
               </Field>
             ) : (
               <Field label="Privacidad">
@@ -330,7 +332,7 @@ export function EventFormDialog() {
             <FriendPicker
               friends={friends.filter(
                 (f) =>
-                  !editingEvent?.participants.some((p) => p.userId === f.id)
+                  !editingEvent?.participants.some((p) => p.userId === f.id),
               )}
               selected={form.inviteeIds}
               onChange={(inviteeIds) => setForm({ ...form, inviteeIds })}
@@ -376,10 +378,10 @@ export function EventFormDialog() {
               {busy
                 ? "Guardando…"
                 : editingEvent
-                ? "Guardar cambios"
-                : conflicts.length
-                ? "Crear igualmente"
-                : "Crear evento"}
+                  ? "Guardar cambios"
+                  : conflicts.length
+                    ? "Crear igualmente"
+                    : "Crear evento"}
             </button>
           </div>
         </form>
