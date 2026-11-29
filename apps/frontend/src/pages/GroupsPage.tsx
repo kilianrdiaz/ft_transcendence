@@ -4,6 +4,7 @@ import { useApp } from "../app/AppProvider";
 import { useAuth } from "../app/AuthProvider";
 import { useToast } from "../app/ToastProvider";
 import { useConfirm } from "../app/ConfirmProvider";
+import { useRealtime } from "../app/RealtimeProvider";
 import {
   modulesApi,
   type Group,
@@ -39,6 +40,7 @@ export function GroupsPage() {
   const { user } = useAuth();
   const toast = useToast();
   const ask = useConfirm();
+  const { version } = useRealtime();
   const [groups, setGroups] = useState<GroupSummary[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [group, setGroup] = useState<Group | null>(null);
@@ -69,6 +71,31 @@ export function GroupsPage() {
       live = false;
     };
   }, [selectedId, toast]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let live = true;
+    modulesApi
+      .group(selectedId)
+      .then((g) => live && setGroup(g))
+      .catch(() => live && toast("No se pudo cargar el grupo", true));
+    return () => {
+      live = false;
+    };
+  }, [selectedId, toast]);
+
+  useEffect(() => {
+    if (!version) return;
+    loadGroups().catch(() => undefined);
+    if (!selectedId) return;
+    modulesApi
+      .group(selectedId)
+      .then(setGroup)
+      .catch(() => {
+        setGroup(null);
+        setSelectedId(null);
+      });
+  }, [version]);
 
   function select(id: string | null) {
     if (id === selectedId) return;
@@ -119,6 +146,7 @@ export function GroupsPage() {
       setDialog(null);
       await loadGroups();
       select(created.id);
+      await reloadEvents();
     }, "Grupo creado");
 
   const edit = (d: GroupFormValues) =>
@@ -167,6 +195,7 @@ export function GroupsPage() {
       await modulesApi.addMembers(selectedId, ids);
       setDialog(null);
       await refresh(selectedId);
+      await reloadEvents();
     }, "Miembros añadidos");
 
   const toggleRole = (m: GroupMember) =>
@@ -191,6 +220,7 @@ export function GroupsPage() {
     await run(async () => {
       await modulesApi.removeMember(selectedId, m.user.id);
       await refresh(selectedId);
+      await reloadEvents();
     }, `${m.user.displayName} ha sido expulsado`);
   }
 
