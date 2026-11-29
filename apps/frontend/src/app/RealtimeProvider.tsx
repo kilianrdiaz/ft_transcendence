@@ -1,87 +1,152 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  type ReactNode,
+} from "react";
 
-type ConfirmOptions = {
-  title: string;
-  message?: string;
-  confirmLabel?: string;
-  danger?: boolean;
+import { io } from "socket.io-client";
+import { useAuth } from "./AuthProvider";
+import { useApp } from "./AppProvider";
+
+import {
+  notificationsApi,
+  type ApiNotification,
+} from "../services/notifications";
+
+type State = {
+  connected: boolean;
+  presence: Record<string, boolean>;
+  notifications: ApiNotification[];
+  unreadCount: number;
+  version: number;
+  error: string;
+  reload: () => Promise<void>;
 };
+const Context = createContext<State | null>(null);
 
-type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
+export function RealtimeProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { reloadFriends, reloadEvents } = useApp();
+  const [connected, setConnected] = useState(false);
+  const [presence, setPresence] = useState<Record<string, boolean>>({});
+  const [notifications, setNotifications] = useState<ApiNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
+  const request = useRef<AbortController | null>(null);
+  const id = user?.id;
 
-const Context = createContext<(options: ConfirmOptions) => Promise<boolean>>(
-  () => Promise.resolve(false),
-);
-
-export function ConfirmProvider({ children }: { children: ReactNode }) {
-  const [pending, setPending] = useState<Pending | null>(null);
-  const ref = useRef<HTMLDialogElement>(null);
-
-  const ask = useCallback(
-    (options: ConfirmOptions) =>
-      new Promise<boolean>((resolve) => setPending({ ...options, resolve })),
-    [],
-  );
-
-  function answer(ok: boolean) {
-    pending?.resolve(ok);
-    setPending(null);
-  }
+  const reload = useCallback(async () => {
+    if (!id) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setError("");
+    try {
+      const [items, summary] = await Promise.all([
+        notificationsApi.list(controller.signal),
+        notificationsApi.unreadCount(controller.signal),
+      ]);
+      if (!controller.signal.aborted) {
+        setNotifications(items);
+        setUnreadCount(summary.count);
+        setVersion((v) => v + 1);
+      }
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(
+          e instanceof Error ? e.message : "No se pudieron cargar los avisos",
+        );
+    }
+  }, [id]);
 
   useEffect(() => {
-    const d = ref.current;
-    if (pending && !d?.open) d?.showModal();
-    else if (!pending && d?.open) d.close();
-  }, [pending]);
+    setPresence({});
+    setConnected(false);
+    setNotifications([]);
+    setUnreadCount(0);
+
+    if (!id) return;
+    const socket = io("/notifications", {
+      path: "/socket.io",
+      withCredentials: true,
+      autoConnect: false,
+    });
+
+    function sync() {
+      setVersion((v) => v + 1);
+      void reload();
+      void reloadFriends();
+      void reloadEvents();
+    }
+
+    let firstConnect = true;
+
+    socket.on("connect", () => {
+      setConnected(true);
+      setPresence({});
+      if (firstConnect) firstConnect = false;
+      else sync();
+    });
+
+    socket.on("disconnect", () => {
+      setConnected(false);
+      setPresence({});
+    });
+
+    socket.on("connect_error", () => setConnected(false));
+    socket.on(
+      "presence:update",
+      (data: { userId: string; online: boolean }) => {
+        if (
+          typeof data?.userId === "string" &&
+          typeof data.online === "boolean"
+        )
+          setPresence((old) => ({ ...old, [data.userId]: data.online }));
+      },
+    );
+
+    socket.on("notification:new", sync);
+    const onFocus = () => {
+      void reload();
+    };
+
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("planly:mutation", onFocus);
+    void reload();
+    socket.connect();
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("planly:mutation", onFocus);
+      socket.removeAllListeners();
+      socket.disconnect();
+      request.current?.abort();
+    };
+  }, [id, reload, reloadFriends, reloadEvents]);
 
   return (
-    <Context.Provider value={ask}>
+    <Context.Provider
+      value={{
+        connected,
+        presence,
+        notifications,
+        unreadCount,
+        version,
+        error,
+        reload,
+      }}
+    >
       {children}
-      <dialog
-        ref={ref}
-        aria-labelledby="confirm-title"
-        aria-describedby={pending?.message ? "confirm-message" : undefined}
-        onCancel={(e) => {
-          e.preventDefault();
-          answer(false);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") e.stopPropagation();
-        }}
-        className="m-auto w-[min(90vw,400px)] rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-slate-900 dark:text-white"
-      >
-        {pending && (
-          <>
-            <h2 id="confirm-title" className="text-xl font-bold">
-              {pending.title}
-            </h2>
-            {pending.message && (
-              <p id="confirm-message" className="my-4 text-sm text-slate-600 dark:text-slate-300">
-                {pending.message}
-              </p>
-            )}
-            <div className="mt-4 flex justify-end gap-3">
-              <button
-                type="button"
-                autoFocus
-                className="rounded-xl border px-4 py-2"
-                onClick={() => answer(false)}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className={`rounded-xl px-4 py-2 text-white ${pending.danger ? "bg-rose-600" : "bg-violet-600"}`}
-                onClick={() => answer(true)}
-              >
-                {pending.confirmLabel ?? "Aceptar"}
-              </button>
-            </div>
-          </>
-        )}
-      </dialog>
     </Context.Provider>
   );
 }
 
-export const useConfirm = () => useContext(Context);
+export function useRealtime() {
+  const context = useContext(Context);
+  if (!context) throw new Error("RealtimeProvider no disponible");
+  return context;
+}
