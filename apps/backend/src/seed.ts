@@ -10,7 +10,6 @@ const prisma = new PrismaClient({
 
 const PASSWORD = 'password123';
 
-// username, visible name and avatar (file in prisma/seed-avatars)
 const PEOPLE = [
   { username: 'genis', displayName: 'Genís', avatar: 'husky' },
   { username: 'noemi', displayName: 'Noemi', avatar: 'astro' },
@@ -19,8 +18,6 @@ const PEOPLE = [
   { username: 'kilian', displayName: 'Kilian', avatar: 'cup' },
 ];
 const USERNAMES = PEOPLE.map((p) => p.username);
-// Users from the previous seed, removed so they don't stay in old databases
-const OLD_USERNAMES = ['ana', 'ben', 'carla', 'dani'];
 
 // Same folder the backend serves at /api/uploads/
 const UPLOADS_DIR = join(process.cwd(), 'uploads');
@@ -35,13 +32,12 @@ const at = (days: number, hour: number) => {
 };
 
 async function main() {
-  const allSeedUsers = [...USERNAMES, ...OLD_USERNAMES];
   // A seed account can clash by username or by email (someone may have
   // registered "kilian@test.com" with another username)
   const isSeedUser = {
     OR: [
-      { username: { in: allSeedUsers } },
-      { email: { in: allSeedUsers.map((u) => `${u}@test.com`) } },
+      { username: { in: USERNAMES } },
+      { email: { in: USERNAMES.map((u) => `${u}@test.com`) } },
     ],
   };
 

@@ -88,7 +88,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setEventsError(
         error instanceof Error
           ? error.message
-          : "No se pudieron cargar los eventos"
+          : "No se pudieron cargar los eventos",
       );
     } finally {
       setEventsLoading(false);
@@ -135,7 +135,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       throw e;
     }
@@ -151,7 +151,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       throw e;
     }
@@ -169,7 +169,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       throw e;
     }
@@ -184,7 +184,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       throw e;
     }
@@ -199,7 +199,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       throw e;
     }
@@ -214,7 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       throw e;
     }
@@ -256,8 +256,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             .catch((e) =>
               toast(
                 e instanceof Error ? e.message : "Evento no disponible",
-                true
-              )
+                true,
+              ),
             );
         },
         closeEvent: () => setSelectedId(null),

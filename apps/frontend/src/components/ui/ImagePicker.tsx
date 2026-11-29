@@ -31,7 +31,7 @@ export function ImagePicker({
       const max = aspect === "square" ? 400 : 900;
       const scale = Math.min(
         1,
-        max / Math.max(original.width, original.height)
+        max / Math.max(original.width, original.height),
       );
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(original.width * scale));
@@ -43,13 +43,13 @@ export function ImagePicker({
       const data = canvas.toDataURL("image/jpeg", 0.72);
       if (data.length > 900_000)
         throw new Error(
-          "La imagen es demasiado grande incluso tras comprimirla"
+          "La imagen es demasiado grande incluso tras comprimirla",
         );
       onChange(data);
       setError("");
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "No se pudo procesar la imagen"
+        e instanceof Error ? e.message : "No se pudo procesar la imagen",
       );
     }
   }

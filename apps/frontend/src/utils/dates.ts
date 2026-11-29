@@ -2,7 +2,7 @@ export function localToday(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
     2,
-    "0"
+    "0",
   )}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
@@ -23,12 +23,11 @@ export function localDateTime(date: string, time: string): Date {
   return new Date(`${date}T${time}:00`);
 }
 
-
 export function chatDayKey(timestamp: string | Date): string {
   const d = new Date(timestamp);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
     2,
-    "0"
+    "0",
   )}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
@@ -90,7 +89,7 @@ export function eventDateLabel(event: EventInterval, detailed = false): string {
 export function intersectsDateRange(
   event: EventInterval,
   from: string | null,
-  to: string | null
+  to: string | null,
 ): boolean {
   const [start, end] = eventInterval(event);
   if (from && end <= localDateTime(from, "00:00")) return false;

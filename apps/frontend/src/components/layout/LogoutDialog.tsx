@@ -56,8 +56,8 @@ export function LogoutDialog({
               .catch((e) =>
                 toast(
                   e instanceof Error ? e.message : "No se pudo cerrar sesión",
-                  true
-                )
+                  true,
+                ),
               )
               .finally(() => setBusy(false));
           }}

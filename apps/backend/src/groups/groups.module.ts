@@ -6,9 +6,9 @@ import { ConversationsModule } from '../conversations/conversations.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-    imports: [EventsModule, ConversationsModule, NotificationsModule],
-    controllers: [GroupsController],
-    providers: [GroupsService],
-    exports: [GroupsService],
+  imports: [EventsModule, ConversationsModule, NotificationsModule],
+  controllers: [GroupsController],
+  providers: [GroupsService],
+  exports: [GroupsService],
 })
-export class GroupsModule { }
+export class GroupsModule {}

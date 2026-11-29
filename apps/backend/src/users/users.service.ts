@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -38,7 +42,7 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-  
+
     const friendship =
       id === viewerId
         ? null
@@ -50,14 +54,17 @@ export class UsersService {
               ],
             },
           });
-  
+
     return {
       ...user,
       friendshipStatus: friendship?.status ?? null,
       requestDirection: friendship
-        ? friendship.requesterId === viewerId ? 'OUTGOING' : 'INCOMING'
+        ? friendship.requesterId === viewerId
+          ? 'OUTGOING'
+          : 'INCOMING'
         : null,
-      online: friendship?.status === 'ACCEPTED' ? this.presence.isOnline(id) : null,
+      online:
+        friendship?.status === 'ACCEPTED' ? this.presence.isOnline(id) : null,
     };
   }
 
@@ -70,7 +77,9 @@ export class UsersService {
   }
 
   findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    return this.prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
   }
 
   findByEmailOrUsername(emailOrUsername: string) {
@@ -105,7 +114,8 @@ export class UsersService {
 
   private handlePrismaError(e: unknown): never {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
-      if (e.code === 'P2002') throw new ConflictException('Username already in use');
+      if (e.code === 'P2002')
+        throw new ConflictException('Username already in use');
       if (e.code === 'P2025') throw new NotFoundException('User not found');
     }
     throw e;

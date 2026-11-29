@@ -36,7 +36,7 @@ export function Header({
             e.visibility !== "PERSONAL" &&
             `${e.title} ${e.location} ${e.description}`
               .toLowerCase()
-              .includes(search.trim().toLowerCase())
+              .includes(search.trim().toLowerCase()),
         )
         .slice(0, 5)
     : [];

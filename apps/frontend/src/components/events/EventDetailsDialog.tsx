@@ -39,7 +39,7 @@ function Detail() {
   });
   if (!event) return null;
   const available = friends.filter(
-    (f) => !event.participants.some((p) => p.userId === f.id)
+    (f) => !event.participants.some((p) => p.userId === f.id),
   );
   const conflicts =
     !event.owned && !event.attending
@@ -53,7 +53,7 @@ function Detail() {
       await work();
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Error al procesar la solicitud"
+        e instanceof Error ? e.message : "Error al procesar la solicitud",
       );
     } finally {
       setBusy(false);
@@ -144,12 +144,12 @@ function Detail() {
           {event.visibility === "PUBLIC"
             ? "Público"
             : event.visibility === "SHARED"
-            ? "Amigos"
-            : event.visibility === "PRIVATE"
-            ? "Invitados"
-            : event.visibility === "GROUP"
-            ? "Miembros del grupo"
-            : "Personal"}
+              ? "Amigos"
+              : event.visibility === "PRIVATE"
+                ? "Invitados"
+                : event.visibility === "GROUP"
+                  ? "Miembros del grupo"
+                  : "Personal"}
         </p>
         {event.participants.length > 0 && (
           <div>
@@ -183,8 +183,8 @@ function Detail() {
                       {p.status === "ACCEPTED"
                         ? "Asistirá"
                         : p.status === "INVITED"
-                        ? "Invitación pendiente"
-                        : "Rechazó"}
+                          ? "Invitación pendiente"
+                          : "Rechazó"}
                     </span>
                   </div>
                   {event.owned && !event.group && (
@@ -201,7 +201,7 @@ function Detail() {
                           })
                         )
                           void perform(() =>
-                            removeParticipant(event.id, p.userId)
+                            removeParticipant(event.id, p.userId),
                           );
                       }}
                     >
@@ -300,8 +300,8 @@ function Detail() {
               {event.attending
                 ? "✓ Asistiré · Cancelar"
                 : event.participantStatus === "INVITED"
-                ? "Aceptar invitación"
-                : "+ Apuntarme"}
+                  ? "Aceptar invitación"
+                  : "+ Apuntarme"}
             </button>
           )}
           {!event.owned && event.participantStatus === "INVITED" && (
@@ -364,7 +364,7 @@ function Detail() {
                   await navigator.clipboard.writeText(
                     `${event.title} — ${eventDateLabel(event, true)} — ${
                       event.location
-                    }`
+                    }`,
                   );
                   toast("Plan copiado al portapapeles");
                 })

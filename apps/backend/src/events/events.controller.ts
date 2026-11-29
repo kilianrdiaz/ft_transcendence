@@ -1,5 +1,12 @@
 import {
-  Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -23,7 +30,10 @@ export class EventsController {
   }
 
   @Get(':id')
-  findOne(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+  findOne(
+    @CurrentUser() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.eventsService.findOne(userId, id);
   }
 
@@ -35,29 +45,41 @@ export class EventsController {
   ) {
     return this.eventsService.update(userId, id, dto);
   }
-  
+
   @Post('bulk-delete')
-  bulkRemove(@CurrentUser() userId: string, @Body('ids') ids: string[]){
+  bulkRemove(@CurrentUser() userId: string, @Body('ids') ids: string[]) {
     return this.eventsService.bulkRemove(userId, ids);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+  remove(
+    @CurrentUser() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.eventsService.remove(userId, id);
   }
 
   @Post(':id/participants')
-  attend(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+  attend(
+    @CurrentUser() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.eventsService.attend(userId, id);
   }
 
   @Post(':id/participants/decline')
-  decline(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+  decline(
+    @CurrentUser() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.eventsService.decline(userId, id);
   }
 
   @Delete(':id/participants/me')
-  cancelAttendance(@CurrentUser() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+  cancelAttendance(
+    @CurrentUser() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.eventsService.cancelAttendance(userId, id);
   }
 

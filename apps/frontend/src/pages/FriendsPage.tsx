@@ -87,10 +87,10 @@ export function FriendsPage() {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       setError(
-        e instanceof Error ? e.message : "No se pudo completar la acción"
+        e instanceof Error ? e.message : "No se pudo completar la acción",
       );
     } finally {
       setBusy(null);
@@ -105,7 +105,7 @@ export function FriendsPage() {
       navigate(`/messages/${chat.id}`);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "No se pudo abrir la conversación"
+        e instanceof Error ? e.message : "No se pudo abrir la conversación",
       );
     } finally {
       setBusy(null);
@@ -115,7 +115,7 @@ export function FriendsPage() {
   const received = requests.filter((r) => r.addresseeId === user?.id);
   const sent = requests.filter((r) => r.requesterId === user?.id);
   const friendLink = (id: string) => `/profile/${encodeURIComponent(id)}`;
-  
+
   return (
     <>
       <PageHeading
@@ -203,7 +203,7 @@ export function FriendsPage() {
                       className={primary}
                       onClick={() =>
                         void update(`send-${result.id}`, () =>
-                          friendsApi.request(result.id)
+                          friendsApi.request(result.id),
                         )
                       }
                     >
@@ -245,7 +245,7 @@ export function FriendsPage() {
                   className={primary}
                   onClick={() =>
                     void update(`accept-${r.id}`, () =>
-                      friendsApi.respond(r.id, "ACCEPTED")
+                      friendsApi.respond(r.id, "ACCEPTED"),
                     )
                   }
                 >
@@ -257,7 +257,7 @@ export function FriendsPage() {
                   className={secondary}
                   onClick={() =>
                     void update(`decline-${r.id}`, () =>
-                      friendsApi.respond(r.id, "DECLINED")
+                      friendsApi.respond(r.id, "DECLINED"),
                     )
                   }
                 >
@@ -287,7 +287,7 @@ export function FriendsPage() {
                     disabled={busy !== null}
                     onClick={() =>
                       void update(`cancel-${r.id}`, () =>
-                        friendsApi.cancelRequest(r.id)
+                        friendsApi.cancelRequest(r.id),
                       )
                     }
                   >
@@ -349,7 +349,7 @@ export function FriendsPage() {
                       })
                     )
                       void update(`remove-${friend.id}`, () =>
-                        friendsApi.remove(friend.id)
+                        friendsApi.remove(friend.id),
                       );
                   }}
                 >

@@ -38,7 +38,7 @@ export function NotificationsPage() {
       });
     return () => controller.abort();
   }, [page, filter, kind, revision, version]);
-  
+
   return (
     <>
       <PageHeading

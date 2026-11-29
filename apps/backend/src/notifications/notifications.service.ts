@@ -11,7 +11,6 @@ export class NotificationsService {
     private readonly gateway: NotificationsGateway,
   ) {}
 
-  // Crea la misma noti para varios usuarios (sin duplicados)
   async notify(
     userIds: string[],
     type: NotificationType,
@@ -67,7 +66,6 @@ export class NotificationsService {
     return { count };
   }
 
-  // Actualiza los datos de las invitaciones de un evento (sin cambiar si están leídas)
   async updateEventInvitations(eventId: string, patch: Prisma.InputJsonObject) {
     const rows = await this.prisma.notification.findMany({
       where: {
@@ -87,7 +85,6 @@ export class NotificationsService {
     );
   }
 
-  // Archiva como leídas las invitaciones de un evento (de todos, o solo de algunos usuarios)
   removeEventInvitations(eventId: string, userIds?: string[]) {
     return this.prisma.notification.updateMany({
       where: {
@@ -100,7 +97,6 @@ export class NotificationsService {
     });
   }
 
-  // Al resolver una solicitud, se conserva el aviso como leído
   removeFriendRequest(userId: string, requestId: string) {
     return this.prisma.notification.updateMany({
       where: {
@@ -113,7 +109,6 @@ export class NotificationsService {
     });
   }
 
-  // Datos públicos de quien hace la acción, para guardarlos en data.from
   actor(userId: string) {
     return this.prisma.user.findUniqueOrThrow({
       where: { id: userId },

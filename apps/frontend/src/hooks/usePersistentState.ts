@@ -2,7 +2,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
 export function usePersistentState<T>(
   key: string,
-  fallback: T
+  fallback: T,
 ): [T, Dispatch<SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() => {
     try {
@@ -12,7 +12,7 @@ export function usePersistentState<T>(
       return fallback;
     }
   });
-  
+
   useEffect(() => {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));

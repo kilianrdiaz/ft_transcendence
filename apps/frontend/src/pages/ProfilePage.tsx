@@ -17,7 +17,7 @@ export function ProfilePage() {
   const [name, setName] = useState(user?.displayName ?? "");
   const [bio, setBio] = useState(user?.bio ?? "");
   const [avatar, setAvatar] = useState<string | undefined>(
-    user?.avatarUrl ?? undefined
+    user?.avatarUrl ?? undefined,
   );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,10 +45,10 @@ export function ProfilePage() {
     } catch (err) {
       toast(
         err instanceof Error ? err.message : "No se pudo guardar el perfil",
-        true
+        true,
       );
       setNotice(
-        err instanceof Error ? err.message : "No se pudo guardar el perfil"
+        err instanceof Error ? err.message : "No se pudo guardar el perfil",
       );
     } finally {
       setBusy(false);

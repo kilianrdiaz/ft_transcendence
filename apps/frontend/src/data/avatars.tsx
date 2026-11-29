@@ -79,7 +79,7 @@ const badgePaths = [
 
 export function avatarMarkup(
   a: AvatarConfig,
-  src = avatarBases[a.base]?.src ?? avatarBases[0].src
+  src = avatarBases[a.base]?.src ?? avatarBases[0].src,
 ) {
   const framed = a.frame !== "none";
   const inset = framed ? 11 : 0;

@@ -13,7 +13,7 @@ export function HomePage() {
     .slice()
     .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
     .slice(0, 4);
-    
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">

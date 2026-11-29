@@ -48,7 +48,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
       setErrors(result.errors ?? []);
       toast(
         `${result.imported} eventos importados`,
-        result.imported === 0 && (result.errors?.length ?? 0) > 0
+        result.imported === 0 && (result.errors?.length ?? 0) > 0,
       );
     });
 
@@ -165,7 +165,7 @@ export function CalendarTransfer({ onClose }: { onClose: () => void }) {
                         setIds((old) =>
                           e.target.checked
                             ? [...old, ev.id]
-                            : old.filter((id) => id !== ev.id)
+                            : old.filter((id) => id !== ev.id),
                         )
                       }
                     />

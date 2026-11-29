@@ -14,7 +14,9 @@ async function bootstrap() {
     setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
   });
   app.use(cookieParser());
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+  );
   app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 3000);
 }

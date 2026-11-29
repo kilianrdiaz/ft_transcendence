@@ -69,7 +69,6 @@ export class CreateEventDto {
   @MaxLength(300)
   imageUrl?: string;
 
-  // null = automatic; -1 = no illustration; 0..2 = explicit choice.
   @IsOptional()
   @IsInt()
   @Min(-1)

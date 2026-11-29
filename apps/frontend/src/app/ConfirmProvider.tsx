@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 type ConfirmOptions = {
   title: string;
@@ -56,7 +64,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               {pending.title}
             </h2>
             {pending.message && (
-              <p id="confirm-message" className="my-4 text-sm text-slate-600 dark:text-slate-300">
+              <p
+                id="confirm-message"
+                className="my-4 text-sm text-slate-600 dark:text-slate-300"
+              >
                 {pending.message}
               </p>
             )}

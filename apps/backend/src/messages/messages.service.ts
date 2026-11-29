@@ -36,7 +36,7 @@ export class MessagesService {
     });
     if (!participant || !message)
       throw new NotFoundException('Conversación o mensaje no encontrado');
-    // Never regress the read marker when multiple tabs read concurrently.
+
     await this.prisma.conversationParticipant.updateMany({
       where: {
         conversationId,

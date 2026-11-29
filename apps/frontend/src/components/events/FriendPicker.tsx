@@ -15,7 +15,7 @@ export function FriendPicker({
     onChange(
       selected.includes(id)
         ? selected.filter((n) => n !== id)
-        : [...selected, id]
+        : [...selected, id],
     );
   return (
     <fieldset className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">

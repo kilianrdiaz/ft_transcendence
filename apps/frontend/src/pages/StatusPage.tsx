@@ -88,8 +88,8 @@ export function StatusPage() {
     checkedAt === null
       ? null
       : report
-      ? overall[report.status]
-      : overall.unreachable;
+        ? overall[report.status]
+        : overall.unreachable;
   const { database, storage, backups } = report?.checks ?? {};
 
   return (
@@ -117,7 +117,7 @@ export function StatusPage() {
               name="Servidor"
               status="ok"
               detail={`En marcha desde hace ${formatUptime(
-                report.uptimeSeconds
+                report.uptimeSeconds,
               )}`}
             />
             <Row
@@ -140,7 +140,7 @@ export function StatusPage() {
               detail={
                 backups.lastBackupAt
                   ? `Última: ${new Date(backups.lastBackupAt).toLocaleString(
-                      "es-ES"
+                      "es-ES",
                     )} · ${backups.count} guardadas`
                   : "Ninguna copia encontrada"
               }

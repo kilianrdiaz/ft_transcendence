@@ -142,6 +142,6 @@ export const eventsApi = {
   removeParticipant: (eventId: string, userId: string) =>
     http<ApiEvent>(
       `${eventUrl(eventId)}/participants/${encodeURIComponent(userId)}`,
-      { method: "DELETE" }
+      { method: "DELETE" },
     ),
 };

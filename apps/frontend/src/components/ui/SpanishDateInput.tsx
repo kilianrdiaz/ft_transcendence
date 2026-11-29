@@ -108,7 +108,7 @@ export function SpanishDateInput({
             e.target.setCustomValidity(
               valid || (!raw && !required)
                 ? ""
-                : "Introduce una fecha válida DD/MM/AAAA"
+                : "Introduce una fecha válida DD/MM/AAAA",
             );
             if (valid) {
               onChange(iso);
@@ -183,7 +183,7 @@ export function SpanishDateInput({
                   month.getFullYear(),
                   month.getMonth(),
                   i + 1,
-                  12
+                  12,
                 ),
                 iso = localISO(day);
               return (
@@ -198,8 +198,8 @@ export function SpanishDateInput({
                     iso === value
                       ? "bg-violet-600 text-white hover:bg-violet-700 dark:hover:bg-violet-700"
                       : iso === today
-                      ? "ring-1 ring-violet-500"
-                      : ""
+                        ? "ring-1 ring-violet-500"
+                        : ""
                   }`}
                 >
                   {i + 1}

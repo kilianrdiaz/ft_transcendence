@@ -7,7 +7,9 @@ import { UPLOADS_DIR } from '../uploads/uploads.service';
 type CheckStatus = 'ok' | 'warning' | 'error';
 
 const BACKUPS_DIR = process.env.BACKUPS_DIR ?? '/backups';
-const BACKUP_INTERVAL_SECONDS = Number(process.env.BACKUP_INTERVAL_SECONDS ?? 86400);
+const BACKUP_INTERVAL_SECONDS = Number(
+  process.env.BACKUP_INTERVAL_SECONDS ?? 86400,
+);
 
 @Injectable()
 export class HealthService {
@@ -58,14 +60,16 @@ export class HealthService {
     try {
       const files = (await readdir(BACKUPS_DIR))
         .filter((f) => /^planly-.*\.tar\.gz$/.test(f))
-        .sort(); // el nombre lleva la fecha, así que el orden alfabético es cronológico
+        .sort();
       if (!files.length) {
         return { status: 'error' as CheckStatus, count: 0, lastBackupAt: null };
       }
       const last = await stat(join(BACKUPS_DIR, files[files.length - 1]));
       const ageSeconds = (Date.now() - last.mtimeMs) / 1000;
       return {
-        status: (ageSeconds > BACKUP_INTERVAL_SECONDS * 2 ? 'warning' : 'ok') as CheckStatus,
+        status: (ageSeconds > BACKUP_INTERVAL_SECONDS * 2
+          ? 'warning'
+          : 'ok') as CheckStatus,
         count: files.length,
         lastBackupAt: last.mtime.toISOString(),
       };

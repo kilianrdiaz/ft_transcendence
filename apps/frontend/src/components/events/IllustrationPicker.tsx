@@ -56,8 +56,8 @@ export function IllustrationPicker({
               {value === index
                 ? " · Elegida"
                 : value == null && selected === index
-                ? " · Automática"
-                : ""}
+                  ? " · Automática"
+                  : ""}
             </span>
           </button>
         ))}

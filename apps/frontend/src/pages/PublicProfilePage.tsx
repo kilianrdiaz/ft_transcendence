@@ -66,7 +66,7 @@ export function PublicProfilePage() {
       .catch((err) => {
         if (live)
           setError(
-            err instanceof Error ? err.message : "No se pudo cargar el perfil"
+            err instanceof Error ? err.message : "No se pudo cargar el perfil",
           );
       })
       .finally(() => {
@@ -100,10 +100,10 @@ export function PublicProfilePage() {
     } catch (e) {
       toast(
         e instanceof Error ? e.message : "No se pudo completar la acción",
-        true
+        true,
       );
       setError(
-        e instanceof Error ? e.message : "No se pudo completar la acción"
+        e instanceof Error ? e.message : "No se pudo completar la acción",
       );
     } finally {
       setBusy(false);
@@ -113,7 +113,7 @@ export function PublicProfilePage() {
   const activeRequest = pending.find(
     (r) =>
       (r.requesterId === user?.id && r.addresseeId === id) ||
-      (r.requesterId === id && r.addresseeId === user?.id)
+      (r.requesterId === id && r.addresseeId === user?.id),
   );
 
   const sent = profile?.requestDirection === "OUTGOING";
@@ -180,7 +180,7 @@ export function PublicProfilePage() {
                       onClick={() => {
                         if (activeRequest)
                           void perform(() =>
-                            friendsApi.cancelRequest(activeRequest.id)
+                            friendsApi.cancelRequest(activeRequest.id),
                           );
                       }}
                     >
@@ -194,7 +194,7 @@ export function PublicProfilePage() {
                       onClick={() => {
                         if (activeRequest)
                           void perform(() =>
-                            friendsApi.respond(activeRequest.id, "ACCEPTED")
+                            friendsApi.respond(activeRequest.id, "ACCEPTED"),
                           );
                       }}
                     >

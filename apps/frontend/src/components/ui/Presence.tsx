@@ -8,7 +8,7 @@ export function Presence({
 }) {
   const state = useRealtime();
   if (online == null) return null;
-  const value = state.connected ? state.presence[userId] ?? online : null;
+  const value = state.connected ? (state.presence[userId] ?? online) : null;
   return (
     <span className="flex items-center gap-1 text-xs">
       <span
@@ -20,8 +20,8 @@ export function Presence({
       {value === null
         ? "Estado no disponible"
         : value
-        ? "En línea"
-        : "Desconectado"}
+          ? "En línea"
+          : "Desconectado"}
     </span>
   );
 }

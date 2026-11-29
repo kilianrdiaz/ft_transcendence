@@ -100,7 +100,7 @@ export function AvatarPicker({
     setNotice("");
     setError("");
   }
-  
+
   const gallery = (custom = false) => (
     <div className="grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 xl:grid-cols-6">
       {avatarBases.map((base, i) =>
@@ -133,7 +133,7 @@ export function AvatarPicker({
               </span>
             )}
           </button>
-        ) : null
+        ) : null,
       )}
     </div>
   );

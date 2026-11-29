@@ -18,7 +18,7 @@ export const notificationsApi = {
         filter,
         kind,
       })}`,
-      { signal }
+      { signal },
     ),
   unreadCount: (signal?: AbortSignal) =>
     http<{ count: number }>("/notifications/unread-count", { signal }),

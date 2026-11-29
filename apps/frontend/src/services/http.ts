@@ -11,7 +11,7 @@ export class ApiError extends Error {
 
 export async function http<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
@@ -29,7 +29,7 @@ export async function http<T>(
       response.status,
       Array.isArray(body?.message)
         ? body.message.join(", ")
-        : body?.message ?? `Error HTTP ${response.status}`
+        : (body?.message ?? `Error HTTP ${response.status}`),
     );
   }
   if (

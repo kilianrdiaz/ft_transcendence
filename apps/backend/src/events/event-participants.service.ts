@@ -7,7 +7,9 @@ export class EventParticipantsService {
   constructor(private readonly prisma: PrismaService) {}
 
   create(eventId: string, userId: string, status: ParticipantStatus) {
-    return this.prisma.eventParticipant.create({ data: { eventId, userId, status } });
+    return this.prisma.eventParticipant.create({
+      data: { eventId, userId, status },
+    });
   }
 
   findOne(eventId: string, userId: string) {
@@ -29,7 +31,6 @@ export class EventParticipantsService {
     });
   }
 
-  // Nuevos
   async setStatus(eventId: string, userId: string, status: ParticipantStatus) {
     const existing = await this.findOne(eventId, userId);
     return existing
@@ -39,13 +40,19 @@ export class EventParticipantsService {
 
   async inviteMany(eventId: string, userIds: string[]) {
     const created = await this.prisma.eventParticipant.createManyAndReturn({
-      data: userIds.map((userId) => ({ eventId, userId, status: 'INVITED' as const })),
+      data: userIds.map((userId) => ({
+        eventId,
+        userId,
+        status: 'INVITED' as const,
+      })),
       skipDuplicates: true,
     });
     return created.map((p) => p.userId);
   }
 
   findPendingFor(userId: string) {
-    return this.prisma.eventParticipant.findMany({ where: { userId, status: 'INVITED' } });
+    return this.prisma.eventParticipant.findMany({
+      where: { userId, status: 'INVITED' },
+    });
   }
 }

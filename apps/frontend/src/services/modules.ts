@@ -90,7 +90,7 @@ export const modulesApi = {
 export async function download(path: string, filename: string, method = "GET") {
   const response = await fetch(
     `${import.meta.env.VITE_API_URL ?? "/api"}${path}`,
-    { method, credentials: "include" }
+    { method, credentials: "include" },
   );
   if (!response.ok)
     throw new Error(`No se pudo descargar (${response.status})`);

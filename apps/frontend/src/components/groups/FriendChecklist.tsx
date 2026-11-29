@@ -17,7 +17,7 @@ export function FriendChecklist({
     onChange(
       selected.includes(id)
         ? selected.filter((x) => x !== id)
-        : [...selected, id]
+        : [...selected, id],
     );
   if (friends.length === 0) return <p className={muted}>{empty}</p>;
   return (

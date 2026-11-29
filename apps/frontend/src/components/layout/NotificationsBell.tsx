@@ -45,7 +45,7 @@ export function NotificationsBell() {
   useEffect(() => {
     if (open) void reload();
   }, [open, reload]);
-  
+
   const items = notifications
     .filter((n) => filter === "all" || !n.readAt)
     .slice(0, 6);

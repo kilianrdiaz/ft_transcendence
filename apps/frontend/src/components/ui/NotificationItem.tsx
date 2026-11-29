@@ -31,27 +31,27 @@ export function NotificationItem({
     typeof from === "string"
       ? from
       : from && typeof from === "object" && "displayName" in from
-      ? String(from.displayName)
-      : "";
+        ? String(from.displayName)
+        : "";
   const title =
     typeof item.data?.eventTitle === "string"
       ? item.data.eventTitle
       : typeof item.data?.groupName === "string"
-      ? item.data.groupName
-      : "";
+        ? item.data.groupName
+        : "";
   const icon: IconName =
     item.type.startsWith("FRIEND") || item.type.startsWith("GROUP")
       ? "users"
       : item.type === "EVENT_UPDATED"
-      ? "clock"
-      : "calendar";
+        ? "clock"
+        : "calendar";
   const label =
     item.type === "GROUP_ROLE_CHANGED"
       ? item.data?.role === "ADMIN"
         ? "Ahora eres admin"
         : "Ya no eres admin"
-      : labels[item.type] ?? "Notificación";
-      
+      : (labels[item.type] ?? "Notificación");
+
   return (
     <li
       className={`flex min-w-0 items-start gap-2 border-b border-slate-100 p-3 last:border-0 dark:border-slate-800 ${

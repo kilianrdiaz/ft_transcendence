@@ -17,7 +17,7 @@ export function useDialogFocus(active: boolean, close: () => void) {
       'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex="0"]';
     const items = () =>
       Array.from(node.querySelectorAll<HTMLElement>(selector)).filter(
-        (el) => el.getClientRects().length > 0
+        (el) => el.getClientRects().length > 0,
       );
     (items()[0] ?? node).focus();
     function key(e: KeyboardEvent) {

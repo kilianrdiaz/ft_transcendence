@@ -39,9 +39,7 @@ export class EventsService {
     private readonly participants: EventParticipantsService,
     private readonly notifications: NotificationsService,
     private readonly conversations: ConversationsService,
-  ) { }
-
-  // ---------- helpers ----------
+  ) {}
 
   private assertValidRange(startsAt: Date, endsAt: Date) {
     if (endsAt <= startsAt) {
@@ -49,7 +47,6 @@ export class EventsService {
     }
   }
 
-  // Eventos que puede ver `userId`
   private async visibleWhere(userId: string): Promise<Prisma.EventWhereInput> {
     const friendships = await this.prisma.friendship.findMany({
       where: {
@@ -72,11 +69,12 @@ export class EventsService {
     };
   }
 
-  // Añade owned / attending / participantStatus
   private format(event: EventWithRelations, userId: string) {
     const mine = event.participants.find((p) => p.userId === userId);
     const { group, ...rest } = event;
-    const canManage = group ? group.members[0]?.role === 'ADMIN' : event.ownerId === userId;
+    const canManage = group
+      ? group.members[0]?.role === 'ADMIN'
+      : event.ownerId === userId;
     return {
       ...rest,
       group: group ? { id: group.id, name: group.name } : null,
@@ -86,7 +84,6 @@ export class EventsService {
     };
   }
 
-  // Devuelve el evento solo si lo puede ver el usuario
   private async getManageable(userId: string, id: string) {
     const event = await this.prisma.event.findUnique({ where: { id } });
     if (!event) throw new NotFoundException('Event not found');
@@ -95,7 +92,8 @@ export class EventsService {
         where: { groupId_userId: { groupId: event.groupId, userId } },
       });
       if (!member) throw new NotFoundException('Event not found');
-      if (member.role !== 'ADMIN') throw new ForbiddenException('Only group admins can do this');
+      if (member.role !== 'ADMIN')
+        throw new ForbiddenException('Only group admins can do this');
     } else if (event.ownerId !== userId) {
       throw new ForbiddenException('Only the owner can do this');
     }
@@ -111,7 +109,6 @@ export class EventsService {
     return events.map((e) => this.format(e, viewerId));
   }
 
-  // Participantes que han aceptado
   private async attendees(eventId: string, exclude: string[] = []) {
     const rows = await this.prisma.eventParticipant.findMany({
       where: { eventId, status: 'ACCEPTED', userId: { notIn: exclude } },
@@ -138,11 +135,11 @@ export class EventsService {
     );
   }
 
-  // ---------- CRUD ----------
-
   async create(userId: string, dto: CreateEventDto) {
     if (dto.visibility === 'GROUP') {
-      throw new BadRequestException('Group events are created from their group');
+      throw new BadRequestException(
+        'Group events are created from their group',
+      );
     }
     this.assertValidRange(new Date(dto.startsAt), new Date(dto.endsAt));
     const { inviteeIds = [], ...data } = dto;
@@ -185,11 +182,18 @@ export class EventsService {
   async update(userId: string, id: string, dto: UpdateEventDto) {
     const current = await this.getManageable(userId, id);
 
-    if (dto.visibility && (dto.visibility === 'GROUP') !== Boolean(current.groupId)) {
-      throw new BadRequestException('The visibility of group events cannot be changed');
+    if (
+      dto.visibility &&
+      (dto.visibility === 'GROUP') !== Boolean(current.groupId)
+    ) {
+      throw new BadRequestException(
+        'The visibility of group events cannot be changed',
+      );
     }
     if (current.groupId && dto.inviteeIds?.length) {
-      throw new BadRequestException('Group events have no invitations: all members take part');
+      throw new BadRequestException(
+        'Group events have no invitations: all members take part',
+      );
     }
 
     const startsAt = dto.startsAt ? new Date(dto.startsAt) : current.startsAt;
@@ -234,7 +238,7 @@ export class EventsService {
 
   async remove(userId: string, id: string) {
     const event = await this.getManageable(userId, id);
-    const attendees = await this.attendees(id, [userId]); // antes del borrado en cascada
+    const attendees = await this.attendees(id, [userId]);
     await this.conversations.deleteEventChat(id);
     await this.prisma.event.delete({ where: { id } });
     await this.notifications.notify(attendees, NotificationType.EVENT_DELETED, {
@@ -246,38 +250,29 @@ export class EventsService {
     return { deleted: true };
   }
 
-  //Borra varios eventos a la vez
-  async bulkRemove(userId: string, ids: string[]){
-  
+  async bulkRemove(userId: string, ids: string[]) {
     if (!Array.isArray(ids))
-	    throw new BadRequestException(
-	    	'El Cuerpo debe ser una lista de ids');
+      throw new BadRequestException('El Cuerpo debe ser una lista de ids');
 
-	const results = await Promise.all(ids.map((id) => 
-					      this.removeOne(userId, id)));
-	const withIndex = results.map((errors, index) => ({index, errors}));
-	const failed = withIndex.filter((item) => item.errors.length > 0);
-	return { deleted: results.length - failed.length, failed };
+    const results = await Promise.all(
+      ids.map((id) => this.removeOne(userId, id)),
+    );
+    const withIndex = results.map((errors, index) => ({ index, errors }));
+    const failed = withIndex.filter((item) => item.errors.length > 0);
+    return { deleted: results.length - failed.length, failed };
   }
 
-  //Borra un solo evento
-  private async removeOne(userId: string, id: string){
-  
-	  try
-	  {
-		await this.remove(userId, id);
-	  }
-	  catch (error)
-	  {
-		  return [error instanceof Error ? error.message : 'Error desconocido'];
-	  }
-	  return [];
+  private async removeOne(userId: string, id: string) {
+    try {
+      await this.remove(userId, id);
+    } catch (error) {
+      return [error instanceof Error ? error.message : 'Error desconocido'];
+    }
+    return [];
   }
-
-  // ---------- participación e invitaciones ----------
 
   async attend(userId: string, id: string) {
-    const event = await this.findOne(userId, id); // 404 si no lo puede ver
+    const event = await this.findOne(userId, id);
     if (event.visibility === 'PERSONAL')
       throw new BadRequestException(
         'Los planes personales no admiten participantes',
@@ -338,7 +333,7 @@ export class EventsService {
       throw new BadRequestException('The owner cannot be removed');
     }
     const participant = await this.participants.findOne(id, targetUserId);
-    await this.participants.remove(id, targetUserId); // P2025 -> 404 si no participaba
+    await this.participants.remove(id, targetUserId); // P2025 -> 404
     await this.conversations.removeFromEventChat(id, targetUserId);
 
     if (participant?.status === 'ACCEPTED') {
@@ -391,8 +386,6 @@ export class EventsService {
     return updated;
   }
 
-  // ---------- eventos de grupo ----------
-
   private async assertGroupMember(groupId: string, userId: string) {
     const member = await this.prisma.groupMember.findUnique({
       where: { groupId_userId: { groupId, userId } },
@@ -411,7 +404,11 @@ export class EventsService {
     return events.map((e) => this.format(e, userId));
   }
 
-  async createGroupEvent(userId: string, groupId: string, dto: CreateGroupEventDto) {
+  async createGroupEvent(
+    userId: string,
+    groupId: string,
+    dto: CreateGroupEventDto,
+  ) {
     const member = await this.assertGroupMember(groupId, userId);
     if (member.role !== 'ADMIN') {
       throw new ForbiddenException('Only group admins can create group events');
@@ -429,11 +426,14 @@ export class EventsService {
         groupId,
         ownerId: userId,
         participants: {
-          create: members.map((m) => ({ userId: m.userId, status: 'ACCEPTED' as const })),
+          create: members.map((m) => ({
+            userId: m.userId,
+            status: 'ACCEPTED' as const,
+          })),
         },
       },
     });
-    
+
     for (const m of members) {
       await this.conversations.addToEventChat(event.id, m.userId);
     }
@@ -454,7 +454,7 @@ export class EventsService {
         from: await this.notifications.actor(userId),
       },
     );
-    
+
     return this.findOne(userId, event.id);
   }
 }

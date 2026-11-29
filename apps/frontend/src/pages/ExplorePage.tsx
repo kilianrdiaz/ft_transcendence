@@ -87,7 +87,7 @@ export function ExplorePage() {
       setSearched(userQuery.trim());
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron buscar usuarios"
+        err instanceof Error ? err.message : "No se pudieron buscar usuarios",
       );
     } finally {
       setSearching(false);
@@ -104,7 +104,7 @@ export function ExplorePage() {
     end !== "" ||
     sort !== "date_asc" ||
     visibility !== "ALL";
-    
+
   return (
     <>
       <PageHeading

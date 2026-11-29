@@ -15,12 +15,10 @@ export class TwoFactorService {
     });
   }
 
-  // Random 160-bit secret, encoded in base32 (what authenticator apps expect)
   generateSecret(): string {
     return new Secret({ size: 20 }).base32;
   }
 
-  // otpauth://totp/Planly:username?secret=...&issuer=Planly
   otpauthUrl(secret: string, username: string): string {
     return this.totp(secret, username).toString();
   }
@@ -29,7 +27,6 @@ export class TwoFactorService {
     return QRCode.toDataURL(otpauthUrl);
   }
 
-  // Valid in the current 30 s period or the one before/after (clock drift)
   verify(secret: string, code: string): boolean {
     return this.totp(secret).validate({ token: code, window: 1 }) !== null;
   }

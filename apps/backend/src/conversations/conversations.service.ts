@@ -61,8 +61,6 @@ export class ConversationsService {
     const conversations = await this.prisma.conversation.findMany({
       where: {
         participants: { some: { userId } },
-        // Event chats only show up once they have messages
-        // or the user opened them (lastReadAt is set in openEventChat)
         OR: [
           { type: 'DIRECT' },
           { messages: { some: {} } },
@@ -102,7 +100,6 @@ export class ConversationsService {
       throw new NotFoundException('Usuario no encontrado');
     }
 
-    //check if the chat already exist with these two users
     const existing = await this.prisma.conversation.findFirst({
       where: {
         type: 'DIRECT',
@@ -114,7 +111,6 @@ export class ConversationsService {
       include: chatInclude,
     });
 
-    //if chat do not exist create the chat with this two participants
     const conversation =
       existing ??
       (await this.prisma.conversation.create({
@@ -125,7 +121,6 @@ export class ConversationsService {
         include: chatInclude,
       }));
 
-    // return what frontend is expecting to reciebe
     if (!existing)
       this.gateway.notifyConversationUpdated(conversation.id, [
         userId,
@@ -134,7 +129,6 @@ export class ConversationsService {
     return this.toChat(conversation);
   }
 
-  // Opening an event chat must never grant access to a mere viewer or pending invitee.
   async openEventChat(userId: string, eventId: string) {
     const event = await this.prisma.event.findFirst({
       where: {
@@ -158,7 +152,6 @@ export class ConversationsService {
       update: {},
     });
     await this.addParticipantIfMissing(chat.id, userId);
-    // Opening the chat on purpose makes it visible in the list (see findAll)
     await this.prisma.conversationParticipant.updateMany({
       where: { conversationId: chat.id, userId, lastReadAt: null },
       data: { lastReadAt: new Date() },

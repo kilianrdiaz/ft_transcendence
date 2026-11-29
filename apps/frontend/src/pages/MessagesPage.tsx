@@ -84,8 +84,8 @@ export function MessagesPage() {
               setMessages((old) =>
                 data.reduce(
                   merge,
-                  old.filter((m) => m.conversationId === current)
-                )
+                  old.filter((m) => m.conversationId === current),
+                ),
               );
           })
           .catch(() => {});
@@ -118,7 +118,7 @@ export function MessagesPage() {
         (ack: ChatAck) => {
           if (!ack?.ok && !cancelled)
             setError(ack?.error ?? "No se pudo abrir el chat");
-        }
+        },
       );
     };
     if (socket?.connected) join();
@@ -130,8 +130,8 @@ export function MessagesPage() {
           setMessages((old) =>
             data.reduce(
               merge,
-              old.filter((m) => m.conversationId === activeId)
-            )
+              old.filter((m) => m.conversationId === activeId),
+            ),
           );
           setLoadedId(activeId);
         }
@@ -139,7 +139,7 @@ export function MessagesPage() {
       .catch((err) => {
         if (!cancelled)
           setError(
-            err instanceof Error ? err.message : "Error en el historial"
+            err instanceof Error ? err.message : "Error en el historial",
           );
       });
     return () => {
@@ -166,7 +166,7 @@ export function MessagesPage() {
       void markRead(activeId, latest.id).catch((e) => {
         readRef.current = "";
         setError(
-          e instanceof Error ? e.message : "No se pudo marcar como leído"
+          e instanceof Error ? e.message : "No se pudo marcar como leído",
         );
       });
     };
@@ -224,7 +224,7 @@ export function MessagesPage() {
       apiUrl ?? friends.find((friend) => friend.id === id)?.avatarUrl ?? null
     );
   }
-  
+
   return (
     <>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -349,8 +349,8 @@ export function MessagesPage() {
                     {active?.type === "EVENT"
                       ? "Evento"
                       : active
-                      ? "1 a 1"
-                      : ""}
+                        ? "1 a 1"
+                        : ""}
                   </span>
                 </h2>
                 {active?.type !== "EVENT" && peer && (
@@ -381,13 +381,13 @@ export function MessagesPage() {
               {visibleMessages.map((m, index) => {
                 const own = m.senderId === user.id;
                 const participant = active?.participants.find(
-                  (p) => p.userId === m.senderId
+                  (p) => p.userId === m.senderId,
                 );
                 const name = own
                   ? "Tú"
-                  : m.sender?.displayName ??
+                  : (m.sender?.displayName ??
                     participant?.displayName ??
-                    "Usuario anterior";
+                    "Usuario anterior");
                 const group = active?.type === "EVENT";
                 const newDay =
                   index === 0 ||
@@ -401,7 +401,7 @@ export function MessagesPage() {
                         role="separator"
                         aria-label={chatDayLabel(
                           m.createdAt,
-                          new Date(`${today}T12:00:00`)
+                          new Date(`${today}T12:00:00`),
                         )}
                       >
                         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
@@ -411,7 +411,7 @@ export function MessagesPage() {
                         >
                           {chatDayLabel(
                             m.createdAt,
-                            new Date(`${today}T12:00:00`)
+                            new Date(`${today}T12:00:00`),
                           )}
                         </time>
                         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
@@ -427,7 +427,7 @@ export function MessagesPage() {
                           name={name}
                           imageUrl={avatarFor(
                             m.senderId,
-                            m.sender?.avatarUrl ?? participant?.avatarUrl
+                            m.sender?.avatarUrl ?? participant?.avatarUrl,
                           )}
                         />
                       )}
@@ -473,7 +473,7 @@ export function MessagesPage() {
                 disabled={!activeId || busy}
                 onSelect={(emoji) =>
                   setDraft((old) =>
-                    old.length + emoji.length <= 2000 ? old + emoji : old
+                    old.length + emoji.length <= 2000 ? old + emoji : old,
                   )
                 }
               />

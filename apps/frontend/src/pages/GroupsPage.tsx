@@ -48,7 +48,7 @@ export function GroupsPage() {
 
   const loadGroups = useCallback(
     async () => setGroups(await modulesApi.groups()),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -145,7 +145,7 @@ export function GroupsPage() {
             message: "Dejarás de ver y asistir a sus eventos.",
             confirmLabel: "Salir del grupo",
             danger: true,
-          }
+          },
     );
 
     if (!ok) return;
@@ -157,7 +157,7 @@ export function GroupsPage() {
         await loadGroups();
         await reloadEvents();
       },
-      remove ? "Grupo eliminado" : "Has salido del grupo"
+      remove ? "Grupo eliminado" : "Has salido del grupo",
     );
   }
 
@@ -175,7 +175,7 @@ export function GroupsPage() {
       await modulesApi.setRole(
         selectedId,
         m.user.id,
-        m.role === "ADMIN" ? "MEMBER" : "ADMIN"
+        m.role === "ADMIN" ? "MEMBER" : "ADMIN",
       );
       await refresh(selectedId);
     }, "Rol actualizado");

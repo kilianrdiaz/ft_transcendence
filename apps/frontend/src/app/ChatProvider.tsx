@@ -37,12 +37,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const activeRoute = useRef<string | undefined>(undefined);
 
-  activeRoute.current = matchPath(
-    "/messages/:chatId",
-    location.pathname
-  )?.params.chatId;
+  activeRoute.current = matchPath("/messages/:chatId", location.pathname)
+    ?.params.chatId;
   const [visible, setVisible] = useState(
-    () => document.visibilityState === "visible"
+    () => document.visibilityState === "visible",
   );
 
   useEffect(() => {
@@ -77,16 +75,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             .slice()
             .sort((a, b) =>
               (b.lastMessage?.createdAt ?? "").localeCompare(
-                a.lastMessage?.createdAt ?? ""
-              )
-            )
+                a.lastMessage?.createdAt ?? "",
+              ),
+            ),
         );
         setError("");
       }
     } catch (e) {
       if (seq === sequence.current)
         setError(
-          e instanceof Error ? e.message : "Error al cargar conversaciones"
+          e instanceof Error ? e.message : "Error al cargar conversaciones",
         );
     }
   }, [id]);
@@ -148,12 +146,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       await conversationsApi.read(conversationId, messageId);
       await reload();
     },
-    [reload]
+    [reload],
   );
 
   const displayedChats = visible
     ? chats.map((c) =>
-        c.id === activeRoute.current ? { ...c, unreadCount: 0 } : c
+        c.id === activeRoute.current ? { ...c, unreadCount: 0 } : c,
       )
     : chats;
   return (

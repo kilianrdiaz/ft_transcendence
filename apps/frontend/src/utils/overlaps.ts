@@ -4,7 +4,7 @@ import { eventInterval } from "./dates";
 export function findOverlaps(
   candidate: Pick<EventFormValues, "date" | "endDate" | "time" | "endTime">,
   events: EventItem[],
-  excludeId?: string
+  excludeId?: string,
 ): EventItem[] {
   const [start, end] = eventInterval(candidate).map((d) => d.getTime());
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)

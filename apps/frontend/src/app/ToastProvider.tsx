@@ -12,7 +12,7 @@ import { Notice } from "../components/ui/Controls";
 type Toast = { id: number; message: string; error: boolean };
 
 const Context = createContext<(message: string, error?: boolean) => void>(
-  () => {}
+  () => {},
 );
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -28,8 +28,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timers.current.push(
       window.setTimeout(
         () => setItems((old) => old.filter((t) => t.id !== id)),
-        6000
-      )
+        6000,
+      ),
     );
   }, []);
 

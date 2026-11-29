@@ -16,8 +16,8 @@ export function Button({
         variant === "primary"
           ? primary
           : variant === "secondary"
-          ? secondary
-          : "rounded-xl bg-rose-700 px-4 py-2 text-white"
+            ? secondary
+            : "rounded-xl bg-rose-700 px-4 py-2 text-white"
       } disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     />
   );

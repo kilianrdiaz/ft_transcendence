@@ -15,7 +15,7 @@ import { EventsService } from '../events/events.service';
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly eventsService: EventsService
+    private readonly eventsService: EventsService,
   ) {}
 
   @Patch('me')
@@ -24,13 +24,19 @@ export class UsersController {
   }
 
   @Get(':id')
-  findOne(@CurrentUser() viewerId: string, @Param('id', ParseUUIDPipe) id: string) {
+  findOne(
+    @CurrentUser() viewerId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.usersService.findPublicById(id, viewerId);
   }
 
   @Get(':id/events')
-  async findEvents(@CurrentUser() viewerId: string, @Param('id', ParseUUIDPipe) id: string) {
-    await this.usersService.findPublicById(id, viewerId); // 404 si no existe
+  async findEvents(
+    @CurrentUser() viewerId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    await this.usersService.findPublicById(id, viewerId);
     return this.eventsService.findByOwner(viewerId, id);
   }
 }

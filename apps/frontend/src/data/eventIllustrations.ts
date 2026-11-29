@@ -1,4 +1,3 @@
-// Static imports let Vite fingerprint the bundled images.
 import food0 from "../assets/event-illustrations/food-0.webp";
 import food1 from "../assets/event-illustrations/food-1.webp";
 import food2 from "../assets/event-illustrations/food-2.webp";

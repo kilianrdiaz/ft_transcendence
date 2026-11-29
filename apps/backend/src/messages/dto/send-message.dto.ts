@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 
-export class SendMessageDto{
+export class SendMessageDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
