@@ -14,6 +14,7 @@ export class UpdateUserDto {
   @IsString()
   @MinLength(1)
   @MaxLength(50)
+  @Matches(/\S/, { message: 'displayName must not be blank' })
   displayName?: string;
 
   @IsOptional()

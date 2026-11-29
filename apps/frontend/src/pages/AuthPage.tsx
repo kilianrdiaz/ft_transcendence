@@ -237,7 +237,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         minLength={2}
-                        maxLength={70}
+                        maxLength={50}
                         required
                         placeholder="Ej. Laura García"
                       />
@@ -266,6 +266,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                     className={field}
                     type={mode === "register" ? "email" : "text"}
                     required
+                    maxLength={254}
                     autoComplete={mode === "register" ? "email" : "username"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

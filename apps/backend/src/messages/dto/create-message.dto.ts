@@ -1,4 +1,4 @@
-import { IsUUID, IsString, IsNotEmpty } from 'class-validator';
+import { IsUUID, IsString, IsNotEmpty, MaxLength, Matches } from 'class-validator';
 
 export class CreateMessageDto {
 
@@ -7,6 +7,8 @@ export class CreateMessageDto {
 
 	@IsString()
 	@IsNotEmpty()
+	@MaxLength(2000)
+	@Matches(/\S/, { message: 'content must not be blank' })
 	content: string;
 
 }

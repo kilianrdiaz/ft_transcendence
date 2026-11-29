@@ -124,7 +124,7 @@ export function ProfilePage() {
                   setNotice("");
                 }}
                 minLength={2}
-                maxLength={70}
+                maxLength={50}
                 required
               />
             </label>
