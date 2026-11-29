@@ -2,8 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authApi, type TwoFactorSetup } from "../../services/auth";
 import { ApiError } from "../../services/http";
 import { field, primary, secondary, surface } from "../ui/styles";
-import { features } from "../../config/features";
-
 export function TwoFactorPanel() {
   const [enabled, setEnabled] = useState(false);
   const [available, setAvailable] = useState(true);
@@ -16,11 +14,6 @@ export function TwoFactorPanel() {
 
   useEffect(() => {
     let live = true;
-    if (!features.twoFactorApi) {
-      setAvailable(false);
-      setLoading(false);
-      return;
-    }
     authApi
       .twoFactorStatus()
       .then((result) => {

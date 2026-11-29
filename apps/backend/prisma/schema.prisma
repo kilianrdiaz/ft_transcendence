@@ -49,6 +49,8 @@ model User {
   passwordHash String?
   createdAt    DateTime @default(now()) @db.Timestamptz
   fortyTwoId   Int?     @unique
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?
 
   ownedEvents               Event[]                    @relation("EventOwner")
   eventParticipants         EventParticipant[]
