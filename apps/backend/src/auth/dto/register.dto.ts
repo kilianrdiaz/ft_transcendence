@@ -1,7 +1,14 @@
-import { IsEmail, IsString, MinLength, MaxLength, Matches } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  MinLength,
+  MaxLength,
+  Matches,
+} from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
+  @MaxLength(254)
   email: string;
 
   @IsString()
@@ -14,6 +21,8 @@ export class RegisterDto {
 
   @IsString()
   @MinLength(1)
+  @MaxLength(50)
+  @Matches(/\S/, { message: 'displayName must not be blank' })
   displayName: string;
 
   @IsString()

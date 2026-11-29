@@ -5,9 +5,9 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { PresenceModule } from '../presence/presence.module';
 
 @Module({
-  imports: [NotificationsModule, PresenceModule], 
+  imports: [NotificationsModule, PresenceModule],
   controllers: [FriendsController],
   providers: [FriendsService],
-  exports: [FriendsService]
+  exports: [FriendsService],
 })
 export class FriendsModule {}

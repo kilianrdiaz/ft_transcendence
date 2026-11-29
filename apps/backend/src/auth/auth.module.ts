@@ -8,6 +8,8 @@ import { AuthGuard } from './auth.guard';
 import { PassportModule } from '@nestjs/passport';
 import { FortyTwoStrategy } from './strategies/forty-two.strategy';
 import { UploadsModule } from '../uploads/uploads.module';
+import { TwoFactorService } from './two-factor.service';
+import { TwoFactorController } from './two-factor.controller';
 
 @Module({
   imports: [
@@ -19,7 +21,13 @@ import { UploadsModule } from '../uploads/uploads.module';
       signOptions: { expiresIn: '7d' },
     }),
   ],
-  controllers: [AuthController],
-  providers: [AuthService, FortyTwoStrategy, { provide: APP_GUARD, useClass: AuthGuard }],
+  controllers: [AuthController, TwoFactorController],
+  providers: [
+    AuthService,
+    TwoFactorService,
+    FortyTwoStrategy,
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
+  exports: [TwoFactorService],
 })
 export class AuthModule {}

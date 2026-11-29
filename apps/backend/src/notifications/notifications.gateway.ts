@@ -1,5 +1,8 @@
 import {
-  OnGatewayConnection, OnGatewayDisconnect, WebSocketGateway, WebSocketServer,
+  OnGatewayConnection,
+  OnGatewayDisconnect,
+  WebSocketGateway,
+  WebSocketServer,
 } from '@nestjs/websockets';
 import { JwtService } from '@nestjs/jwt';
 import { Namespace, Socket } from 'socket.io';
@@ -10,7 +13,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { PresenceService } from '../presence/presence.service';
 
 @WebSocketGateway({ namespace: 'notifications' })
-export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class NotificationsGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Namespace;
 
@@ -35,23 +40,29 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
 
   async handleDisconnect(client: Socket) {
     const userId: string | undefined = client.data.userId;
-    if (!userId) return; // nunca llegó a autenticarse
-    if (this.presence.disconnect(userId)) await this.broadcastPresence(userId, false);
+    if (!userId) return;
+    if (this.presence.disconnect(userId))
+      await this.broadcastPresence(userId, false);
   }
 
   emit(notification: NotificationRow) {
-    this.server.to(`user:${notification.userId}`).emit('notification:new', notification);
+    this.server
+      .to(`user:${notification.userId}`)
+      .emit('notification:new', notification);
   }
 
-  // Avisa solo a los amigos de ese usuario
   private async broadcastPresence(userId: string, online: boolean) {
     const friendships = await this.prisma.friendship.findMany({
-      where: { status: 'ACCEPTED', OR: [{ requesterId: userId }, { addresseeId: userId }] },
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ requesterId: userId }, { addresseeId: userId }],
+      },
       select: { requesterId: true, addresseeId: true },
     });
-    const rooms = friendships.map((f) =>
-      `user:${f.requesterId === userId ? f.addresseeId : f.requesterId}`,
+    const rooms = friendships.map(
+      (f) => `user:${f.requesterId === userId ? f.addresseeId : f.requesterId}`,
     );
-    if (rooms.length) this.server.to(rooms).emit('presence:update', { userId, online });
+    if (rooms.length)
+      this.server.to(rooms).emit('presence:update', { userId, online });
   }
 }

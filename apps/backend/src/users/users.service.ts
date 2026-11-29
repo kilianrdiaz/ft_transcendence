@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -13,8 +17,6 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly presence: PresenceService,
   ) {}
-
-  // --- Creation (used by AuthService) ---
 
   async create(dto: CreateUserDto) {
     const { password, ...data } = dto;
@@ -32,12 +34,6 @@ export class UsersService {
     return this.prisma.user.create({ data });
   }
 
-  // --- Public queries (safe to send to the client) ---
-
-  findAll() {
-    return this.prisma.user.findMany({ select: publicUserSelect });
-  }
-
   async findPublicById(id: string, viewerId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
@@ -46,7 +42,7 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-  
+
     const friendship =
       id === viewerId
         ? null
@@ -58,18 +54,19 @@ export class UsersService {
               ],
             },
           });
-  
+
     return {
       ...user,
       friendshipStatus: friendship?.status ?? null,
       requestDirection: friendship
-        ? friendship.requesterId === viewerId ? 'OUTGOING' : 'INCOMING'
+        ? friendship.requesterId === viewerId
+          ? 'OUTGOING'
+          : 'INCOMING'
         : null,
-      online: friendship?.status === 'ACCEPTED' ? this.presence.isOnline(id) : null,
+      online:
+        friendship?.status === 'ACCEPTED' ? this.presence.isOnline(id) : null,
     };
   }
-
-  // --- Internal queries (return the full user, including passwordHash) ---
 
   findOne(id: string) {
     return this.prisma.user.findUnique({ where: { id } });
@@ -80,7 +77,9 @@ export class UsersService {
   }
 
   findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    return this.prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
   }
 
   findByEmailOrUsername(emailOrUsername: string) {
@@ -96,8 +95,6 @@ export class UsersService {
   async isUsernameTaken(username: string) {
     return (await this.prisma.user.count({ where: { username } })) > 0;
   }
-
-  // --- Updates ---
 
   linkFortyTwo(id: string, fortyTwoId: number) {
     return this.prisma.user.update({ where: { id }, data: { fortyTwoId } });
@@ -115,19 +112,10 @@ export class UsersService {
     }
   }
 
-  async remove(id: string) {
-    try {
-      await this.prisma.user.delete({ where: { id } });
-    } catch (e) {
-      this.handlePrismaError(e);
-    }
-  }
-
-  // --- Helpers ---
-
   private handlePrismaError(e: unknown): never {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
-      if (e.code === 'P2002') throw new ConflictException('Username already in use');
+      if (e.code === 'P2002')
+        throw new ConflictException('Username already in use');
       if (e.code === 'P2025') throw new NotFoundException('User not found');
     }
     throw e;

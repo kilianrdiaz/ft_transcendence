@@ -1,4 +1,6 @@
 import * as bcrypt from 'bcrypt';
+import { copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client';
 
@@ -7,9 +9,21 @@ const prisma = new PrismaClient({
 });
 
 const PASSWORD = 'password123';
-const USERNAMES = ['ana', 'ben', 'carla', 'dani'];
 
-// Fecha relativa a hoy, para que los eventos siempre sean futuros
+const PEOPLE = [
+  { username: 'genis', displayName: 'Genís', avatar: 'husky' },
+  { username: 'noemi', displayName: 'Noemi', avatar: 'astro' },
+  { username: 'pau', displayName: 'Pau', avatar: 'dino' },
+  { username: 'cristhian', displayName: 'Cristhian', avatar: 'cat' },
+  { username: 'kilian', displayName: 'Kilian', avatar: 'cup' },
+];
+const USERNAMES = PEOPLE.map((p) => p.username);
+
+// Same folder the backend serves at /api/uploads/
+const UPLOADS_DIR = join(process.cwd(), 'uploads');
+const AVATARS_DIR = join(process.cwd(), 'prisma', 'seed-avatars');
+
+// Date relative to today, so the events are always in the future
 const at = (days: number, hour: number) => {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -18,77 +32,177 @@ const at = (days: number, hour: number) => {
 };
 
 async function main() {
-  // Repetible: borra los usuarios del seed (en cascada, sus eventos, amistades, etc.)
-  await prisma.user.deleteMany({ where: { username: { in: USERNAMES } } });
+  // A seed account can clash by username or by email (someone may have
+  // registered "kilian@test.com" with another username)
+  const isSeedUser = {
+    OR: [
+      { username: { in: USERNAMES } },
+      { email: { in: USERNAMES.map((u) => `${u}@test.com`) } },
+    ],
+  };
 
-  const passwordHash = await bcrypt.hash(PASSWORD, 10);
-  const [ana, ben, carla, dani] = await Promise.all(
-    USERNAMES.map((username) =>
+  // Groups made only of seed users (and empty groups left from before)
+  await prisma.group.deleteMany({
+    where: { members: { every: { user: isSeedUser } } },
+  });
+
+  // Repeatable: delete the seed users (cascade: their events, friendships, etc.)
+  await prisma.user.deleteMany({ where: isSeedUser });
+
+  // Avatars: copied to uploads as if each user had uploaded one
+  await mkdir(UPLOADS_DIR, { recursive: true });
+  for (const { username, avatar } of PEOPLE) {
+    await copyFile(
+      join(AVATARS_DIR, `${avatar}.png`),
+      join(UPLOADS_DIR, `seed-${username}.png`),
+    );
+  }
+
+  const [genis, noemi, pau, cristhian, kilian] = await Promise.all(
+    PEOPLE.map(async ({ username, displayName }) =>
       prisma.user.create({
         data: {
+          passwordHash: await bcrypt.hash(PASSWORD, 10),
           username,
           email: `${username}@test.com`,
-          displayName: username[0].toUpperCase() + username.slice(1),
-          bio: `Hola, soy ${username}`,
-          passwordHash,
+          displayName,
+          bio: `Hola, soy ${displayName}`,
+          avatarUrl: `/api/uploads/seed-${username}.png`,
         },
       }),
     ),
   );
+  const everyone = [genis, noemi, pau, cristhian, kilian];
 
-  // Amistades: ana-ben y ana-carla son amigos; ben -> carla está pendiente; dani no tiene ninguna
+  // Friendships: everyone is friends with everyone
   await prisma.friendship.createMany({
-    data: [
-      { requesterId: ana.id, addresseeId: ben.id, status: 'ACCEPTED' },
-      { requesterId: carla.id, addresseeId: ana.id, status: 'ACCEPTED' },
-      { requesterId: ben.id, addresseeId: carla.id, status: 'PENDING' },
-    ],
+    data: everyone.flatMap((a, i) =>
+      everyone.slice(i + 1).map((b) => ({
+        requesterId: a.id,
+        addresseeId: b.id,
+        status: 'ACCEPTED' as const,
+      })),
+    ),
   });
 
   const base = { allDay: false };
   const events = [
-    // Eventos de ana: uno por visibilidad
+    // Personal events: only their owner sees them
     {
-      ownerId: ana.id, title: 'Cena de equipo', category: 'Comida', color: '#ea580c',
-      location: 'Centro', startsAt: at(1, 20), endsAt: at(1, 22), visibility: 'PUBLIC' as const,
+      ownerId: genis.id,
+      title: 'Dentista',
+      category: 'Bienestar',
+      illustrationIndex: 2,
+      color: '#FB7185',
+      location: 'Clínica dental',
+      startsAt: at(4, 10),
+      endsAt: at(4, 11),
+      visibility: 'PERSONAL' as const,
     },
     {
-      ownerId: ana.id, title: 'Running por el parque', category: 'Deporte', color: '#059669',
-      location: 'Parque', startsAt: at(2, 8), endsAt: at(2, 9), visibility: 'SHARED' as const,
+      ownerId: noemi.id,
+      title: 'Gimnasio',
+      category: 'Deporte',
+      color: '#34D399',
+      location: 'Gimnasio del barrio',
+      startsAt: at(1, 19),
+      endsAt: at(1, 20),
+      visibility: 'PERSONAL' as const,
     },
     {
-      ownerId: ana.id, title: 'Cumpleaños sorpresa', category: 'Otros', color: '#db2777',
-      location: 'Casa de Ana', startsAt: at(3, 19), endsAt: at(3, 23), visibility: 'PRIVATE' as const,
-      participants: { create: [{ userId: ben.id, status: 'INVITED' as const }] },
+      ownerId: pau.id,
+      title: 'Clase de guitarra',
+      category: 'Música',
+      color: '#8B5CF6',
+      location: 'Escuela de música',
+      startsAt: at(2, 18),
+      endsAt: at(2, 19),
+      visibility: 'PERSONAL' as const,
     },
     {
-      ownerId: ana.id, title: 'Dentista', category: 'Bienestar', color: '#475569',
-      startsAt: at(4, 10), endsAt: at(4, 11), visibility: 'PERSONAL' as const,
+      ownerId: cristhian.id,
+      title: 'Revisión de moto',
+      category: 'Viajes',
+      illustrationIndex: 2,
+      color: '#8B5CF6',
+      location: 'Taller',
+      startsAt: at(5, 9),
+      endsAt: at(5, 10),
+      visibility: 'PERSONAL' as const,
     },
-    // Eventos de ben
     {
-      ownerId: ben.id, title: 'Concierto en directo', category: 'Música', color: '#7c3aed',
-      location: 'Sala Apolo', startsAt: at(5, 21), endsAt: at(5, 23), visibility: 'PUBLIC' as const,
+      ownerId: kilian.id,
+      title: 'Comprar regalos',
+      category: 'Otros',
+      illustrationIndex: 2,
+      color: '#EC4899',
+      location: 'Centro comercial',
+      startsAt: at(6, 17),
+      endsAt: at(6, 19),
+      visibility: 'PERSONAL' as const,
+    },
+    // Public events, with some attendees
+    {
+      ownerId: pau.id,
+      title: 'Concierto en directo',
+      category: 'Música',
+      color: '#8B5CF6',
+      location: 'Sala Apolo',
+      startsAt: at(5, 21),
+      endsAt: at(5, 23),
+      visibility: 'PUBLIC' as const,
       participants: {
         create: [
-          { userId: ana.id, status: 'ACCEPTED' as const },
-          { userId: carla.id, status: 'DECLINED' as const },
+          { userId: noemi.id, status: 'ACCEPTED' as const },
+          { userId: kilian.id, status: 'ACCEPTED' as const },
         ],
       },
     },
     {
-      ownerId: ben.id, title: 'Museo y café', category: 'Cultura', color: '#2563eb',
-      location: 'Museo', startsAt: at(6, 11), endsAt: at(6, 13), visibility: 'SHARED' as const,
+      ownerId: cristhian.id,
+      title: 'Torneo de pádel',
+      category: 'Deporte',
+      color: '#FACC15',
+      location: 'Club de pádel',
+      startsAt: at(3, 10),
+      endsAt: at(3, 13),
+      visibility: 'PUBLIC' as const,
+      participants: {
+        create: [{ userId: genis.id, status: 'ACCEPTED' as const }],
+      },
     },
-    // Eventos de carla y dani
+    // Between friends
     {
-      ownerId: carla.id, title: 'Escapada de fin de semana', category: 'Viajes', color: '#0891b2',
-      startsAt: at(7, 9), endsAt: at(7, 18), visibility: 'PRIVATE' as const,
-      participants: { create: [{ userId: ana.id, status: 'ACCEPTED' as const }] },
+      ownerId: noemi.id,
+      title: 'Cena de cumpleaños',
+      category: 'Comida',
+      color: '#FB923C',
+      location: 'Restaurante italiano',
+      startsAt: at(8, 21),
+      endsAt: at(8, 23),
+      visibility: 'SHARED' as const,
+      participants: {
+        create: [
+          { userId: pau.id, status: 'ACCEPTED' as const },
+          { userId: cristhian.id, status: 'ACCEPTED' as const },
+        ],
+      },
     },
     {
-      ownerId: dani.id, title: 'Torneo de pádel', category: 'Deporte', color: '#ca8a04',
-      location: 'Club', startsAt: at(2, 18), endsAt: at(2, 20), visibility: 'PUBLIC' as const,
+      ownerId: kilian.id,
+      title: 'Escapada a la montaña',
+      category: 'Viajes',
+      color: '#2DD4BF',
+      location: 'Montseny',
+      startsAt: at(10, 9),
+      endsAt: at(10, 19),
+      visibility: 'PRIVATE' as const,
+      participants: {
+        create: [
+          { userId: genis.id, status: 'ACCEPTED' as const },
+          { userId: pau.id, status: 'INVITED' as const },
+        ],
+      },
     },
   ];
 
@@ -96,12 +210,119 @@ async function main() {
     await prisma.event.create({ data: { ...base, ...data } });
   }
 
-  console.log(`\nSeed OK: ${USERNAMES.length} usuarios y ${events.length} eventos.\n`);
-  console.log('Login en https://localhost:8080 (correo y contraseña):');
-  for (const username of USERNAMES) {
-    console.log(`  ${username.padEnd(6)} ${username}@test.com   ${PASSWORD}`);
+  // Group with its admins, the rest as members, and its events
+  // (every member attends, and each event has its chat)
+  async function createGroup(
+    name: string,
+    description: string,
+    admins: { id: string }[],
+    members: { id: string }[],
+    groupEvents: {
+      title: string;
+      category: string;
+      illustrationIndex?: number;
+      color: string;
+      location: string;
+      startsAt: Date;
+      endsAt: Date;
+    }[],
+  ) {
+    const all = [...admins, ...members];
+    const group = await prisma.group.create({
+      data: {
+        name,
+        description,
+        members: {
+          create: [
+            ...admins.map((u) => ({ userId: u.id, role: 'ADMIN' as const })),
+            ...members.map((u) => ({ userId: u.id, role: 'MEMBER' as const })),
+          ],
+        },
+      },
+    });
+    for (const data of groupEvents) {
+      const event = await prisma.event.create({
+        data: {
+          ...base,
+          ...data,
+          ownerId: admins[0].id,
+          groupId: group.id,
+          visibility: 'GROUP',
+          participants: {
+            create: all.map((u) => ({
+              userId: u.id,
+              status: 'ACCEPTED' as const,
+            })),
+          },
+        },
+      });
+      await prisma.conversation.create({
+        data: {
+          type: 'EVENT',
+          eventId: event.id,
+          participants: { create: all.map((u) => ({ userId: u.id })) },
+        },
+      });
+    }
   }
-  console.log('\nAmigos: ana-ben y ana-carla. Solicitud pendiente: ben -> carla. dani: sin amigos.\n');
+
+  await createGroup(
+    'Transcendence',
+    'El equipo del proyecto ft_transcendence',
+    [kilian],
+    [genis, noemi, pau, cristhian],
+    [
+      {
+        title: 'Tomar unas cervezas',
+        category: 'Comida',
+        illustrationIndex: 2,
+        color: '#FB923C',
+        location: 'Bar de la esquina',
+        startsAt: at(2, 20),
+        endsAt: at(2, 23),
+      },
+      {
+        title: 'Sesión de estudio',
+        category: 'Cultura',
+        color: '#38BDF8',
+        location: 'Campus 42 Barcelona',
+        startsAt: at(1, 16),
+        endsAt: at(1, 19),
+      },
+    ],
+  );
+
+  await createGroup(
+    'Familia',
+    'Planes en familia',
+    [genis, noemi],
+    [],
+    [
+      {
+        title: 'Ver DragonBall',
+        category: 'Cultura',
+        illustrationIndex: 2,
+        color: '#FACC15',
+        location: 'Casa',
+        startsAt: at(4, 21),
+        endsAt: at(4, 23),
+      },
+    ],
+  );
+
+  console.log(
+    `\nSeed OK: ${PEOPLE.length} usuarios, ${events.length + 3} eventos y 2 grupos.\n`,
+  );
+  console.log('Login en https://localhost:8080 (correo y contraseña):');
+  for (const { username } of PEOPLE) {
+    console.log(`  ${username.padEnd(10)} ${username}@test.com   ${PASSWORD}`);
+  }
+  console.log('\nTodos son amigos entre sí.');
+  console.log('Grupo "Transcendence": Kilian (admin) y los demás (miembros).');
+  console.log('Grupo "Familia": Genís y Noemi (admins).');
+  console.log(
+    'Invitación pendiente: Pau a "Escapada a la montaña" de Kilian.\n',
+  );
 }
 
 main()

@@ -1,4 +1,11 @@
-import { IsOptional, IsString, IsUrl, Matches, MaxLength, MinLength } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsUrl,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class UpdateUserDto {
   @IsOptional()
@@ -14,6 +21,7 @@ export class UpdateUserDto {
   @IsString()
   @MinLength(1)
   @MaxLength(50)
+  @Matches(/\S/, { message: 'displayName must not be blank' })
   displayName?: string;
 
   @IsOptional()

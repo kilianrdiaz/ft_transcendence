@@ -1,80 +1,132 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { authApi, type ChatUser, type RegisterInput, type UpdateProfileInput } from '../services/auth'
-import { uploadsApi } from '../services/uploads'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  authApi,
+  type ChatUser,
+  type RegisterInput,
+  type UpdateProfileInput,
+} from "../services/auth";
+import { uploadsApi } from "../services/uploads";
 
-// The session is an httpOnly cookie set by the backend. On load we ask /auth/me
-// who we are. `token` is kept for compatibility with existing pages: it is just
-// a "logged in" flag, not a real token. TODO(frontend): replace it with `user`.
 type AuthContextValue = {
-  token: string | null
-  user: ChatUser | null
-  loading: boolean
-  login: (emailOrUsername: string, password: string) => Promise<void>
-  register: (input: RegisterInput, avatarDataUrl?: string) => Promise<void>
-  logout: () => Promise<void>
-  updateProfile: (changes: UpdateProfileInput) => Promise<void>
-}
+  user: ChatUser | null;
+  loading: boolean;
+  pendingChallenge: string | null;
+  login: (emailOrUsername: string, password: string) => Promise<boolean>;
+  verifyTwoFactor: (code: string) => Promise<void>;
+  cancelTwoFactor: () => void;
+  beginTwoFactor: (challengeId: string) => void;
+  register: (input: RegisterInput, avatarDataUrl?: string) => Promise<void>;
+  logout: () => Promise<void>;
+  updateProfile: (changes: UpdateProfileInput) => Promise<void>;
+};
 
-const AuthContext = createContext<AuthContextValue | null>(null)
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<ChatUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState<ChatUser | null>(null);
+  const [pendingChallenge, setPendingChallenge] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let active = true
+    let active = true;
     authApi
-      .me()
-      .then((account) => { if (active) setUser(account) })
-      .catch(() => { if (active) setUser(null) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [])
+      .session()
+      .then((session) => {
+        if (active) setUser(session.authenticated ? session.user : null);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = async (emailOrUsername: string, password: string) => {
-    setUser(await authApi.login(emailOrUsername, password))
-  }
+    const result = await authApi.login(emailOrUsername, password);
+    if ("requiresTwoFactor" in result && result.requiresTwoFactor) {
+      setPendingChallenge(result.challengeId);
+      return false;
+    }
+    setUser(await authApi.me());
+    return true;
+  };
+
+  const verifyTwoFactor = async (code: string) => {
+    if (!pendingChallenge) throw new Error("No hay verificación pendiente");
+    await authApi.twoFactorVerify(pendingChallenge, code);
+    setUser(await authApi.me());
+    setPendingChallenge(null);
+  };
 
   const register = async (input: RegisterInput, avatarDataUrl?: string) => {
-    const account = await authApi.register(input)
-    setUser(account)
+    await authApi.register(input);
+    let account = await authApi.me();
+    setUser(account);
     if (avatarDataUrl) {
       try {
-        const url = await uploadsApi.image(avatarDataUrl)
-        setUser(await authApi.updateProfile({
+        const url = await uploadsApi.image(avatarDataUrl);
+        account = await authApi.updateProfile({
           displayName: account.displayName,
-          bio: account.bio ?? '',
-          avatarUrl: url }))
+          bio: account.bio ?? "",
+          avatarUrl: url,
+        });
+        setUser({ ...account, email: account.email ?? input.email });
       } catch {
-        // The account exists; the avatar can be uploaded again from Profile.
+        // User remains registered. Avatar can be retried in Profile.
       }
     }
-  }
+  };
 
   const logout = async () => {
-    await authApi.logout().catch(() => {})
-    setUser(null)
-  }
+    await authApi.logout();
+    setUser(null);
+    setPendingChallenge(null);
+  };
 
   const updateProfile = async (changes: UpdateProfileInput) => {
-    if (!user) throw new Error('Inicia sesión')
-    const avatarUrl = changes.avatarUrl?.startsWith('data:')
+    if (!user) throw new Error("Inicia sesión");
+    const avatarUrl = changes.avatarUrl?.startsWith("data:")
       ? await uploadsApi.image(changes.avatarUrl)
-      : changes.avatarUrl
-    setUser(await authApi.updateProfile({ ...changes, avatarUrl: avatarUrl ?? null }))
-  }
-
-  const token = user ? 'cookie-session' : null
+      : changes.avatarUrl;
+    const updated = await authApi.updateProfile({
+      ...changes,
+      avatarUrl: avatarUrl ?? null,
+    });
+    setUser({ ...user, ...updated });
+  };
 
   return (
-    <AuthContext.Provider value={{ token, user, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        pendingChallenge,
+        login,
+        verifyTwoFactor,
+        beginTwoFactor: setPendingChallenge,
+        cancelTwoFactor: () => setPendingChallenge(null),
+        register,
+        logout,
+        updateProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
-  )
+  );
 }
 
 export function useAuth() {
-  const value = useContext(AuthContext)
-  if (!value) throw new Error('AuthProvider no disponible')
-  return value
+  const value = useContext(AuthContext);
+  if (!value) throw new Error("AuthProvider no disponible");
+  return value;
 }

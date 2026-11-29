@@ -8,6 +8,9 @@ build/
 # Environment variables
 .env
 
+# Certification private keys
+certs/
+
 # Logs
 *.log
 

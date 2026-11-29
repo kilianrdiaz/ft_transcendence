@@ -1,4 +1,9 @@
-import { ArgumentsHost, Catch, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '../../generated/prisma/client';
 
@@ -11,9 +16,12 @@ export class PrismaExceptionFilter extends BaseExceptionFilter {
       case 'P2025':
         return super.catch(new NotFoundException('Record not found'), host);
       case 'P2003':
-        return super.catch(new NotFoundException('Related record not found'), host);
+        return super.catch(
+          new NotFoundException('Related record not found'),
+          host,
+        );
       default:
-        return super.catch(exception, host); // el resto sigue siendo 500
+        return super.catch(exception, host);
     }
   }
 }

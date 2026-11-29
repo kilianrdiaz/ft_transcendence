@@ -6,11 +6,15 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { JwtModule } from '@nestjs/jwt';
 
 @Module({
-  imports: [ 
+  imports: [
     PrismaModule,
-    JwtModule.register({ secret: process.env.JWT_SECRET, signOptions: {expiresIn: '7d' }, })
+    JwtModule.register({
+      secret: process.env.JWT_SECRET,
+      signOptions: { expiresIn: '7d' },
+    }),
   ],
   controllers: [MessagesController],
   providers: [MessagesGateway, MessagesService],
+  exports: [MessagesGateway],
 })
 export class MessagesModule {}
