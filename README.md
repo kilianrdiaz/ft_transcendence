@@ -11,8 +11,6 @@ Team project (5 people) built at 42 Barcelona as the final project of the Common
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-![Planly calendar](docs/screenshots/calendar.png)
-
 ## My role
 
 I was the **Project Manager** and one of the two backend developers. I implemented:
@@ -24,7 +22,7 @@ I was the **Project Manager** and one of the two backend developers. I implement
 - **Health check, `/status` page and automated backups** with rotation and restore
 - **HTTPS** with nginx, and demo data
 
-Team: [Noemi](https://github.com/...) · [Cristhian](https://github.com/...) · [Genís](https://github.com/...) · [Pau](https://github.com/...)
+Team: [Noemi](https://github.com/noemicampo) · [Cristhian](https://github.com/djuarez42) · [Genís](https://github.com/GenisPicoCordo) · [Pau](https://github.com/Parapau)
 
 ---
 
