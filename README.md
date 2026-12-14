@@ -1,3 +1,33 @@
+# Planly
+
+**A social calendar to plan events with friends, organise groups and chat in real time.**
+Team project (5 people) built at 42 Barcelona as the final project of the Common Core.
+
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+![Planly calendar](docs/screenshots/calendar.png)
+
+## My role
+
+I was the **Project Manager** and one of the two backend developers. I implemented:
+
+- **OAuth 2.0 login with the 42 intra**, linking existing accounts by email
+- **Groups**: admin/member roles, group events and admin succession
+- **Event visibility and invitations**: per-event permissions checked on the server
+- **Friends and real-time online status**
+- **Health check, `/status` page and automated backups** with rotation and restore
+- **HTTPS** with nginx, and demo data
+
+Team: [Noemi](https://github.com/...) · [Cristhian](https://github.com/...) · [Genís](https://github.com/...) · [Pau](https://github.com/...)
+
+---
+
 *This project has been created as part of the 42 curriculum by ncampo-f, djuarez, gpico-co, pafranco, kroyo-di.*
 
 # Planly
